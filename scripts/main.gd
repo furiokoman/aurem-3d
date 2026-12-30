@@ -34,6 +34,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.player = player
 	add_child(hud)
+	hud.resume.connect(_pause.bind(false))
 	_music = AudioStreamPlayer.new()
 	_music.stream = preload("res://assets/music/village.ogg")
 	_music.volume_db = -14.0

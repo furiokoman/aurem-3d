@@ -2,6 +2,8 @@ class_name Hud
 extends CanvasLayer
 ## Anzeige: Leben, Haltung, Welle, Zielmarke, Gegnerleben, Hinweise, Pause.
 
+signal resume
+
 const INK := Color(0.05, 0.04, 0.09, 0.82)
 const GOLD := Color(0.92, 0.74, 0.38)
 
@@ -13,6 +15,9 @@ var _keys: Label
 var _count: Label
 var _pause: Control
 var _pause_keys: GridContainer
+var _version: Label
+var _resume: Button
+var _update: Button
 var _title_t := 0.0
 var _hp_shown := 1.0
 var _keys_t := 14.0
@@ -64,6 +69,16 @@ func _ready() -> void:
 	_pause_keys.add_theme_constant_override("h_separation", 42)
 	_pause_keys.add_theme_constant_override("v_separation", 9)
 	box.add_child(_pause_keys)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	_resume = _button("Weiter", resume.emit)
+	_update = _button("Update: jetzt neu starten", Updater.apply)
+	for b: Button in [_resume, _update, _button("Beenden", get_tree().quit)]:
+		row.add_child(b)
+	_version = _style(Label.new(), 16, Color(0.7, 0.7, 0.82))
+	box.add_child(_version)
 	_texts()
 
 
@@ -74,6 +89,15 @@ func _style(l: Label, size: int, color: Color) -> Label:
 	l.add_theme_constant_override("outline_size", maxi(6, size / 5))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
+
+
+func _button(what: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = what
+	b.add_theme_font_size_override("font_size", 21)
+	b.custom_minimum_size = Vector2(150, 46)
+	b.pressed.connect(action)
+	return b
 
 
 func _label(size: int, color: Color) -> Label:
@@ -116,9 +140,16 @@ func count(text: String) -> void:
 
 func pause(on: bool) -> void:
 	_pause.visible = on
+	if on:
+		_resume.grab_focus()
 
 
 func _process(delta: float) -> void:
+	if _pause.visible:
+		_version.text = Updater.text()
+		_update.visible = Updater.ready_to_apply()
+		if Updater.pc and Updater.pc.state == SelfUpdate.State.MANUAL:
+			_update.text = "Update herunterladen"
 	if player == null:
 		return
 	if not get_tree().paused:

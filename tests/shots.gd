@@ -85,7 +85,7 @@ func _go() -> void:
 	bot.press("lock")
 	await steps(40)
 	p._iframes = 0.0
-	print("Ziel ", p.lock_target, " Zustand ", p.state)
+
 	await snap("07_anvisiert")
 	bot.held["guard"] = true
 	p._since_guard = 9.0

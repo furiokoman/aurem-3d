@@ -18,6 +18,7 @@ boot_splash/show_image=false
 GameInput="*res://scripts/core/game_input.gd"
 Sfx="*res://scripts/core/sfx.gd"
 GameFeel="*res://scripts/core/game_feel.gd"
+Updater="*res://scripts/core/updater.gd"
 
 [display]
 

@@ -10,7 +10,11 @@ Bauten entstehen per Code, es gibt keine Modelldateien.
 
 ## Spielen
 
-Projekt in Godot 4.8 öffnen (`project.godot`) und F5 drücken.
+**Windows:** [Aurem3D-Windows.zip](https://github.com/furiokoman/aurem-3d/releases/download/pc-latest/Aurem3D-Windows.zip)
+herunterladen, in einen eigenen Ordner entpacken, `Aurem3D.exe` starten. Danach hält sich das Spiel selbst
+aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
+
+**Aus dem Code:** Projekt in Godot 4.8 öffnen (`project.godot`) und F5 drücken.
 
 | Aktion | Tastatur und Maus | Controller (Xbox) |
 |---|---|---|
@@ -53,6 +57,9 @@ godot --fixed-fps 60 res://tests/shots.tscn -- <Ordner für Bilder>
 ```
 
 Der erste prüft Bewegung, Kombo, Block, Parade und Anvisieren und lässt einen Bot alle Wellen spielen.
+
+`tests/run_update.sh` lässt einen älteren Build sich selbst aktualisieren. Jeder Push auf `main` testet
+alles, auch unter Windows, und veröffentlicht den neuen Build (`.github/workflows/windows.yml`).
 
 ## Plan
 
