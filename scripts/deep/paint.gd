@@ -104,6 +104,10 @@ func pen_multiline_string(font: Font, at: Vector2, text: String, al := HORIZONTA
 	pen_string(font, at, text, al, width, size, c)
 
 
+func pen_texture_rect(tex: Texture2D, r: Rect2, _tile := false, c := Color.WHITE, _flip := false) -> void:
+	_pen().picture(tex, r, c)
+
+
 # Dieselben Aufrufe von außen (Ink und andere Helfer kennen nur draw_...).
 
 func draw_set_transform(at: Vector2, rot := 0.0, sc := Vector2.ONE) -> void:
@@ -156,3 +160,7 @@ func draw_string_outline(_font: Font, _at: Vector2, _text: String, _al := HORIZO
 
 func draw_multiline_string(font: Font, at: Vector2, text: String, al := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, size := 16, _lines := -1, c := Color.WHITE, _brk := 3, _just := 3, _dir := TextServer.DIRECTION_AUTO, _ori := TextServer.ORIENTATION_HORIZONTAL, _over := 0.0) -> void:
 	pen_multiline_string(font, at, text, al, width, size, _lines, c, _brk, _just, _dir, _ori, _over)
+
+
+func draw_texture_rect(tex: Texture2D, r: Rect2, _tile: bool, c := Color.WHITE, _flip := false) -> void:
+	pen_texture_rect(tex, r, _tile, c, _flip)

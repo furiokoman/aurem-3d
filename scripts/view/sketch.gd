@@ -32,6 +32,8 @@ var _n: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
 var _mm: Array = [null, null, null, null, null, null, null, null, null]
 var _labels: Array[Label3D] = []
 var _labels_used := 0
+var _pics: Array[Sprite3D] = []
+var _pics_used := 0
 var _statics: Array[Node] = []
 ## Zweites Bild in der Bahn, siehe View.paint.
 var aim: Sketch
@@ -107,6 +109,7 @@ func begin() -> void:
 	for i in 9:
 		_n[i] = 0
 	_labels_used = 0
+	_pics_used = 0
 	_under.clear()
 	for s in _statics:
 		s.queue_free()
@@ -144,6 +147,8 @@ func finish() -> void:
 		inst.visible = true
 	for i in range(_labels_used, _labels.size()):
 		_labels[i].visible = false
+	for i in range(_pics_used, _pics.size()):
+		_pics[i].visible = false
 
 
 func _put(k: int, ax: Vector2, ay: Vector2, half: float, at: Vector2, c: Color) -> void:
@@ -338,6 +343,29 @@ func text(at: Vector2, s: String, al: int, width: float, size: int, c: Color) ->
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p = xf * (p - Vector2(0, size * 0.35))
 	l.position = Vector3(p.x * S, -p.y * S, 0.0)
+
+
+## Ein Bild (Zeichen der Skills), immer zur Kamera.
+func picture(tex: Texture2D, r: Rect2, c: Color) -> void:
+	if tex == null or c.a <= 0.01:
+		return
+	var s: Sprite3D
+	if _pics_used < _pics.size():
+		s = _pics[_pics_used]
+	else:
+		s = Sprite3D.new()
+		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		s.no_depth_test = true
+		s.render_priority = 6
+		add_child(s)
+		_pics.append(s)
+	_pics_used += 1
+	s.visible = true
+	s.texture = tex
+	s.pixel_size = S * r.size.x * xf.x.length() / tex.get_width()
+	s.modulate = c * tint
+	var p := xf * r.get_center()
+	s.position = Vector3(p.x * S, -p.y * S, 0.08)
 
 
 ## Fertige Netze (MeshBrush, View) in dieses Bild hängen; das nächste ersetzt sie.

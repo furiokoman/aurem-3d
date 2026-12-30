@@ -347,8 +347,7 @@ func _draw() -> void:
 	# The two Wachten over the name, for everyone to see.
 	WardSign.row(self, Vector2(0, -140), wards.map(func(w: String) -> String: return V.WARDS[w].kind), 19.0, 0.0, 0.9, MapGen.text_y())
 	if View.drawing == self:
-		_draw_shield()
-		return
+		return   # den Schild malt die Figur in ihrer Blickrichtung (player.gd)
 	if active:
 		var f: float = player.facing
 		var full := posture / V.POSTURE
@@ -381,7 +380,7 @@ static func sign_of(ci, id: String, at: Vector2, size: float, alpha := 1.0) -> v
 
 
 ## In 3D: eine gewölbte Wand aus Licht vor der Figur.
-func _draw_shield() -> void:
+func draw_shield(sketch: Sketch) -> void:
 	var mid := Vector3(0, -44, 0)
 	if active:
 		var full := posture / V.POSTURE

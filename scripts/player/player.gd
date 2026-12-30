@@ -109,6 +109,8 @@ func _draw_aim() -> void:
 		var n := maxi(1, int(a.distance_to(b) / 0.16))
 		for i in n:
 			sketch._rod(Sketch.ROD, a.lerp(b, i / float(n)), a.lerp(b, (i + 0.8) / float(n)), 0.05 if i % 2 == 0 else 0.028, Color(0.66, 0.70, 0.78))
+	if is_instance_valid(guard) and guard.visible and guard.has_method("draw_shield"):
+		guard.draw_shield(sketch)
 	_draw_charge(facing)
 
 
