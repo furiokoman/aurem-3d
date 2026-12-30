@@ -172,6 +172,8 @@ func _ready() -> void:
 	if fire != "":
 		var wf := Watchfire.new()
 		wf.position = Vector2(float(lay.boss_at), 0.0)
+		if not Deep.flat:
+			wf.depth = -Deep.HALF + 60.0   # an der Seite, nicht mitten im Kampf
 		wf.lit = fire == "lit"
 		wf.keeper = StoryData.keeper(GameState.stage)
 		add_child(wf)

@@ -37,6 +37,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var stone := Color(0.3, 0.27, 0.33)
 	var dark := Color(0.16, 0.14, 0.2)
+	if View.drawing == self:
+		_draw_deep(stone, dark)
+		return
 	# Stone pillar with a bowl
 	pen_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(20, -22), Vector2(-20, -22)]), dark)
 	pen_rect(Rect2(-14, -118, 28, 96), stone)
@@ -68,3 +71,34 @@ func _draw() -> void:
 	for i in 4:
 		var k := fmod(_t * 0.6 + i * 0.25, 1.0)
 		pen_circle(base + Vector2(sin(_t * 2.0 + i * 2.1) * 18.0, -40.0 - k * 110.0), 2.0, Color(1.0, 0.8, 0.4, (1.0 - k) * g))
+
+
+## In 3D steht es am Rand des Kampfplatzes.
+func _draw_deep(stone: Color, dark: Color) -> void:
+	var b := MeshBrush.new()
+	var o := Vector3.ZERO
+	stone = stone.lightened(0.15)
+	b.lathe(o, [[20, -24], [36, -8], [38, 0]], dark.lightened(0.15))
+	b.lathe(o, [[15, -118], [13, -70], [17, -22]], stone)
+	b.lathe(o, [[46, -152], [48, -146], [28, -118], [14, -112]], stone.lightened(0.1), dark)
+	var marks := [Color(0.9, 0.3, 0.4), Color(0.4, 0.7, 1.0), Color(1.0, 0.8, 0.3), Color(0.4, 0.9, 0.5), Color(0.68, 0.5, 0.98)]
+	for i in 5:
+		for s: float in [-1.0, 1.0]:
+			b.ball(Vector3(s * 14.0, -105 + i * 18, 0), Vector3(4, 6, 6), (marks[i] as Color).darkened(0.7 * (1.0 - _glow)))
+	if _glow <= 0.0:
+		b.lathe(o, [[6, -156], [40, -151]], Color(0.12, 0.1, 0.14))
+	else:
+		b.glow_at(Vector3(0, -190, 0), 260.0 * _glow, Color(1.0, 0.7, 0.3, 0.7 * _glow))
+		for i in 9:
+			var a := i * 2.4
+			var q := 9.0 * sqrt(i)
+			var h := (64.0 + 22.0 * sin(_t * 7.0 + i * 1.9) - q * 1.1) * _glow
+			b.flame(Vector3(cos(a) * q, -152, sin(a) * q), 13.0, h, Color(1.0, 0.55, 0.15, 0.85), sin(_t * 5.0 + i) * 6.0, 1.0)
+			if i < 5:
+				b.flame(Vector3(cos(a) * q * 0.6, -152, sin(a) * q * 0.6), 7.0, h * 0.55, Color(1.0, 0.92, 0.6, 0.9), 0.0, 1.0)
+		for i in 6:
+			var k := fmod(_t * 0.6 + i * 0.167, 1.0)
+			b.ball(Vector3(sin(_t * 2.0 + i * 2.1) * 22.0, -192.0 - k * 130.0, cos(_t * 1.7 + i) * 22.0), Vector3.ONE * 2.4 * (1.0 - k), Color(1.0, 0.8, 0.4))
+	b.commit(self)
+	if keeper != "":
+		pen_string(ThemeDB.fallback_font, Vector2(-60, 16), Lang.t(keeper), HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color(0.9, 0.85, 0.75, 0.8))

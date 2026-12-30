@@ -60,7 +60,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -2393,6 +2393,95 @@ func _boss(stage: int) -> void:
 
 ## Everything on the map that answers to a hit does what it should, in every
 ## region, and the cellar and the ropes work.
+func _clear_enemies(main: Node) -> void:
+	for e in get_nodes_in_group("enemies"):
+		e.queue_free()
+	main.director.set_process(false)
+	main.director.set_physics_process(false)
+
+
+## What only the third direction brings: walking across the way, hits and
+## pick-ups that have to be at the same depth, enemies that come from the side.
+func _free_movement() -> void:
+	var deep: GDScript = load("res://scripts/deep/deep.gd")
+	if deep.flat:
+		return
+	print("SMOKE free movement")
+	var main := await _load_stage(1)
+	_clear_enemies(main)
+	var view := root.get_node("View")
+	var p: Node = main.player
+	view.side_on = false
+	view.cam.start(p)
+	p.global_position = Vector2(900, load("res://data/map_gen.gd").floor_at(900.0) - 2.0)
+	await _frames(10)
+	var from := Vector2(p.global_position.x, p.depth)
+	Input.action_press("move_forward")
+	await _frames(40)
+	Input.action_release("move_forward")
+	var way := Vector2(p.global_position.x, p.depth) - from
+	check(way.x > 80.0 and absf(way.y) < 20.0, "forward leads along the way %s" % way)
+	await _frames(20)
+	from = Vector2(p.global_position.x, p.depth)
+	Input.action_press("move_right")
+	await _frames(40)
+	var side: float = p.depth - from.y
+	check(side > 80.0 and absf(p.global_position.x - from.x) < 20.0, "right leads across it (%.0f)" % side)
+	await _frames(200)
+	Input.action_release("move_right")
+	check(p.depth <= deep.HALF + 1.0, "and ends at the edge of the way (%.0f)" % p.depth)
+	view.cam.yaw += PI * 0.5
+	from = Vector2(p.global_position.x, p.depth)
+	Input.action_press("move_right")
+	await _frames(40)
+	Input.action_release("move_right")
+	check(p.global_position.x - from.x > 60.0 or from.x - p.global_position.x > 60.0, "the camera turns the directions")
+	view.side_on = true
+	# A hit needs the same depth.
+	p.depth = 0.0
+	p.lane = Vector2.RIGHT
+	for at: Array in [[160.0, false], [0.0, true]]:
+		_clear_enemies(main)
+		await _frames(3)
+		var e: Node = load("res://scripts/enemies/enemy.gd").new()
+		e.setup("grunt", 1.0)
+		e.position = p.global_position + Vector2(60, -4)
+		main.director.add_child(e)
+		e.depth = at[0]
+		e.set_physics_process(false)
+		await _frames(2)
+		var hp: float = e.hp
+		p.face_aim()
+		p.lane = Vector2.RIGHT
+		p.facing = 1.0
+		p.skills._fire("getsuga", 1.0, 1.0)
+		await _frames(30)
+		var hurt: bool = not is_instance_valid(e) or e.hp < hp
+		check(hurt == at[1], "a rift at depth 0 %s somebody at depth %.0f" % ["hits" if at[1] else "misses", at[0]])
+	# Enemies find the player from the side, essence flies over.
+	_clear_enemies(main)
+	_godmode = true
+	var foe: Node = load("res://scripts/enemies/enemy.gd").new()
+	foe.setup("grunt", 1.0)
+	foe.position = p.global_position + Vector2(20, -4)
+	main.director.add_child(foe)
+	foe.depth = -220.0
+	foe.awake = true
+	await _frames(150)
+	check(not is_instance_valid(foe) or foe.depth > -200.0 and absf(foe.lane.y) > 0.9, "an enemy comes from the side")
+	_godmode = false
+	_clear_enemies(main)
+	var got := [0]
+	var orb: Node = load("res://scripts/fx/xp_orb.gd").new()
+	orb.collected.connect(func(n: int) -> void: got[0] += n)
+	orb.position = p.global_position + Vector2(10, -40)
+	main.fx.add_child(orb)
+	orb.depth = 200.0
+	orb.pull()
+	await _frames(90)
+	check(got[0] == 1, "essence comes over from the side")
+
+
 func _map_objects() -> void:
 	print("SMOKE map objects")
 	_max_out()
