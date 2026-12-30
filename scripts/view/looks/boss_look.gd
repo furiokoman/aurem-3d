@@ -1028,6 +1028,9 @@ func _own(delta: float, v: Vector3) -> bool:
 		root.rotation.x = lerpf(root.rotation.x, -0.22 if weak else 0.0, 1.0 - exp(-10.0 * delta))
 		call("act_" + shape, delta, v)
 		return true
+	if b.has_method("start_fight") and not b.fighting:
+		if b.ai == a.ATTACK:
+			b._attack = "cleave"
 	style = "claw" if shape in ["korrag", "nihil", "lihin"] else "slash"
 	var atk: String = b._attack
 	if atk in THROW:

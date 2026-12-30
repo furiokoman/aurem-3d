@@ -357,7 +357,7 @@ func _on_draw() -> void:
 			# One ring per second of charge, plus the current power.
 			var k := fposmod(sk.charge_t, 1.0)
 			var laps := int(sk.charge_t)
-			var pp: Vector2 = player.get_global_transform_with_canvas().origin
+			var pp: Vector2 = View.screen(player.global_position, player.depth)
 			var col := Color(0.5, 0.85, 1.0).lerp(Color(1.0, 0.95, 0.5), clampf(laps / 5.0, 0.0, 1.0))
 			if laps > 0:
 				_canvas.draw_arc(pp + Vector2(0, -110), 18, 0, TAU, 24, Color(col, 0.35), 4.0)

@@ -169,6 +169,18 @@ func relief(n: Node2D, brush: MeshBrush) -> void:
 	place.relief(n, brush)
 
 
+## Wo ein Punkt der Karte auf dem Bildschirm liegt. Hinter der Kamera: außerhalb.
+func screen(at: Vector2, d := 0.0) -> Vector2:
+	if cam == null:
+		return get_viewport().get_canvas_transform() * at
+	var q := Vector3(at.x, -at.y, d) * Sketch.S
+	var s: Vector2 = cam.cam.unproject_position(q)
+	if cam.cam.is_position_behind(q):
+		var size := get_viewport().get_visible_rect().size
+		return size * 0.5 + (size * 0.5 - s).normalized() * size.length() * 2.0
+	return s
+
+
 ## Ist die Stelle nah genug, um sie zu zeichnen?
 func sees(at: Vector2, reach: float) -> bool:
 	return cam == null or absf(at.x - cam.focus_x()) < 2600.0 + reach

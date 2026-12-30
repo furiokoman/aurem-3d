@@ -105,7 +105,21 @@ func _physics_process(delta: float) -> void:
 	_wobble += _wobble_v * delta
 
 
+func _new_look() -> Rig:
+	return FolkLook.new()
+
+
+func _draw_aim() -> void:
+	pass
+
+
 func _draw() -> void:
+	if rig:
+		if stunned > 0.0 and not toppled:
+			for i in 3:
+				var ang := _anim * 6.0 + i * TAU / 3.0
+				pen_circle(Vector2(cos(ang) * 18.0, -data.size.y - 10 + sin(ang) * 5.0), 4.0, Color(1.0, 0.9, 0.3))
+		return
 	var white := _flash > 0.0 and not Settings.reduce_flashes
 	var wood := Color.WHITE if white else Color(0.5, 0.33, 0.2)
 	var straw := Color.WHITE if white else Color(0.88, 0.75, 0.4)

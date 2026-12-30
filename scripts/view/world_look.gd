@@ -183,7 +183,7 @@ func _weather() -> void:
 	var l: Array = LIGHT[_sky]
 	var day := StageData.prologue
 	_sun.light_color = l[0] if not _warped else Color(0.85, 0.6, 1.0)
-	_sun.light_energy = l[1] * (1.15 if day else 1.0)
+	_sun.light_energy = l[1] * (0.62 if day else 1.0)
 	_sun.look_at_from_position(l[2], Vector3.ZERO)
 	var shade: Color = l[3]
 	if _warped:
@@ -217,6 +217,8 @@ func _ground_mat(theme: Dictionary, boards := false) -> ShaderMaterial:
 		m.shader = preload("res://assets/shaders/terrain.gdshader")
 		var g: Color = theme.ground
 		var e: Color = theme.edge
+		if StageData.prologue:
+			g = Color(0.27, 0.46, 0.24)
 		m.set_shader_parameter("ground", g.lightened(0.10))
 		m.set_shader_parameter("edge", e if not boards else Color(0.50, 0.40, 0.32))
 		m.set_shader_parameter("shade", _shade())

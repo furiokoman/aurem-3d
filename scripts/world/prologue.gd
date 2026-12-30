@@ -371,7 +371,7 @@ func _draw_bubble() -> void:
 	var room := minf(430.0, vp.x * 0.42)
 	var box := font.get_multiline_string_size(_bubble, HORIZONTAL_ALIGNMENT_LEFT, room, fs)
 	var size := Vector2(minf(box.x, room) + 32.0, box.y + 44.0)
-	var head: Vector2 = teacher.get_global_transform_with_canvas() * Vector2(0, -float(teacher.data.size.y) - 26.0)
+	var head: Vector2 = View.screen(teacher.global_position + Vector2(0, -float(teacher.data.size.y) - 26.0), teacher.depth)
 	# Stays on the screen, also when he is further ahead, and below the goal card.
 	var at := Vector2(clampf(head.x - size.x * 0.5, 16.0, vp.x - size.x - 16.0), maxf(head.y - size.y - 12.0, main.hud.info_bottom() + 84.0))
 	var a := clampf(_bubble_t * 3.0, 0.0, 1.0)

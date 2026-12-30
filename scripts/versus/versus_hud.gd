@@ -219,13 +219,12 @@ func _draw_arrows() -> void:
 	var m = match_node
 	if _result or not is_instance_valid(m.main.player):
 		return
-	var xf := get_viewport().get_canvas_transform()
 	var box := Rect2(Vector2.ZERO, vp).grow_individual(-34, -110, -34, -70)
 	for id: int in m.figures:
 		var p = m.figures[id]
 		if id == m.me() or not is_instance_valid(p) or not p.is_alive():
 			continue
-		var at: Vector2 = xf * (p.global_position + Vector2(0, -50))
+		var at: Vector2 = View.screen(p.global_position + Vector2(0, -50), p.depth)
 		if Rect2(Vector2.ZERO, vp).grow(20.0).has_point(at):
 			continue
 		var q := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.y, box.position.y, box.end.y))
@@ -234,7 +233,7 @@ func _draw_arrows() -> void:
 		Ink.poly(_arrows, PackedVector2Array([q + d * 14.0, q + d.orthogonal() * 8.0 - d * 6.0, q - d.orthogonal() * 8.0 - d * 6.0]), c)
 	if m.mode() == "fires":
 		for i in m.fires.size():
-			var at: Vector2 = xf * (m.arena.fire_at(i) + Vector2(0, -100))
+			var at: Vector2 = View.screen(m.arena.fire_at(i) + Vector2(0, -100))
 			if at.x > 0.0 and at.x < vp.x:
 				continue
 			var q := Vector2(22.0 if at.x < 0.0 else vp.x - 22.0, clampf(at.y, 150.0, vp.y - 130.0) + (i - 2) * 6.0)

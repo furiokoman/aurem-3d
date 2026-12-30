@@ -118,7 +118,35 @@ func _physics_process(delta: float) -> void:
 	redraw()
 
 
+## In 3D: zwei Abbilder neben ihm, solange er die Trugbilder zeigt.
+var _twins: Array = []
+
+
+func look(delta: float) -> void:
+	super(delta)
+	if _ghost_t > 0.0 and _twins.is_empty():
+		for i in 2:
+			_twins.append(View.figure(self, BossLook.new()))
+	elif _ghost_t <= 0.0 and not _twins.is_empty():
+		for t: Rig in _twins:
+			t.queue_free()
+		_twins.clear()
+	for i in _twins.size():
+		var t: Rig = _twins[i]
+		t.look(delta)
+		t.position += t.basis.x.normalized() * (i * 2.0 - 1.0) * minf(1.0, (1.8 - _ghost_t) * 4.0) * 1.4
+		t.set_fade(0.6 * minf(1.0, _ghost_t * 3.0))
+	if _bow > 0.0:
+		rig.pose.torso = Vector3(-46.0 * _bow, 0, 0)
+		rig.pose.head = Vector3(-16.0 * _bow, 0, 0)
+		rig.apply()
+
+
 func _draw() -> void:
+	if rig:
+		if fighting:
+			super._draw()
+		return
 	pen_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
 	pen_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.28))
 	pen_set_transform(Vector2.ZERO)

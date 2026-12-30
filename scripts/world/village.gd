@@ -14,6 +14,7 @@ const GREEN := Color(0.4, 1.0, 0.6)
 const PLACES := {"mill": 1200.0, "forge": 1690.0, "echo": 2290.0}
 
 var main: Node             # set by main.gd
+var _kit: VillageLook
 var spots: Array = []      # {x, h, label, what}
 var _people: Array = []
 var _near := {}
@@ -33,6 +34,8 @@ func _ready() -> void:
 		v.position = Vector2(p.x, 0.0)
 		add_child(v)
 		_people.append(v)
+	if View.on:
+		_kit = View.figure(self, VillageLook.new())
 	_still = Paint.new()
 	_still.z_index = -1
 	_still.draw.connect(_draw_still)
@@ -67,6 +70,8 @@ func resume() -> void:
 
 
 func _process(delta: float) -> void:
+	if _kit:
+		_kit.look(delta)
 	_t += delta
 	_moving.redraw()
 	_canvas.queue_redraw()
@@ -88,14 +93,14 @@ func _physics_process(delta: float) -> void:
 ## Who or what stands in reach: {who, at, h, label} or {at, h, label}, {} = nobody.
 func closest(from: Vector2) -> Dictionary:
 	var best := {}
-	var best_d := REACH
+	var best_d := REACH if Deep.flat else REACH * 1.3
 	if from.y < -120.0:
 		return best   # on a roof
 	for v: Node2D in _people:
-		var d := absf(v.global_position.x - from.x)
+		var d := Vector2(v.global_position.x - from.x, 0.0 if Deep.flat else v.depth - main.player.depth).length()
 		if d < best_d:
 			best_d = d
-			best = {"who": v.def, "at": v.global_position, "h": v.height(), "label": v.def.name}
+			best = {"who": v.def, "at": v.global_position, "z": v.depth, "h": v.height(), "label": v.def.name}
 	if absf(VillageData.GATE - from.x) < best_d:
 		best = {"at": Vector2(VillageData.GATE, 0), "h": 190.0, "label": VillageData.GATE_TEXT}
 	return best
@@ -111,6 +116,8 @@ const IRON := Color(0.48, 0.5, 0.56)
 
 
 func _draw_still() -> void:
+	if _kit:
+		return
 	var b := MeshBrush.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -227,8 +234,30 @@ func _paint_gate(b: MeshBrush) -> void:
 	b.eave(x - 104, x + 104, -204, 20, Color(0.42, 0.22, 0.2))
 
 
+## In 3D steht alles in VillageLook, hier nur, was sich zeigt und füllt.
+func _draw_signs() -> void:
+	var c := _moving
+	var v := Economy.state()
+	var at_side := func(x: float, y: float, z: float) -> Vector2:
+		_moving.depth = z / Sketch.S
+		return Vector2(x, y)
+	if v.mill > 0:
+		_draw_fill(c, at_side.call(PLACES.mill - 112.0, -62.0, VillageLook.SIDE + 1.2), v.mill_store, Economy.room("mill"), EconomyData.EMBER)
+	if v.echo > 0 and Economy.machine_open("echo"):
+		_draw_fill(c, Vector2(PLACES.echo, -24), v.echo_store, Economy.room("echo"), Color(0.75, 0.65, 1.0))
+	if v.forge > 0 and Economy.machine_open("forge") and v.job != "":
+		for i in 3:
+			var k := fmod(_t * 0.4 + i / 3.0, 1.0)
+			Ink.disc(c, Vector2(PLACES.forge + sin(k * 5.0 + i) * 8.0, -170 - v.forge * 14.0 - k * 80.0), 7.0 + k * 12.0, Color(0.6, 0.58, 0.62, 0.35 * (1.0 - k)))
+		if v.job_left == 0:
+			_draw_ready(c, Vector2(PLACES.forge, -100))
+
+
 func _draw_moving() -> void:
 	var c := _moving
+	if _kit:
+		_draw_signs()
+		return
 	# Fire
 	var x := VillageData.FIRE
 	Ink.disc(c, Vector2(x, -26), 78.0 + sin(_t * 7.0) * 4.0, Color(1.0, 0.5, 0.2, 0.12))
@@ -294,7 +323,7 @@ func _draw_prompt() -> void:
 	var font := ThemeDB.fallback_font
 	var key := SkillData.key_label("attack")
 	var text: String = Lang.t(_near.label) if not _near.has("who") else Lang.t("Mit %s reden") % _near.label
-	var at: Vector2 = main.player.get_canvas_transform() * (_near.at + Vector2(0, -float(_near.h) - 24.0))
+	var at: Vector2 = View.screen(_near.at + Vector2(0, -float(_near.h) - 24.0), _near.get("z", 0.0))
 	var kw := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16.0
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	var vp := _canvas.get_viewport_rect().size

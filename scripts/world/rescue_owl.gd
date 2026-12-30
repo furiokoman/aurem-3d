@@ -28,6 +28,19 @@ func _ready() -> void:
 	Sfx.play("dash", 0.6)
 
 
+var rig: FolkLook
+var facing: float:
+	get: return _dir
+
+
+func look(delta: float) -> void:
+	if rig == null:
+		depth = player.depth
+		rig = View.figure(self, FolkLook.new())
+	rig.visible = visible
+	rig.look(delta)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var grab := _body + Vector2(0, -78)
@@ -52,6 +65,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if rig:
+		return
 	paint(self, Vector2.ZERO, _dir, 1.0, _t, 1.25)
 
 

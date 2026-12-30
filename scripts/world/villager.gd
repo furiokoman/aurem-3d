@@ -16,7 +16,26 @@ var _home := 0.0
 var _step := 0.0           # > 0 while walking
 
 
+var watching := false      # sieht den Spieler an
+var rig: FolkLook
+var facing: float:
+	get: return _facing
+## Wo sie quer zum Weg stehen: die Handwerker bei ihren Maschinen am Rand.
+const ACROSS := {"mira": 130.0, "oda": -60.0, "tilo": 60.0, "ilka": -140.0, "jorun": -140.0, "pim": -120.0, "brann": -120.0, "sefa": -130.0,
+	"korrag": 120.0, "sarukh": 130.0, "ren": 140.0, "lihin": 80.0}
+
+
+func look(delta: float) -> void:
+	if portrait:
+		return
+	if rig == null:
+		rig = View.figure(self, FolkLook.new())
+	rig.look(delta)
+
+
 func _ready() -> void:
+	if not portrait and not Deep.flat:
+		depth = ACROSS.get(def.get("id", ""), 0.0)
 	z_index = 4
 	_home = position.x
 
@@ -30,7 +49,8 @@ func _process(delta: float) -> void:
 	var player: Node2D = get_tree().get_first_node_in_group("player")
 	var way := float(def.get("walk", 0.0))
 	_step = 0.0
-	if player and absf(player.global_position.x - global_position.x) < 190.0:
+	watching = player != null and Deep.dist(player, self) < 190.0
+	if watching:
 		_facing = -1.0 if player.global_position.x < global_position.x else 1.0
 	elif way > 0.0:
 		var goal := _home + sin(_t * 0.5) * way
@@ -47,6 +67,8 @@ func height() -> float:
 
 
 func _draw() -> void:
+	if rig:
+		return
 	var look: Dictionary = def.look
 	pen_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
 	Ink.disc(self, Vector2.ZERO, 22.0, Color(0, 0, 0, 0.3))

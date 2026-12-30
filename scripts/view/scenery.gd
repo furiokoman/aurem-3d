@@ -192,7 +192,7 @@ func _front(size: Vector3, wall: Color, wood: Color, glow: Color, lit: bool, clo
 
 
 func house(n: int, rng: RandomNumberGenerator) -> void:
-	var burning := n % 4 == 1
+	var burning := n % 4 == 1 and not (StageData.village or StageData.prologue)
 	var upper := n % 3 == 0
 	var size := Vector3(rng.randf_range(5.4, 7.0), rng.randf_range(2.9, 3.5), rng.randf_range(4.4, 5.2))
 	var wall := Color(0.68, 0.58, 0.51).darkened(0.32 if burning else rng.randf() * 0.18)
@@ -227,7 +227,7 @@ func house_far(n: int, rng: RandomNumberGenerator) -> void:
 		if rng.randf() < 0.6:
 			box(Vector3((i - 1) * size.x * 0.3, size.y * rng.randf_range(0.45, 0.75), size.z * 0.5 + 0.03), Vector3(0.8, 0.6, 0.06), Color(1.0, 0.66, 0.32))
 	roof(Vector3(size.x, 2.4, size.z), size.y, Color(0.19, 0.19, 0.30), false)
-	if n % 5 == 2:
+	if n % 5 == 2 and not (StageData.village or StageData.prologue):
 		for q in 2:
 			_flames.append([Vector3(rng.randf_range(-0.4, 0.4) * size.x, size.y + 0.6, 0.5), 3.0, 4.6])
 
