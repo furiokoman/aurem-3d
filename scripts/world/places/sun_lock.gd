@@ -33,18 +33,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var from: Vector2 = place.from
-	var glass: Vector2 = place.glass
-	var eye: Vector2 = place.eye
-	b.draw_circle(from, 26, ground.lightened(0.2))
-	b.draw_circle(from, 17, LIGHT)
-	b.glow(from, 110, 110, Color(LIGHT, 0.5))
-	var to: Vector2 = [glass + Vector2(-240, 88), glass + Vector2(-60, -300), eye][clampi(_seen, 0, 2)]
+	var from := Vector3(place.from.x, place.from.y, 0)
+	var glass := Vector3(place.glass.x, place.glass.y, 0)
+	var eye := Vector3(place.eye.x, place.eye.y, 0)
+	b.ball(from, Vector3(26, 26, 34), ground.lightened(0.2))
+	b.ball(from, Vector3(17, 28, 24), LIGHT)
+	b.glow_at(from, 110, Color(LIGHT, 0.5))
+	var to: Vector3 = [glass + Vector3(-240, 88, 0), glass + Vector3(-60, -300, 0), eye][clampi(_seen, 0, 2)]
 	for seg: Array in [[from, glass], [glass, to]]:
-		b.draw_line(seg[0], seg[1], Color(LIGHT, 0.22), 26.0)
-		b.draw_line(seg[0], seg[1], Color(LIGHT, 0.65), 9.0)
-		b.draw_line(seg[0], seg[1], Color(1, 1, 0.92, 0.95), 3.0)
-	b.glow(to, 90, 90, Color(LIGHT, 0.5))
+		b.pole(seg[0], seg[1], 11.0, Color(LIGHT, 0.16))
+		b.pole(seg[0], seg[1], 5.0, Color(LIGHT, 0.4))
+		b.pole(seg[0], seg[1], 1.6, Color(1, 1, 0.92))
+	b.glow_at(to, 90, Color(LIGHT, 0.5))
 	var lit := _seen == 2
-	b.draw_colored_polygon(PackedVector2Array([eye + Vector2(-34, 0), eye + Vector2(0, -20), eye + Vector2(34, 0), eye + Vector2(0, 20)]), LIGHT if lit else ground.darkened(0.4))
-	b.draw_circle(eye, 10, Color(1, 1, 0.9) if lit else Color(0.4, 0.3, 0.2))
+	b.ball(eye, Vector3(34, 20, 34), LIGHT if lit else ground.darkened(0.4))
+	b.ball(eye, Vector3(15, 22, 15), Color(1, 1, 0.9) if lit else Color(0.4, 0.3, 0.2))

@@ -8,6 +8,8 @@ const SENS := 0.0026
 const STICK := 3.0
 const DISTANCE := 5.6
 const HEIGHT := 1.5
+## Näher kommt sie nie: was dann im Weg ist, wird durchsichtig.
+const NEAREST := 2.7
 const REST := -0.24
 const LOCK_REACH := 1300.0
 
@@ -189,7 +191,7 @@ func _room(back: Vector3, most: float) -> float:
 	if back.z != 0.0:
 		var z_end := _focus.z + back.z * most
 		if absf(z_end) > side:
-			out = minf(out, maxf((side * signf(z_end) - _focus.z) / back.z, 0.8))
+			out = minf(out, maxf((side * signf(z_end) - _focus.z) / back.z, NEAREST))
 	var a := Vector2(_focus.x, -_focus.y) / S
 	var reach := Vector2(back.x, -back.y) * out / S
 	if reach.length() > 1.0 and is_instance_valid(target) and target.is_inside_tree():
@@ -203,7 +205,7 @@ func _room(back: Vector3, most: float) -> float:
 			var body: CollisionObject2D = hit.collider
 			if body is PhysicsBody2D and body.shape_owner_get_owner(body.shape_find_owner(hit.shape)) is CollisionShape2D and not body.is_shape_owner_one_way_collision_enabled(body.shape_find_owner(hit.shape)):
 				var k: float = a.distance_to(hit.position) / reach.length()
-				out = maxf(out * (k - 0.03), 0.7)
+				out = maxf(out * (k - 0.03), minf(out, NEAREST))
 				break
 			skip.append(hit.rid)
 	return out
