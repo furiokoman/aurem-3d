@@ -15,6 +15,7 @@ extends SceneTree
 ##   BOT_DIFFICULTY  easy | normal | hard | merciless
 ##   BOT_KEEP    1 = go on with the save that is there instead of a fresh one
 ##   BOT_TRIES   gives up on a stage after so many deaths
+##   BOT_DEEP    1 = free movement with depth, else on one line as in 2D
 ##
 ## Like in smoke.gd: no class_name of the game in the type hints, this
 ## script compiles before the autoloads exist.
@@ -51,6 +52,19 @@ var _time := 0.0
 var _taken := 0.0
 var _dealt := 0.0
 var _kills_by := ""
+var _deep: GDScript
+
+
+## Where something is for the player: along his lane, and its height.
+func _at(player: Node, e: Node2D) -> Vector2:
+	var to := Vector2(e.global_position.x - player.global_position.x, _deep.z(e) - player.depth)
+	return Vector2(player.global_position.x + (to.x if _deep.flat else to.dot(player.lane) if to.length() < 1.0 or absf(to.normalized().dot(player.lane)) > 0.8 else to.length() * (1.0 if to.dot(player.lane) >= 0.0 else -1.0)), e.global_position.y)
+
+
+func _turn_to(player: Node, e: Node2D) -> void:
+	var to := Vector2(e.global_position.x - player.global_position.x, _deep.z(e) - player.depth)
+	if not _deep.flat and to.length() > 14.0:
+		_deep.turn(player, _deep.lane_of(to))
 
 
 func _process(_delta: float) -> bool:
@@ -67,6 +81,8 @@ func _env(key: String, fallback: String) -> String:
 
 func _run() -> void:
 	_gs = root.get_node("GameState")
+	_deep = load("res://scripts/deep/deep.gd")
+	_deep.flat = _env("BOT_DEEP", "") == ""
 	_skill_data = load("res://data/skill_data.gd")
 	_stage_data = load("res://data/stage_data.gd")
 	_weave_data = load("res://data/weave_data.gd")
@@ -203,6 +219,7 @@ func _travel(player: Node, goal: Vector2) -> float:
 	player.add_energy(secs * player.stats.energy_regen * player.stat("energy_regen_mult"))
 	player.global_position = goal + Vector2(10.0, -4.0)
 	player.velocity = Vector2.ZERO
+	player.depth = 0.0
 	return secs
 
 
@@ -293,7 +310,7 @@ func _play(main: Node, player: Node, delta: float) -> void:
 
 
 func _enemies(main: Node) -> Array:
-	return get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.awake and e.ai != e.AI.DEAD and e.global_position.distance_to(main.player.global_position) < 1100.0)
+	return get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.awake and e.ai != e.AI.DEAD and _at(main.player, e).distance_to(main.player.global_position) < 1100.0)
 
 
 ## Sees attacks coming. Every attack is noticed once: after a reaction time
@@ -307,7 +324,7 @@ func _watch(main: Node, player: Node) -> void:
 		if e.ai != e.AI.WINDUP and e.ai != e.AI.ATTACK:
 			_seen.erase(key)
 			continue
-		var d: Vector2 = pos - e.global_position
+		var d: Vector2 = pos - _at(player, e)
 		var close: float = 230.0 if e.type_key == "boss" else 60.0 + minf(float(e.data.attack_range), 110.0)
 		if absf(d.x) > close or absf(d.y) > 190.0:
 			continue
@@ -319,8 +336,8 @@ func _watch(main: Node, player: Node) -> void:
 	for p: Node in get_nodes_in_group("enemy_projectiles"):
 		if p.reflected:
 			continue
-		var to: Vector2 = pos + Vector2(0, -44) - p.global_position
-		if to.length() > 230.0 or p.velocity.dot(to) <= 0.0:
+		var to: Vector2 = pos + Vector2(0, -44) - _at(player, p)
+		if to.length() > 230.0 or (p.velocity * Vector2(p.lane.dot(player.lane), 1.0)).dot(to) <= 0.0:
 			continue
 		var key: int = p.get_instance_id()
 		if _seen.has(key):
@@ -350,7 +367,7 @@ func _pick(main: Node, player: Node) -> Node:
 	for e: Node in _enemies(main):
 		if e.hurtbox_rect().position.y > 50000.0:
 			continue   # under the sand
-		var d: Vector2 = e.global_position - player.global_position
+		var d: Vector2 = _at(player, e) - player.global_position
 		var s := absf(d.x) + 0.8 * absf(d.y) + (250.0 if e.type_key == "boss" and _enemies(main).size() > 1 else 0.0)
 		if s < best_s:
 			best_s = s
@@ -365,7 +382,9 @@ func _decide(main: Node, player: Node) -> void:
 	if target == null:
 		_move = 0.0
 		return
+	_turn_to(player, target)
 	var box: Rect2 = target.hurtbox_rect()
+	box.position.x += _at(player, target).x - target.global_position.x
 	var d: Vector2 = box.get_center() - (player.global_position + Vector2(0, -44))
 	var adx := absf(d.x)
 	var gap := maxf(0.0, adx - box.size.x * 0.5)
@@ -415,7 +434,7 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 		return false
 	var near := 0
 	for e: Node in _enemies(main):
-		if e.global_position.distance_to(player.global_position) < 220.0:
+		if _at(player, e).distance_to(player.global_position) < 220.0:
 			near += 1
 	var order: Array = {
 		"sword": ["clones", "getsuga", "haoshoku", "kamehameha", "rasengan"],

@@ -3390,6 +3390,8 @@ func _max_out() -> void:
 
 func _load_stage(stage: int, skip_title := true) -> Node:
 	_release_all()
+	var deep: GDScript = load("res://scripts/deep/deep.gd")
+	check(deep.u == Vector2.ZERO and deep._stack.is_empty(), "nobody's lane is left over between two frames")
 	Engine.time_scale = 1.0
 	paused = false
 	_gs.stage = stage

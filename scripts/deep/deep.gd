@@ -57,7 +57,10 @@ static func enter(n: Node2D) -> Vector4:
 
 
 ## Wie enter(), nachdem man sich in der eigenen Zeit bewegt oder gedreht hat.
+## Außerhalb davon bleibt keine Bahn zurück.
 static func refresh(n: Node2D) -> void:
+	if _stack.is_empty():
+		return
 	x0 = n.global_position.x
 	z0 = n.depth
 	u = n.lane

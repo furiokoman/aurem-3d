@@ -6,7 +6,8 @@ Bauten entstehen per Code, es gibt keine Modelldateien.
 
 ![Kampf in Ascheheim](docs/bild.jpg)
 
-**Stand:** Kampf-Prototyp. Eine Arena in Ascheheim, drei Wellen Maskenkrieger.
+**Stand:** das ganze Spiel. Prolog, alle Stages und Bosse, Dorf, Skilltree, Evolutionen, Koop und Versus,
+mit denselben Regeln und Werten wie in 2D.
 
 ## Spielen
 
@@ -16,54 +17,57 @@ aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
 
 **Aus dem Code:** Projekt in Godot 4.8 öffnen (`project.godot`) und F5 drücken.
 
-| Aktion | Tastatur und Maus | Controller (Xbox) |
-|---|---|---|
-| Laufen | WASD | Linker Stick |
-| Kamera | Maus | Rechter Stick |
-| Springen, Doppelsprung | Leertaste | A |
-| Dash (macht kurz unverwundbar) | Shift | B |
-| Schwertkombo, 3 Hiebe | Linksklick oder J | X |
-| Blocken, im letzten Moment: Parade | Rechtsklick oder E | LT |
-| Gegner anvisieren | Q oder Mittelklick | Rechten Stick drücken |
-| Neu starten | R | View |
-| Pause | Esc | Menu |
+| Aktion | Tastatur und Maus |
+|---|---|
+| Laufen | WASD oder Pfeile |
+| Kamera | Maus |
+| Springen, Doppelsprung | Leertaste |
+| Dash (macht kurz unverwundbar) | Shift |
+| Kombo | Linksklick oder J |
+| Blocken, im letzten Moment: Parade | Rechtsklick oder E |
+| Gegner anvisieren | Q oder Mittelklick |
+| Skills | 1 bis 5 oder K, L, I, O, P (halten = aufladen) |
+| Evolution | V oder U |
+| Schwert oder Faust | G |
+| Heiltrank | F |
+| Klone auflösen | X |
+| Fliegen hoch / runter, von Plattformen fallen | C / Strg |
+| Skilltree | Tab |
+| Ton, neuer Run, Pause | T, R, Esc |
+
+Alles davon lässt sich in den Optionen ändern, auch für den Controller. Dort steht auch, wie schnell
+sich die Kamera dreht. Online-Räume laufen über denselben Server wie das 2D-Spiel, aber getrennt:
+Nummern von 3D-Räumen beginnen mit 3.
 
 ## Aufbau
 
+Regeln, Daten, Menüs und Texte sind der Code des 2D-Spiels. Die Simulation rechnet weiter in dessen
+Pixeln (50 px = 1 m, y nach unten) und bekommt eine Tiefe dazu:
+
 ```
-data/player_data.gd     Werte der Figur, Kombo, Block (Balancing hier)
-data/enemy_data.gd      Gegnerwerte und Wellen
-scripts/main.gd         Ablauf: Wellen, Sieg, Niederlage, Pause
-scripts/core/           Tasten, Klänge, Wucht, Kit (Formen-Baukasten), Rig (Gelenke und Posen)
-scripts/player/         player.gd = was die Figur tut, hero_look.gd = Aussehen und Animation
-scripts/enemies/        enemy.gd = Verhalten, grunt_look.gd = Aussehen und Animation
-scripts/camera/         Verfolgerkamera
-scripts/world/arena.gd  Dorfplatz von Ascheheim
-scripts/fx/             Klingenspur, Funken, Rauch, Nachbilder, Schadenszahlen, Stoffbänder
-scripts/ui/hud.gd       Anzeige
-assets/                 Shader und Musik (Musik aus dem 2D-Spiel)
-tests/                  Regeltest mit Bot, Bilder von festen Momenten
+scripts/deep/deep.gd    Die dritte Richtung. Jede Figur und jedes Geschoss hat eine Tiefe (depth)
+                        und eine Bahn (lane): die Richtung in der Fläche, in der sie denkt.
+                        Gegner und Skills arbeiten in ihrer Bahn wie früher auf der x-Achse.
+scripts/view/           Alles Sichtbare: view.gd (Welt, Zielen), follow_camera.gd, Himmel und Boden,
+                        Figuren, sketch.gd (macht aus Zeichenbefehlen Körper), shots.gd (Skills)
+data/                   Werte, Karten, Dialoge
+scripts/player, enemies, world, versus, net, ui, core    wie im 2D-Spiel
+locale/                 Übersetzungen (Deutsch ist die Quelle)
+docs/                   Geschichte, Karten, Dorf, Versus
+tests/                  siehe unten
 ```
 
-Werte aus dem 2D-Spiel sind mit 50 px = 1 m umgerechnet.
+Mit `Deep.flat = true` läuft alles auf einer Linie, genau wie in 2D. So prüfen die Tests beides.
 
 ## Test
 
-Nach dem ersten Öffnen im Editor (oder `godot --headless --import`):
-
 ```
-godot --headless --fixed-fps 60 res://tests/smoke.tscn
-godot --fixed-fps 60 res://tests/shots.tscn -- <Ordner für Bilder>
+tests/run_smoke.sh <godot>                  alle Regeln auf einer Linie
+SMOKE_DEEP=1 tests/run_smoke.sh <godot>     dieselben Regeln mit freier Bewegung
+python3 tests/check_translations.py         fehlende oder tote Übersetzungen
+python3 tests/relay.py                      lokaler Server für Koop und Versus
+BOT_DEEP=1 tests/run_playtest.sh <godot>    Bots spielen die Stages, für die Balance
 ```
-
-Der erste prüft Bewegung, Kombo, Block, Parade und Anvisieren und lässt einen Bot alle Wellen spielen.
 
 `tests/run_update.sh` lässt einen älteren Build sich selbst aktualisieren. Jeder Push auf `main` testet
 alles, auch unter Windows, und veröffentlicht den neuen Build (`.github/workflows/windows.yml`).
-
-## Plan
-
-1. **Kampf-Prototyp** (hier)
-2. Look festlegen: Hauptfigur, ein Gegner, ein Stück Ascheheim
-3. Stage 1 komplett: begehbares Ascheheim, alle Gegner der Stage, fünf Grundskills, Boss Vael, HUD
-4. Weitere Regionen, Bosse und Evolutionen, danach Koop und Versus
