@@ -45,6 +45,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if View.drawing == self:
+		Shots.beam(sketch, self)
+		return
 	var k := 0.0 if hold else _t / life
 	var a := 1.0 - k * k
 	var h := height * (1.0 - 0.6 * k)

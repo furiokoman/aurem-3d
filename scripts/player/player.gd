@@ -625,6 +625,9 @@ func _draw_sun_motes(stage: int, lvl: int) -> void:
 func _draw_charge(f: float) -> void:
 	if skills == null or skills.charge_t < 0.0:
 		return
+	if View.drawing == self:
+		Shots.charge(sketch, self)
+		return
 	if skills.charge_skill in SkillData.CHARGED_SHOTS:
 		_draw_charged_shot(f)
 		return

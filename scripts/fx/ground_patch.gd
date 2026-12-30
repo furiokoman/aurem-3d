@@ -48,6 +48,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if View.drawing == self:
+		Shots.patch(sketch, self)
+		return
 	var fade := clampf((lifetime - _t) / 0.4, 0.0, 1.0)
 	match style:
 		"ember":

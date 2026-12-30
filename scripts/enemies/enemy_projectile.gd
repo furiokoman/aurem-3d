@@ -300,6 +300,8 @@ func _rect() -> Rect2:
 
 
 func _draw() -> void:
+	if View.drawing == self and Shots.foe(sketch, self):
+		return
 	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
 	var tint := Color(0.6, 0.9, 1.0) if reflected else Color.WHITE
 	match style:

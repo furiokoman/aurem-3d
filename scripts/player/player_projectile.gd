@@ -246,6 +246,9 @@ func _color() -> Color:
 
 
 func _draw() -> void:
+	if View.drawing == self:
+		Shots.own(sketch, self)
+		return
 	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
 	var c := _color()
 	var fade := clampf((lifetime - _t) / 0.15, 0.0, 1.0)

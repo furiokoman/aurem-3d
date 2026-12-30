@@ -6,14 +6,15 @@ extends Node3D
 ## (MultiMesh). Lokal: x in die Bahn, y nach oben, z quer dazu; 50 px = 1 m.
 
 const S := 0.02
-enum { BALL, ROD, BOX, PRISM }
+enum { BALL, ROD, BOX, PRISM, GLOW = 8 }
 ## Ausrichtung: in der Bahn, zur Kamera, oder um die Flugrichtung gekippt.
 enum { LANE, CAM, ROLL }
 
 static var _meshes: Array[Mesh] = []
 static var _solid: ShaderMaterial
 static var _light: ShaderMaterial
-static var _soft: ShaderMaterial
+static var _halo: ShaderMaterial
+static var _quad: QuadMesh
 
 var xf := Transform2D.IDENTITY
 ## Dicke quer zur Bahn im Verhältnis zur kleineren Seite einer Form.
@@ -27,8 +28,8 @@ var tint := Color.WHITE
 ## Alles leuchtend, ohne Schatten (Effekte).
 var glowing := false
 var _buf: Array[PackedFloat32Array] = []
-var _n: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0]
-var _mm: Array = [null, null, null, null, null, null, null, null]
+var _n: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var _mm: Array = [null, null, null, null, null, null, null, null, null]
 var _labels: Array[Label3D] = []
 var _labels_used := 0
 var _statics: Array[Node] = []
@@ -90,16 +91,20 @@ static func _mat(k: int) -> ShaderMaterial:
 		_solid.next_pass = line
 		_light = ShaderMaterial.new()
 		_light.shader = preload("res://assets/shaders/shape_light.gdshader")
-	return _solid if k < 4 else _light
+		_halo = ShaderMaterial.new()
+		_halo.shader = preload("res://assets/shaders/glow.gdshader")
+		_quad = QuadMesh.new()
+		_quad.size = Vector2(2, 2)
+	return _halo if k == GLOW else _solid if k < 4 else _light
 
 
 ## Neues Bild anfangen.
 func begin() -> void:
 	xf = Transform2D.IDENTITY
 	if _buf.is_empty():
-		for i in 8:
+		for i in 9:
 			_buf.append(PackedFloat32Array())
-	for i in 8:
+	for i in 9:
 		_n[i] = 0
 	_labels_used = 0
 	_under.clear()
@@ -109,7 +114,7 @@ func begin() -> void:
 
 
 func finish() -> void:
-	for k in 8:
+	for k in 9:
 		var n := _n[k]
 		var inst: MultiMeshInstance3D = _mm[k]
 		if n == 0:
@@ -121,9 +126,11 @@ func finish() -> void:
 			var fresh := MultiMesh.new()
 			fresh.transform_format = MultiMesh.TRANSFORM_3D
 			fresh.use_colors = true
-			fresh.mesh = _shape_mesh(k % 4)
-			inst.multimesh = fresh
 			inst.material_override = _mat(k)
+			fresh.mesh = _quad if k == GLOW else _shape_mesh(k % 4)
+			inst.multimesh = fresh
+			if k == GLOW:
+				inst.extra_cull_margin = 4.0
 			if k >= 4 or glowing:
 				inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(inst)
@@ -381,3 +388,78 @@ func disc_flat(at: Vector2, r: float, c: Color, h := 2.0) -> void:
 func globe(at: Vector2, r: float, c: Color) -> void:
 	if c.a > 0.004:
 		_put(4 + BALL, Vector2(r, 0), Vector2(0, -r), r, at, c * tint)
+
+
+# -- frei im Raum: x in die Bahn, y nach unten, z quer dazu, alles in px -------
+
+func _free(k: int, x: Vector3, y: Vector3, z: Vector3, o: Vector3, c: Color) -> void:
+	_put(k, Vector2.RIGHT, Vector2.DOWN, 1.0, Vector2.ZERO, c * tint)
+	var b := _buf[k]
+	var i := (_n[k] - 1) * 16
+	for v in 3:
+		var f := -S if v == 1 else S
+		b[i + v * 4] = x[v] * f
+		b[i + v * 4 + 1] = y[v] * f
+		b[i + v * 4 + 2] = z[v] * f
+		b[i + v * 4 + 3] = o[v] * f
+	_buf[k] = b
+
+
+func _kind(k: int, c: Color) -> int:
+	return k + 4 if c.a < 0.9 or glowing else k
+
+
+func ball3(at: Vector3, r: Vector3, c: Color) -> void:
+	if c.a > 0.004:
+		_free(_kind(BALL, c), Vector3(r.x, 0, 0), Vector3(0, -r.y, 0), Vector3(0, 0, r.z), at, c)
+
+
+## Gestreckte Kugel in Richtung `way`.
+func seed3(at: Vector3, way: Vector3, long: float, thick: float, c: Color) -> void:
+	if c.a <= 0.004:
+		return
+	var x := way.normalized()
+	var y := (Vector3.UP if absf(x.y) < 0.9 else Vector3.RIGHT).cross(x).normalized()
+	_free(_kind(BALL, c), x * long, y * thick, x.cross(y) * thick, at, c)
+
+
+func rod3(a: Vector3, b: Vector3, r: float, c: Color) -> void:
+	if c.a <= 0.004 or a.is_equal_approx(b):
+		return
+	var x := b - a
+	var u := x.normalized()
+	var y := (Vector3.UP if absf(u.y) < 0.9 else Vector3.RIGHT).cross(u).normalized() * r
+	_free(_kind(ROD, c), x, y, u.cross(y), (a + b) * 0.5, c)
+
+
+func tri3(a: Vector3, b: Vector3, c: Vector3, thick: float, col: Color) -> void:
+	var n := (b - a).cross(c - a)
+	if col.a <= 0.004 or n.length_squared() < 0.01:
+		return
+	_free(_kind(PRISM, col), b - a, c - a, n.normalized() * maxf(thick, 0.5), a, col)
+
+
+func path3(pts: Array, r: float, c: Color) -> void:
+	for i in pts.size() - 1:
+		rod3(pts[i], pts[i + 1], r, c)
+
+
+## Bogen in der Ebene u, v.
+func arc3(at: Vector3, u: Vector3, v: Vector3, r: float, from: float, to: float, w: float, c: Color, n := 16) -> void:
+	var last := at + (u * cos(from) + v * sin(from)) * r
+	for i in range(1, n + 1):
+		var a := lerpf(from, to, float(i) / n)
+		var p := at + (u * cos(a) + v * sin(a)) * r
+		rod3(last, p, w, c)
+		last = p
+
+
+func glow3(at: Vector3, r: float, c: Color) -> void:
+	if c.a > 0.004:
+		_free(GLOW, Vector3(r, 0, 0), Vector3(0, -r, 0), Vector3(0, 0, r), at, c)
+
+
+## Die Achsen der Kamera in diesem Bild.
+func eye_axes() -> Array:
+	var b := global_basis.orthonormalized().inverse() * View.cam.cam.global_basis
+	return [Vector3(b.x.x, -b.x.y, b.x.z), Vector3(b.y.x, -b.y.y, b.y.z)]
