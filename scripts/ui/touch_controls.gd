@@ -1,8 +1,11 @@
 extends CanvasLayer
 ## On-screen controls for phones/tablets. Shown automatically on touch
-## devices (or after the first touch). Left side: move. Right side: actions.
+## devices (or after the first touch). Left side: a stick to move. Right side:
+## actions. Swiping anywhere else turns the camera; so does a thumb that slides
+## while it holds a button, to aim a charged skill.
 
 const TouchButton := preload("res://scripts/ui/touch_button.gd")
+const TouchStick := preload("res://scripts/ui/touch_stick.gd")
 
 ## action, label, radius, color, offset from the bottom-right corner.
 ## Sized for the 480 px tall touch layout (see Settings.TOUCH_BASE_SIZE).
@@ -21,6 +24,7 @@ const RIGHT_BUTTONS := [
 	["skill_5", "5", 30.0, Color(0.5, 0.75, 1.0), Vector2(-370, -126)],
 	# Block and parry.
 	["guard", "BLOCK", 32.0, Color(0.75, 0.88, 1.0), Vector2(-152, -216)],
+	["lock", "ZIEL", 24.0, Color(1.0, 0.75, 0.75), Vector2(-31, -168)],
 	# A Heiltrank from the belt.
 	["potion", "TRANK", 26.0, Color(0.5, 1.0, 0.6), Vector2(-440, -126)],
 	# Top right, next to the pause button (positive y = from the top).
@@ -30,20 +34,26 @@ const RIGHT_BUTTONS := [
 	["clones_dismiss", "AUF", 24.0, Color(0.9, 0.9, 1.0), Vector2(-228, 36)],
 ]
 const LEFT_BUTTONS := [
-	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
-	["move_right", ">", 54.0, Color.WHITE, Vector2(200, -80)],
-	# Aim skills up / down and fly. Shown once there is something to aim or
-	# flying is unlocked; ↓ also shows up on platforms (drop through).
-	["fly_up", "↑", 38.0, Color(0.6, 0.9, 1.0), Vector2(92, -198)],
-	["fly_down", "↓", 38.0, Color(0.6, 0.9, 1.0), Vector2(184, -198)],
+	# Shown once flying is unlocked; ↓ also on platforms (drop through).
+	["fly_up", "↑", 34.0, Color(0.6, 0.9, 1.0), Vector2(56, -226)],
+	["fly_down", "↓", 34.0, Color(0.6, 0.9, 1.0), Vector2(136, -226)],
 ]
 
-## Width of the LEFT_BUTTONS block with its margins.
-const LEFT_BLOCK_W := 276.0
+## Width of the block on the left with its margins.
+const LEFT_BLOCK_W := 250.0
+const STICK_AT := Vector2(118, -104)
+## Where a finger grabs the stick: this part of the width, below this height.
+const STICK_ZONE := Vector2(0.42, 0.34)
+## Camera: radians per pixel of the touch layout.
+const LOOK := 0.0085
 
 var _root: Control
 var _right: Array[Control] = []
 var _left: Array[Control] = []
+var _stick: Control
+var _look_finger := -1
+## finger on a button -> how far it slid, before it turns the camera.
+var _slid := {}
 
 
 func _ready() -> void:
@@ -52,6 +62,8 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
+	_stick = TouchStick.new()
+	_root.add_child(_stick)
 	for d in RIGHT_BUTTONS:
 		_right.append(_make(d, false))
 	for d in LEFT_BUTTONS:
@@ -73,7 +85,7 @@ func _make(d: Array, slide: bool) -> Control:
 	b.set_meta("radius", d[2])
 	b.color = d[3]
 	b.slide_in = slide
-	b.side_moves = String(d[0]).begins_with("fly_")
+	b.keeps = not slide
 	b.set_meta("offset", d[4])
 	_root.add_child(b)
 	return b
@@ -91,6 +103,9 @@ func _layout() -> void:
 	for b in _left:
 		var off: Vector2 = b.get_meta("offset")
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
+	_stick.size_mult = Settings.touch_size
+	_stick.rest = Vector2(STICK_AT.x + (vp.x - LEFT_BLOCK_W if Settings.touch_mirror else 0.0), vp.y + STICK_AT.y)
+	_stick.queue_redraw()
 	if Settings.touch_mirror:
 		for b in _right:
 			if b.get_meta("offset").y < 0.0:   # the row at the top stays
@@ -107,9 +122,18 @@ func button(action: String) -> Control:
 	return null
 
 
+## The stick, as something with a position, size and radius (tutorial.gd).
+func stick_mark() -> Dictionary:
+	var r: float = _stick.REACH * _stick.size_mult * 1.25
+	return {"position": _stick.rest - Vector2(r, r), "size": Vector2(r, r) * 2.0, "radius": r}
+
+
 ## Hides the buttons behind a menu. `visible` stays "touch is in use".
 func set_shown(on: bool) -> void:
 	_root.visible = on
+	if not on:
+		_look_finger = -1
+		_slid.clear()
 
 
 ## Something new in the Skilltree (set by main.gd).
@@ -118,6 +142,9 @@ var tree_news := false
 
 ## Lets go of every button (used when the game pauses).
 func release_all() -> void:
+	_stick.release()
+	_look_finger = -1
+	_slid.clear()
 	for b in _right + _left:
 		b.force_release()
 
@@ -131,17 +158,18 @@ func _process(_delta: float) -> void:
 		return
 	var sk = player.skills
 	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
-	var can_aim := can_aim_skill()
 	for b in _left:
 		if b.action == "fly_up":
-			b.visible = can_fly or can_aim
+			b.visible = can_fly
 		elif b.action == "fly_down":
 			# Also drops through the platform you stand on.
-			b.visible = can_fly or can_aim or player.can_drop()
+			b.visible = can_fly or player.can_drop()
 	for b in _right:
 		var a: String = b.action
 		if a == "attack":
 			b.set_sealed(SealData.shown(player.my_style()), SealData.glow(player.my_style()))
+		if a == "lock":
+			b.set_state("", 1.0, View.cam.lock_target() != null)
 		if a == "guard":
 			if player.guard:
 				b.set_state("", player.guard.posture / VersusData.POSTURE, false)
@@ -178,12 +206,6 @@ func _process(_delta: float) -> void:
 			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(skill), ratio, charging and sk.charge_t >= 1.0)
 
 
-## Has the player learned a skill that can be aimed?
-static func can_aim_skill() -> bool:
-	return SkillData.SKILL_BUTTONS.any(func(b: Array) -> bool:
-		return b[0] in SkillData.AIMED_SKILLS and GameState.has_skill(b[1]))
-
-
 func _skill_color(action: String) -> Color:
 	for d: Array in SkillData.SKILL_BUTTONS:
 		if d[0] == action:
@@ -202,3 +224,40 @@ func _input(event: InputEvent) -> void:
 	# A touch on a device that didn't report a touchscreen: show the controls.
 	if not visible and event is InputEventScreenTouch and not Gamepad.on_deck:
 		visible = true
+	if not visible or not _root.visible:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_finger_down(event.index, event.position)
+		elif event.index == _stick.finger:
+			_stick.release()
+		else:
+			_slid.erase(event.index)
+			if event.index == _look_finger:
+				_look_finger = -1
+	elif event is InputEventScreenDrag:
+		if event.index == _stick.finger:
+			_stick.drag(event.position)
+		elif event.index == _look_finger:
+			View.cam.turn(event.relative * LOOK)
+		elif _slid.has(event.index):
+			_slid[event.index] += event.relative
+			if _slid[event.index].length() > 34.0:
+				View.cam.turn(event.relative * LOOK)
+
+
+func _finger_down(index: int, at: Vector2) -> void:
+	for b in _right:
+		if b.is_visible_in_tree() and b.contains(at):
+			_slid[index] = Vector2.ZERO
+			return
+	for b in _left:
+		if b.is_visible_in_tree() and b.contains(at):
+			return
+	var vp := get_viewport().get_visible_rect().size
+	var x := vp.x - at.x if Settings.touch_mirror else at.x
+	if x < vp.x * STICK_ZONE.x and at.y > vp.y * STICK_ZONE.y:
+		if _stick.finger == -1:
+			_stick.grab(index, at)
+	elif _look_finger == -1:
+		_look_finger = index

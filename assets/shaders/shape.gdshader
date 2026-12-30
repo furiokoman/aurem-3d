@@ -31,6 +31,8 @@ void fragment() {
 		float off = length(wp - eye - way * k);
 		float open = 1.0 - smoothstep(0.75, 1.35, off / (0.35 + 0.65 * clamp(k, 0.0, 1.0)));
 		open *= step(0.0, k + 0.1) * (1.0 - smoothstep(0.78, 0.9, k));
+		// Was der Kamera direkt vor der Linse hängt, verdeckt sonst das halbe Bild.
+		open = max(open, 1.0 - smoothstep(1.5, 2.3, length(wp - eye)));
 		vec2 q = mod(floor(FRAGCOORD.xy), 4.0);
 		float grid = mod(q.x * 2.0 + q.y * 3.0 + floor(q.x * 0.5) * 5.0 + floor(q.y * 0.5) * 7.0, 16.0) / 16.0;
 		if (open > grid + 0.02) {

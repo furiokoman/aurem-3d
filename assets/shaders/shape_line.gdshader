@@ -23,7 +23,7 @@ void fragment() {
 	if (hero.y > -9000.0) {
 		vec3 way = hero - CAMERA_POSITION_WORLD;
 		float k = dot(wp - CAMERA_POSITION_WORLD, way) / dot(way, way);
-		if (k > -0.1 && k < 0.82 && length(wp - CAMERA_POSITION_WORLD - way * k) < 1.2) {
+		if (k > -0.1 && k < 0.82 && length(wp - CAMERA_POSITION_WORLD - way * k) < 1.2 || length(wp - CAMERA_POSITION_WORLD) < 1.9) {
 			discard;
 		}
 	}

@@ -123,10 +123,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_idle = 0.0
 
 
+## Dreht um so viel (Wischen auf dem Touchscreen).
+func turn(by: Vector2) -> void:
+	_look += by * Settings.look_speed
+	_idle = 0.0
+
+
 ## Die Maus gehört der Kamera, solange gespielt wird.
 func _mind_mouse() -> void:
 	var want := Input.MOUSE_MODE_VISIBLE
-	if is_instance_valid(View.main) and View.main.has_method("playing") and View.main.playing() and not get_tree().paused and get_window().has_focus():
+	if is_instance_valid(View.main) and View.main.has_method("playing") and View.main.playing() and not get_tree().paused and get_window().has_focus() and not GameInput.touch_device():
 		want = Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode != want:
 		Input.mouse_mode = want

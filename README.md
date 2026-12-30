@@ -15,6 +15,10 @@ mit denselben Regeln und Werten wie in 2D.
 herunterladen, in einen eigenen Ordner entpacken, `Aurem3D.exe` starten. Danach hält sich das Spiel selbst
 aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
 
+**Android:** Die APK baut `tools/apk.sh` (siehe dort). Sie braucht Android 7 und ein Handy mit 64 Bit. Links
+ist der Stick, Wischen dreht die Kamera, rechts liegen die Knöpfe. Wer beim Aufladen den Daumen vom Knopf
+wegzieht, zielt damit.
+
 **Aus dem Code:** Projekt in Godot 4.8 öffnen (`project.godot`) und F5 drücken.
 
 | Aktion | Tastatur und Maus |

@@ -60,7 +60,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -2481,6 +2481,68 @@ func _free_movement() -> void:
 	orb.pull()
 	await _frames(90)
 	check(got[0] == 1, "essence comes over from the side")
+
+
+## Phone: the stick walks, swiping turns the camera, buttons do neither.
+func _touch_controls() -> void:
+	print("SMOKE touch controls")
+	Input.emulate_touch_from_mouse = true
+	var main := await _load_stage(1)
+	_clear_enemies(main)
+	var cam: Node = root.get_node("View").cam
+	var touch: Node = main.touch
+	touch.visible = true
+	touch._layout()
+	var vp := root.get_visible_rect().size
+	var yaw: float = cam.yaw
+	_finger(0, Vector2(vp.x * 0.15, vp.y * 0.8), true)
+	_slide(0, Vector2(vp.x * 0.15, vp.y * 0.8), Vector2(0, -90))
+	await _frames(3)
+	check(Input.get_action_strength("move_forward") > 0.9 and not Input.is_action_pressed("move_back"), "the stick walks forward")
+	_finger(1, vp * Vector2(0.6, 0.3), true)
+	_slide(1, vp * Vector2(0.6, 0.3), Vector2(60, 0))
+	await _frames(3)
+	check(cam._look.x > 0.3 or absf(cam.yaw - yaw) > 0.3, "swiping turns the camera")
+	check(Input.is_action_pressed("move_forward"), "both at the same time")
+	_finger(0, vp, false)
+	_finger(1, vp, false)
+	await _frames(2)
+	check(not Input.is_action_pressed("move_forward"), "letting go stops")
+	cam._look = Vector2.ZERO
+	var b: Control = touch.button("attack")
+	var at: Vector2 = b.get_global_rect().get_center()
+	_finger(2, at, true)
+	_slide(2, at, Vector2(6, 0))
+	await _frames(2)
+	check(Input.is_action_pressed("attack") and cam._look == Vector2.ZERO, "a button only does its job")
+	_slide(2, at, Vector2(-120, 0))
+	await _frames(1)
+	check(Input.is_action_pressed("attack") and cam._look.x < 0.0, "sliding on while holding it aims")
+	_finger(2, at, false)
+	await _frames(2)
+	check(not Input.is_action_pressed("attack"), "and releases")
+	for a: String in ["move_forward", "lock", "attack"]:
+		check(touch.button(a) != null or a == "move_forward", "%s has a button" % a)
+	cam._look = Vector2.ZERO
+	touch.release_all()
+	Input.emulate_touch_from_mouse = false
+
+
+func _finger(index: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = at * root.get_stretch_transform().get_scale()
+	e.pressed = down
+	root.push_input(e, false)
+
+
+func _slide(index: int, at: Vector2, by: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	var k := root.get_stretch_transform().get_scale()
+	e.index = index
+	e.position = (at + by) * k
+	e.relative = by * k
+	root.push_input(e, false)
 
 
 func _map_objects() -> void:

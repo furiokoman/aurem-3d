@@ -35,6 +35,12 @@ func _ready() -> void:
 	if on:
 		place = WorldLook.new()
 		add_child(place)
+	if on and OS.has_feature("mobile"):
+		# Handybildschirme sind feiner, als die Welt es braucht. Die Anzeige
+		# (HUD, Texte) bleibt scharf.
+		Engine.max_fps = 60
+		_detail(clampf(PHONE_LINES / maxf(get_window().size.y, 1.0), 0.5, 1.0))
+		place.save(1)
 
 
 func _notification(what: int) -> void:
@@ -77,9 +83,37 @@ func _gone(n: Node2D) -> void:
 	_items.erase(n)
 
 
+## Wie viele Zeilen die Welt auf dem Handy höchstens bekommt.
+const PHONE_LINES := 864.0
+var _slow_t := 0.0
+var _saved := 0
+
+
+func _detail(k: float) -> void:
+	get_viewport().scaling_3d_scale = k
+
+
+## Kommt ein Handy nicht mit: erst weniger Bildpunkte, dann keine Schatten.
+func _spare(delta: float) -> void:
+	if get_tree().paused or not is_instance_valid(main):
+		return
+	_slow_t = _slow_t + delta if delta > 1.0 / 42.0 else maxf(0.0, _slow_t - delta * 2.0)
+	if _slow_t < 2.5:
+		return
+	_slow_t = 0.0
+	var k := get_viewport().scaling_3d_scale
+	if k > 0.5:
+		_detail(maxf(k - 0.12, 0.5))
+	elif _saved == 0:
+		_saved = 1
+		place.save(2)
+
+
 func _process(delta: float) -> void:
 	if not on:
 		return
+	if OS.has_feature("mobile"):
+		_spare(delta)
 	cam.follow(delta)
 	var cam_basis := cam.cam.global_basis
 	for n in _items:

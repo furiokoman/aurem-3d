@@ -39,6 +39,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [layer_names]
 
@@ -60,11 +61,15 @@ common/physics_ticks_per_second=60
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d.mobile=0
 lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=1024
 limits/opengl/max_lights_per_object=16
+limits/opengl/max_lights_per_object.mobile=8
 environment/defaults/default_clear_color=Color(0.03, 0.03, 0.07, 1)
 
 [input_devices]

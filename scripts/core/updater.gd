@@ -4,7 +4,7 @@ extends CanvasLayer
 ## CI writes res://build_info.gd (const SHA, BUILD) before every export and
 ## publishes the same commit in a version.json next to the build:
 ##   Web:     <game url>/version.json                 (GitHub Pages)
-##   Android: <release android-latest>/version.json   (GitHub release asset)
+##   Android: <release apk-latest>/version.json   (GitHub release asset)
 ##   PC:      <release pc-latest>/version.json        (GitHub release asset)
 ## When the published commit differs from ours, a button shows while the game
 ## is paused (title, pause menu). The app opens the APK download (it installs
@@ -15,7 +15,7 @@ extends CanvasLayer
 
 const BUILD_INFO := "res://build_info.gd"
 const APK_URL := "https://github.com/furiokoman/aurem-3d/releases"
-const APK_VERSION_URL := "https://github.com/furiokoman/aurem-3d/releases/download/pc-latest/version.json"
+const APK_VERSION_URL := "https://github.com/furiokoman/aurem-3d/releases/download/apk-latest/version.json"
 const PC_VERSION_URL := "https://github.com/furiokoman/aurem-3d/releases/download/pc-latest/version.json"
 const CHECK_EVERY := 600.0   # seconds between checks
 

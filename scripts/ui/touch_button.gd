@@ -7,11 +7,10 @@ extends Control
 @export var label := "ATK"
 @export var radius := 60.0
 @export var color := Color(1, 1, 1)
-## Movement buttons let a finger slide from one to the other.
+## Buttons on the left let a finger slide from one to the other.
 @export var slide_in := false
-## ↑ / ↓: the thumb off-center to the left / right also presses move_left /
-## move_right, so one thumb can aim (and fly) diagonally.
-@export var side_moves := false
+## Stays pressed when the finger slides off it (that turns the camera).
+@export var keeps := false
 
 ## Optional small text under the label (e.g. the skill on it).
 var sub_label := ""
@@ -25,7 +24,6 @@ var _sealed := false
 var _back := 0.0
 
 var _finger := -1
-var _side := ""              # move action held through side_moves
 var _t := 0.0
 
 
@@ -69,23 +67,19 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and _finger == -1 and _contains(touch.position):
+		if touch.pressed and _finger == -1 and contains(touch.position):
 			_press(touch.index)
-			_update_side(touch.position)
 		elif not touch.pressed and touch.index == _finger:
 			_release()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		if drag.index == _finger and not _contains(drag.position, 1.25 if side_moves else 1.4):
+		if drag.index == _finger and not keeps and not contains(drag.position, 1.4):
 			_release()
-		elif drag.index == _finger:
-			_update_side(drag.position)
-		elif slide_in and _finger == -1 and _contains(drag.position):
+		elif slide_in and _finger == -1 and contains(drag.position):
 			_press(drag.index)
-			_update_side(drag.position)
 
 
-func _contains(screen_pos: Vector2, scale_factor := 1.15) -> bool:
+func contains(screen_pos: Vector2, scale_factor := 1.15) -> bool:
 	var center := get_global_rect().get_center()
 	return screen_pos.distance_to(center) <= radius * scale_factor
 
@@ -96,28 +90,8 @@ func _press(index: int) -> void:
 	queue_redraw()
 
 
-func _update_side(at: Vector2) -> void:
-	if not side_moves:
-		return
-	var dx := at.x - get_global_rect().get_center().x
-	var side := ""
-	if absf(dx) > radius * 0.45:
-		side = "move_left" if dx < 0.0 else "move_right"
-	if side == _side:
-		return
-	if _side != "":
-		Input.action_release(_side)
-	_side = side
-	if _side != "":
-		Input.action_press(_side)
-	queue_redraw()
-
-
 func _release() -> void:
 	_finger = -1
-	if _side != "":
-		Input.action_release(_side)
-		_side = ""
 	Input.action_release(action)
 	queue_redraw()
 
@@ -151,21 +125,6 @@ func _draw() -> void:
 	if not is_ready:
 		draw_arc(c, radius - 4.0, -PI / 2, -PI / 2 + TAU * ready_ratio, 32, Color(color, 0.8), 6.0)
 	draw_arc(c, radius, 0, TAU, 40, Color(color, 0.75 if pressed else (0.5 if is_ready else 0.25)), 3.0)
-	# "<" and ">" are drawn as triangles (fonts may lack arrow glyphs).
-	if label == "<" or label == ">":
-		var d := -1.0 if label == "<" else 1.0
-		var r := radius * 0.35
-		draw_colored_polygon(PackedVector2Array([
-			c + Vector2(d * r, 0), c + Vector2(-d * r * 0.6, -r), c + Vector2(-d * r * 0.6, r),
-		]), Color(1, 1, 1, 0.85))
-		return
-	if side_moves:
-		# Small arrows left and right: slide there for diagonal.
-		for d: float in [-1.0, 1.0]:
-			var on := _side == ("move_left" if d < 0.0 else "move_right")
-			var tip := c + Vector2(d * radius * 0.8, 0)
-			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-d * 8.0, -6.0), tip + Vector2(-d * 8.0, 6.0)]),
-				Color(1, 1, 1, 0.95 if on else 0.45))
 	var font := ThemeDB.fallback_font
 	var text := Lang.t(label)
 	var sub := Lang.t(sub_label)

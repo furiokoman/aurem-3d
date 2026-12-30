@@ -712,7 +712,7 @@ func _draw_title(vp: Vector2) -> void:
 		Lang.t("Laufen %s%s%s%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_forward", "move_left", "move_back", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
 		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
 	] if not touch else [
-		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
+		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera",
 		"BAUM oben rechts = Skilltree  ·  II = Pause",
 	]
 	if Gamepad.active:
@@ -901,7 +901,7 @@ func _control_rows(tab: String) -> Array:
 			caps = ["Stick"] if actions[0] == "move_forward" else [Gamepad.label(actions[0])]
 		rows.append([caps, title, desc])
 	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
-	add.call(["move_forward", "move_left", "move_back", "move_right"], "<  >", "Laufen", "In alle Richtungen, die Maus dreht die Kamera")
+	add.call(["move_forward", "move_left", "move_back", "move_right"], "Stick", "Laufen", "In alle Richtungen, Wischen dreht die Kamera" if touch else "In alle Richtungen, die Maus dreht die Kamera")
 	add.call(["lock"], "ZIEL", "Gegner anvisieren", "Kamera und Angriffe bleiben auf ihm")
 	add.call(["jump"], "JUMP", "Springen", "Länger drücken = höher, in der Luft nochmal")
 	add.call(["fly_down"], "↓", "Herunterfallen", "Auf einer Plattform drücken")
@@ -1006,8 +1006,9 @@ func _draw_control_row(pos: Vector2, width: float, height: float, row: Array, ca
 		x += r.size.x + 5.0
 	var tx := pos.x + caps_w
 	var max_w := width - caps_w
-	_fit_text(Vector2(tx, cy - 2.0), row[1], 17, max_w, Color.WHITE)
-	_fit_text(Vector2(tx, cy + 14.0), row[2], 13, max_w, Color(0.8, 0.85, 0.95))
+	var small := height < 34.0   # Handy: viele Zeilen auf wenig Platz
+	_fit_text(Vector2(tx, cy - (1.0 if small else 2.0)), row[1], 14 if small else 17, max_w, Color.WHITE)
+	_fit_text(Vector2(tx, cy + (11.0 if small else 14.0)), row[2], 11 if small else 13, max_w, Color(0.8, 0.85, 0.95))
 
 
 ## Left-aligned text that shrinks until it fits `max_w`.

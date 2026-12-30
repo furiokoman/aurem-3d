@@ -267,7 +267,7 @@ func _caps(s: Dictionary) -> Array:
 			return [] if touch else ["Stick"] if Gamepad.active else ["←", "↑", "→"]
 		"close":
 			return ["X"] if touch else [Gamepad.command_label("back") if Gamepad.active else "Tab"]
-	if s.actions.has("move_left") and Gamepad.active:
+	if s.actions.has("move_left") and (Gamepad.active or touch):
 		return ["Stick"]
 	var actions: Array = [_first_skill()[0]] if s.get("id", "") == "skill" else s.actions
 	return actions.map(func(a: String) -> String:
@@ -289,7 +289,9 @@ func _highlight(place: String) -> void:
 		_canvas.draw_rect(main.hud.OVERDRIVE_BAR.grow(5.0), glow, false, 2.0)
 	if GameInput.touch_ui():
 		for a: String in ([_first_skill()[0]] if id == "skill" else _step.actions):
-			var b: Control = main.touch.button(a)
+			var b = main.touch.button(a)
+			if b == null:
+				b = main.touch.stick_mark()
 			_canvas.draw_arc(b.position + b.size * 0.5, b.radius + 7.0 + 3.0 * sin(_t * 6.0), 0.0, TAU, 40, glow, 4.0)
 
 

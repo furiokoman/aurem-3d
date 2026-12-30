@@ -5182,10 +5182,6 @@ msgid "%s zum Starten"
 msgstr "%s para começar"
 
 #: scripts/ui/menu_layer.gd
-msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
-msgstr "Esquerda: correr  ·  Direita: ATQ, PULO, DASH, habilidades, U"
-
-#: scripts/ui/menu_layer.gd
 msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
 msgstr "ÁRVORE no alto à direita = habilidades  ·  II = pausa"
 
@@ -7787,3 +7783,11 @@ msgstr "Clique direito"
 #: 3D
 msgid "Mittelklick"
 msgstr "Clique do meio"
+
+#: 3D
+msgid "In alle Richtungen, Wischen dreht die Kamera"
+msgstr "Em todas as direções, deslizar gira a câmera"
+
+#: 3D
+msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera"
+msgstr "Esquerda: mover  ·  Direita: ATK, JUMP, DASH, skills, U  ·  Deslizar: câmera"

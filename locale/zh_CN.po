@@ -5182,10 +5182,6 @@ msgid "%s zum Starten"
 msgstr "按 %s 开始"
 
 #: scripts/ui/menu_layer.gd
-msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
-msgstr "左侧：移动  ·  右侧：攻击、跳跃、冲刺、技能、U"
-
-#: scripts/ui/menu_layer.gd
 msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
 msgstr "右上“技能” = 技能树  ·  II = 暂停"
 
@@ -7787,3 +7783,11 @@ msgstr "右键"
 #: 3D
 msgid "Mittelklick"
 msgstr "中键"
+
+#: 3D
+msgid "In alle Richtungen, Wischen dreht die Kamera"
+msgstr "可朝任意方向移动，滑动转动视角"
+
+#: 3D
+msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera"
+msgstr "左侧：移动  ·  右侧：ATK、JUMP、DASH、技能、U  ·  滑动：视角"

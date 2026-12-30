@@ -78,6 +78,14 @@ func _ready() -> void:
 	add_child(_sun)
 
 
+## Fürs Handy. 1: ohne Leuchten um helle Stellen, Schatten nur in der Nähe,
+## 2: auch ohne Schatten.
+func save(step: int) -> void:
+	_env.glow_enabled = false
+	_sun.directional_shadow_max_distance = 26.0
+	_sun.shadow_enabled = step < 2
+
+
 func _process(delta: float) -> void:
 	_dim(delta)
 	_see_through()
