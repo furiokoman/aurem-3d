@@ -55,14 +55,14 @@ func _physics_process(delta: float) -> void:
 		_covers = _all.filter(func(r: Rect2) -> bool: return r.end.x > mid - 1300.0 and r.position.x < mid + 1300.0)
 	var p := _me()
 	var k := _phase()
-	_sun.queue_redraw()
+	_sun.redraw()
 	if k < -WARN:
 		_warned = false
 		if _light.visible:
 			_light.visible = false
 		return
 	_light.visible = p != null
-	_light.queue_redraw()
+	_light.redraw()
 	if p == null:
 		return
 	if not _warned:

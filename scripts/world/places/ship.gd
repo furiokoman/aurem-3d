@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 		var wet := y + 66.0 - 10.0 if _body else y + float(place.h) - 110.0 * _down
 		if p.global_position.y > wet:
 			p.env_slow_t = 0.2
-	_sea.queue_redraw()
+	_sea.redraw()
 
 
 func _dip() -> float:

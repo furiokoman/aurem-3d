@@ -66,7 +66,7 @@ func trigger(_d: float, heavy: bool) -> void:
 		Sfx.play("explosion", 0.9)
 		GameFeel.shake(6.0)
 		GameFeel.hit_spark(global_position + Vector2(0, -80), _dir, edge, 2.4)
-	_cover.queue_redraw()
+	_cover.redraw()
 
 
 func chest() -> Vector2:
@@ -76,13 +76,13 @@ func chest() -> Vector2:
 func _tick(delta: float) -> void:
 	if _break_t >= 0.0 and _break_t < 1.0:
 		_break_t += delta
-		_cover.queue_redraw()
+		_cover.redraw()
 	if _left > 0:
 		return
 	if _opened:
 		if _open_t < 1.0:
 			_open_t += delta
-			queue_redraw()
+			redraw()
 		return
 	var player = get_tree().get_first_node_in_group("player")
 	if player and player.is_alive() and player.global_position.distance_to(global_position + chest()) < 50.0:

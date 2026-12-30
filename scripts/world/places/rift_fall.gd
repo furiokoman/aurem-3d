@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_bump_t = maxf(0.0, _bump_t - delta)
-	_things.queue_redraw()
+	_things.redraw()
 	var p := _me()
 	if p == null or p.global_position.y < y + 30.0:
 		_inside = false

@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 		_t += delta
 		if _t >= life:
 			queue_free()
-	queue_redraw()
+	redraw()
 
 
 func _draw() -> void:
@@ -91,7 +91,7 @@ func _draw_heads(h: float, a: float, start: float) -> void:
 		if x > length:
 			break
 		var rh := h * 0.8
-		draw_polyline(PackedVector2Array([Vector2(facing * (x - rh * 0.8), -rh), Vector2(facing * x, 0), Vector2(facing * (x - rh * 0.8), rh)]), Color(core, 0.6 * a), 4.0)
+		pen_polyline(PackedVector2Array([Vector2(facing * (x - rh * 0.8), -rh), Vector2(facing * x, 0), Vector2(facing * (x - rh * 0.8), rh)]), Color(core, 0.6 * a), 4.0)
 
 
 ## Zenitlanze: sun rays standing out along both edges.

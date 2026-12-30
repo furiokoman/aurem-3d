@@ -39,7 +39,7 @@ func _tick(delta: float) -> void:
 		for e in foes():
 			if r.intersects(e.hurtbox_rect()):
 				hurt(e, ObjectData.SHARE.mirror, Vector2(_dir * 90.0, -40.0))
-	queue_redraw()
+	redraw()
 
 
 func _paint(b: MeshBrush) -> void:

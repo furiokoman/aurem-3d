@@ -22,7 +22,7 @@ func can_use() -> bool:
 func trigger(_dir: float, _strong: bool) -> void:
 	if can_use():
 		_fuse = FUSE
-		queue_redraw()
+		redraw()
 
 
 func _tick(delta: float) -> void:
@@ -31,14 +31,14 @@ func _tick(delta: float) -> void:
 		if _fuse < 0.0:
 			_burst()
 	elif _cool > 0.0 and _cool < 0.6:
-		queue_redraw()   # growing back
+		redraw()   # growing back
 	elif scale != Vector2.ONE and _cool <= 0.0:
 		scale = Vector2.ONE
 
 
 func _burst() -> void:
 	_cool = BACK
-	queue_redraw()
+	redraw()
 	var at := global_position + Vector2(0, -34)
 	var c: Color = COLORS.get(look, COLORS.fruit)
 	Sfx.play("explosion", 1.15)

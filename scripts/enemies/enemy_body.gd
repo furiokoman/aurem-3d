@@ -502,9 +502,9 @@ func _draw_ward_flash() -> void:
 		return
 	var at := Vector2(0, -data.size.y * 0.5)
 	var r: float = data.size.y * (0.68 - 0.06 * _ward_hit)
-	draw_arc(at, r, 0.0, TAU, 28, Color(0.9, 0.95, 1.0, 0.7 * _ward_hit), 2.0 + 3.0 * _ward_hit)
+	pen_arc(at, r, 0.0, TAU, 28, Color(0.9, 0.95, 1.0, 0.7 * _ward_hit), 2.0 + 3.0 * _ward_hit)
 	if not Settings.reduce_flashes:
-		draw_circle(at, r, Color(0.9, 0.95, 1.0, 0.14 * _ward_hit))
+		pen_circle(at, r, Color(0.9, 0.95, 1.0, 0.14 * _ward_hit))
 
 
 ## Damage profile [cut mult, blunt mult, bleeds] (EnemyData.DAMAGE_TYPES).
@@ -769,7 +769,7 @@ func _live(delta: float) -> void:
 		if _death_t > 0.6:
 			_death_burst()
 			queue_free()
-		queue_redraw()
+		redraw()
 		return
 
 	if _push_t > 0.0:
@@ -1215,7 +1215,7 @@ func _repaint() -> void:
 			return
 		if _crowd.size() > 24 and _flash <= 0.0 and (Engine.get_physics_frames() + get_instance_id() / 2) % 2 == 0:
 			return
-	queue_redraw()
+	redraw()
 
 
 func _in_picture() -> bool:
@@ -1418,7 +1418,7 @@ func _puppet_tick(delta: float) -> void:
 		if _death_t > 0.6:
 			_death_burst()
 			queue_free()
-		queue_redraw()
+		redraw()
 		return
 	if stunned <= 0.0:
 		_t += delta
@@ -1427,4 +1427,4 @@ func _puppet_tick(delta: float) -> void:
 	_net_depth += _net_vel.x * lane.y * delta
 	depth = lerpf(depth, _net_depth, 1.0 - exp(-12.0 * delta))
 	position = position.lerp(_net_target, 1.0 - exp(-12.0 * delta))
-	queue_redraw()
+	redraw()

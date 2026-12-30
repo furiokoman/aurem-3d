@@ -19,14 +19,14 @@ func trigger(_dir: float, _heavy: bool) -> void:
 	_cool = 0.4
 	side = (side + 1) % sides.size()
 	Sfx.play("pick", 0.7)
-	queue_redraw()
+	redraw()
 
 
 func _tick(delta: float) -> void:
 	var goal := aim()
 	if absf(angle_difference(_shown, goal)) > 0.01:
 		_shown = rotate_toward(_shown, goal, delta * 14.0)
-		queue_redraw()
+		redraw()
 
 
 func _paint(b: MeshBrush) -> void:

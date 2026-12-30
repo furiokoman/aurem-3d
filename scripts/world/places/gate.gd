@@ -42,7 +42,7 @@ func open(quiet := false) -> void:
 	if not quiet and _awake():
 		Sfx.play("explosion" if _look == "wood" else "warning", 0.8)
 		GameFeel.hit_spark(Vector2((x0 + x1) * 0.5, y - _h * 0.4), 0.0, edge, 2.2)
-	_bars.queue_redraw()
+	_bars.redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 			open()
 	elif _open < 1.5:
 		_open += delta
-		_bars.queue_redraw()
+		_bars.redraw()
 
 
 func _paint_frame(b: MeshBrush) -> void:

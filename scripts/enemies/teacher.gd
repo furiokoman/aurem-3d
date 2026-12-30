@@ -115,20 +115,20 @@ func _physics_process(delta: float) -> void:
 	if not is_finite(MapGen.ground_at(x)):
 		goal_y -= 70.0
 	global_position.y = move_toward(global_position.y, goal_y, 900.0 * delta)
-	queue_redraw()
+	redraw()
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.28))
-	draw_set_transform(Vector2.ZERO)
+	pen_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
+	pen_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.28))
+	pen_set_transform(Vector2.ZERO)
 	if _ghost_t > 0.0:
 		for side: float in [-1.0, 1.0]:
-			draw_set_transform(Vector2(side * minf(1.0, (1.8 - _ghost_t) * 4.0) * 70.0, 0))
+			pen_set_transform(Vector2(side * minf(1.0, (1.8 - _ghost_t) * 4.0) * 70.0, 0))
 			BossArt.draw(self, facing, 0.0, false, 0.45 * minf(1.0, _ghost_t * 3.0))
-		draw_set_transform(Vector2.ZERO)
+		pen_set_transform(Vector2.ZERO)
 	if _bow > 0.0:
 		# Leans forward from the feet, they stay where they are.
-		draw_set_transform_matrix(Transform2D(Vector2.RIGHT, Vector2(-0.34 * facing * _bow, 1.0 - 0.1 * _bow), Vector2.ZERO))
+		pen_set_transform_matrix(Transform2D(Vector2.RIGHT, Vector2(-0.34 * facing * _bow, 1.0 - 0.1 * _bow), Vector2.ZERO))
 	super._draw()
-	draw_set_transform(Vector2.ZERO)
+	pen_set_transform(Vector2.ZERO)

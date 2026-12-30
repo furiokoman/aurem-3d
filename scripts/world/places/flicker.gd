@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		_turn(int(MapClock.now() / EVERY) % 2)
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 2.0)
-		_art.queue_redraw()
+		_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

@@ -46,6 +46,86 @@ func _own_color() -> Color:
 	return _player_hair(net_owner if puppet else (Net.spieler if Net.in_room() else 1))
 
 
+var rig: HeroLook
+
+
+func look(delta: float) -> void:
+	if rig == null:
+		face = Sketch.CAM
+		rig = View.figure(self, HeroLook.new())
+	rig.look(delta)
+	redraw()
+
+
+## Was in der Welt liegt statt zur Kamera zu schauen.
+func _draw_aim() -> void:
+	if not rig or not rig.visible:
+		return
+	var modes: Array = skills.modes if skills else []
+	if "gear" in modes:
+		var stage := _stage_of("gear")
+		for i in 1 + stage:
+			var turn := _anim * (5.0 if i % 2 == 0 else -4.0)
+			_arcs(-10.0 - i * 16.0, 30.0 + 4.0 * stage - i * 4.0, turn, 3, 1.5, Color(0.45, 0.8, 1.0, 0.8).lerp(Color(0.85, 0.97, 1.0, 0.85), 0.15 * i), 7.0)
+		if stage >= 3:
+			var h := (34.0 if stage == 3 else 62.0) + sin(_anim * 4.0) * 4.0
+			for i in 12:
+				var a := i * TAU / 12.0 + _anim * 0.7
+				var hi := h * (0.75 + 0.25 * sin(i * 2.0 + _anim * 3.0))
+				_rod3(Vector3(cos(a) * 56.0, 0, sin(a) * 56.0), Vector3(cos(a + 0.15) * 50.0, hi, sin(a + 0.15) * 50.0), 9.0, Color(0.2, 0.6, 1.0, 0.45))
+				_rod3(Vector3(cos(a + 0.15) * 50.0, hi, sin(a + 0.15) * 50.0), Vector3(cos(a + 0.3) * 38.0, hi * 0.95, sin(a + 0.3) * 38.0), 5.0, Color(0.9, 0.98, 1.0, 0.9))
+	if "sage" in modes:
+		var stage := _stage_of("sage")
+		var roots := 5 + 2 * stage
+		for i in roots:
+			var a := i * TAU / roots
+			var r := 26.0 + 10.0 * stage + sin(_anim * 2.0 + i) * 4.0
+			var p1 := Vector3(cos(a) * 12.0, 3, sin(a) * 12.0)
+			var p2 := Vector3(cos(a + 0.3) * r * 0.6, 7, sin(a + 0.3) * r * 0.6)
+			_rod3(p1, p2, 3.5, Color(0.6, 0.9, 0.35, 0.75))
+			_rod3(p2, Vector3(cos(a + 0.1) * r, 1, sin(a + 0.1) * r), 2.5, Color(0.6, 0.9, 0.35, 0.75))
+		var leaves := 4 + 3 * stage
+		for i in leaves:
+			var a := _anim * 1.6 + i * TAU / leaves
+			var at := Vector3(cos(a) * (34.0 + 5.0 * stage), 46.0 + sin(a * 1.3 + i) * 34.0, sin(a) * (34.0 + 5.0 * stage))
+			var d := Vector3(cos(a * 2.0), sin(a * 3.0), sin(a * 2.0)).normalized() * 6.0
+			_rod3(at - d, at + d, 5.0, Color(1.0, 0.75, 0.85, 0.9) if stage >= 2 and i % 3 == 0 else Color(0.55, 0.85, 0.35, 0.9))
+	if "bankai" in modes:
+		for i in 6 * (_stage_of("bankai") - 1) + 3:
+			var k := fmod(_anim * 0.9 + i * 0.31, 1.0)
+			var at := Vector3(sin(i * 2.4 + _anim) * 34.0, 6.0 + k * 110.0, cos(i * 1.7 + _anim) * 34.0)
+			_rod3(at, at + Vector3(0, 4.0 + 3.0 * (1.0 - k), 0), 3.0 * (1.0 - k) + 1.0, Color(1.0, 0.55 + 0.3 * k, 0.2, 1.0 - k))
+	if flying:
+		for i in 4:
+			var ph := fmod(_anim * 3.0 + i * 0.25, 1.0)
+			pen_ring(Vector2(0, 4.0 + ph * 40.0), 6.0 + 16.0 * ph, Color(0.7, 0.95, 1.0, 0.6 * (1.0 - ph)), 3.0)
+	if shield > 0.0:
+		pen_globe(Vector2(0, -44), 56.0, Color(0.5, 0.8, 1.0, 0.16))
+	var links := rig.chain()
+	if not links.is_empty():
+		var inv := (sketch as Node3D).global_transform.affine_inverse()
+		var a: Vector3 = inv * links[0]
+		var b: Vector3 = inv * links[1]
+		var n := maxi(1, int(a.distance_to(b) / 0.16))
+		for i in n:
+			sketch._rod(Sketch.ROD, a.lerp(b, i / float(n)), a.lerp(b, (i + 0.8) / float(n)), 0.05 if i % 2 == 0 else 0.028, Color(0.66, 0.70, 0.78))
+	_draw_charge(facing)
+
+
+## Bögen um die Mitte, waagrecht.
+func _arcs(y: float, r: float, turn: float, count: int, span: float, c: Color, w: float) -> void:
+	for k in count:
+		for i in 7:
+			var a := turn + k * TAU / count + span * i / 7.0
+			var b := a + span / 7.0
+			_rod3(Vector3(cos(a) * r, -y, sin(a) * r), Vector3(cos(b) * r, -y, sin(b) * r), w * (0.4 + 0.6 * sin(PI * (i + 0.5) / 7.0)), c)
+
+
+## Leuchtender Stab, Maße in px, y nach oben.
+func _rod3(a: Vector3, b: Vector3, w: float, c: Color) -> void:
+	sketch._rod(Sketch.ROD + 4, a * Sketch.S, b * Sketch.S, w * 0.5 * Sketch.S, c)
+
+
 func _draw() -> void:
 	if is_clone:
 		# Small HP bar over every clone (yours and the partner's).
@@ -62,10 +142,10 @@ func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var tag: String = Versus.match_node.name_of(fighter) if VersusData.on() else Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, MapGen.text_y()))
-		draw_string_outline(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _own_color().lightened(0.3))
-		draw_set_transform(Vector2.ZERO)
+		pen_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, MapGen.text_y()))
+		pen_string_outline(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
+		pen_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _own_color().lightened(0.3))
+		pen_set_transform(Vector2.ZERO)
 		var hpw := 40.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		Ink.rect(self, Rect2(-20, -106, 40, 4), Color(0, 0, 0, 0.6))
 		Ink.rect(self, Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
@@ -76,6 +156,8 @@ func _draw() -> void:
 	var blinking: bool = _iframes > 0.0 and state != State.HURT and not (guard and guard.steady())
 	self_modulate.a = 0.55 if blinking and Settings.reduce_flashes else 1.0
 	if blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
+		return
+	if rig and state == State.DEAD:
 		return
 
 	var path := puppet_path if puppet else GameState.dominant_path()
@@ -91,7 +173,11 @@ func _draw() -> void:
 
 	# --- Aura (behind the body) ---
 	var aura := _aura()
-	if ssj > 0 or powering:
+	if rig:
+		if powering:   # Sonnenstrahl von oben
+			for k: float in [1.0, 0.45]:
+				Ink.poly(self, PackedVector2Array([Vector2(-60.0 * k, -420), Vector2(60.0 * k, -420), Vector2(30.0 * k, 4), Vector2(-30.0 * k, 4)]), Color(1.0, 0.93, 0.65, 0.2))
+	elif ssj > 0 or powering:
 		_draw_sun_aura(ssj, ssj_lvl, powering)
 	elif aura.a > 0.0:
 		var strength := 0.25 if mode != "" else clampf((puppet_path_lvl if puppet else GameState.path_level(path)) * 0.01, 0.0, 0.18)
@@ -105,6 +191,18 @@ func _draw() -> void:
 				var x := sin(_anim * 2.0 + i * 2.3) * (30.0 - h * 0.12)
 				var k := 1.0 - h / 110.0
 				_diamond(Vector2(x, -h), 2.0 + 3.0 * k, Color(aura.lightened(0.25), 0.7 * k))
+	if rig:
+		if "sage" in modes and _stage_of("sage") >= 4:
+			_draw_world_tree()
+		if ssj > 0:
+			_draw_sun_motes(ssj, ssj_lvl)
+		if powering:
+			for i in 8:
+				var ray := i * TAU / 8.0 + 0.2
+				var d := Vector2(cos(ray), sin(ray))
+				var r0 := 26.0 + fmod(_anim * 140.0 + i * 7.0, 22.0)
+				Ink.line(self, Vector2(0, -78) + d * r0, Vector2(0, -78) + d * (r0 + 12.0), Color(1, 1, 1, 0.7), 2.5)
+		return
 	if "dusk" in modes:
 		_draw_shadows(puppet_shadows if puppet else skills.shadow_count(), f, _stage_of("dusk"))
 	if ssj > 0:
@@ -115,7 +213,7 @@ func _draw() -> void:
 	if "gear" in modes:
 		_draw_tide_swirl(_stage_of("gear"))
 	if shield > 0.0:
-		draw_arc(Vector2(0, -44), 52.0, 0, TAU, 32, Color(0.5, 0.8, 1.0, 0.6), 3.0)
+		pen_arc(Vector2(0, -44), 52.0, 0, TAU, 32, Color(0.5, 0.8, 1.0, 0.6), 3.0)
 	if "bankai" in modes:
 		_draw_embers(_stage_of("bankai"), f)
 	if flying:
@@ -125,9 +223,9 @@ func _draw() -> void:
 			Ink.disc(self, Vector2(sin(_anim * 20.0 + i) * 4.0, y), 10.0 - i * 3.0, Color(0.7, 0.95, 1.0, 0.35 - i * 0.1))
 
 	if state == State.DEAD:
-		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
+		pen_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
 	else:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
+		pen_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
 
 	var flash := invulnerable and state == State.DASH
 	var coat := Color(0.13, 0.22, 0.29) if not flash else Color(0.6, 0.9, 1.0)
@@ -195,8 +293,8 @@ func _draw() -> void:
 			var pts := PackedVector2Array(crack)
 			for i in pts.size():
 				pts[i].x += lean * clampf((-pts[i].y - 26.0) / 38.0, 0.0, 1.0)
-			draw_polyline(pts, Color(glow, 0.35), 4.0 + heat)
-			draw_polyline(pts, glow, 1.7 + 0.3 * heat)
+			pen_polyline(pts, Color(glow, 0.35), 4.0 + heat)
+			pen_polyline(pts, glow, 1.7 + 0.3 * heat)
 	if "gear" in modes:
 		_draw_water_armor(lean, _stage_of("gear"))
 	if "dusk" in modes:
@@ -240,7 +338,7 @@ func _draw() -> void:
 			Ink.line(self, mouth + d * r0, mouth + d * (r0 + 9.0), Color(1, 1, 1, 0.8), 2.0)
 	if is_fist():
 		_draw_fists(f, lean, modes)
-		draw_set_transform(Vector2.ZERO)
+		pen_set_transform(Vector2.ZERO)
 		_draw_charge(f)
 		return
 
@@ -290,10 +388,10 @@ func _draw() -> void:
 			if f < 0.0:
 				a0 = PI - a0
 				a1 = PI - a1
-			draw_arc(hand, blade_len * 0.8, a0, a1, 16, trail_col, 18.0)
-			draw_arc(hand, blade_len * 0.98, a0, a1, 16, Color(1, 1, 1, 0.8 * fade), 3.0)
+			pen_arc(hand, blade_len * 0.8, a0, a1, 16, trail_col, 18.0)
+			pen_arc(hand, blade_len * 0.98, a0, a1, 16, Color(1, 1, 1, 0.8 * fade), 3.0)
 
-	draw_set_transform(Vector2.ZERO)
+	pen_set_transform(Vector2.ZERO)
 	_draw_charge(f)
 
 
@@ -347,7 +445,7 @@ func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int
 		var pts := PackedVector2Array([p0, mid + side * w, p1, mid - side * w])
 		Ink.poly(self, pts, Color(0.16, 0.12, 0.13))
 		pts.append(p0)
-		draw_polyline(pts, edge, 1.7 + 0.3 * stage)
+		pen_polyline(pts, edge, 1.7 + 0.3 * stage)
 
 
 ## Wurzelwacht: antlers of light.
@@ -357,8 +455,8 @@ func _draw_antlers(head: Vector2, f: float, stage: int) -> void:
 	for side: float in [-1.0, 1.0]:
 		var base := head + Vector2(side * 6.0 - f * 2.0, -12)
 		var stem := PackedVector2Array([base, base + Vector2(side * 7, -10) * big, base + Vector2(side * 9, -22) * big, base + Vector2(side * 5, -32) * big])
-		draw_polyline(stem, Color(c, 0.25), 7.0)
-		draw_polyline(stem, c, 2.5)
+		pen_polyline(stem, Color(c, 0.25), 7.0)
+		pen_polyline(stem, c, 2.5)
 		Ink.line(self, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
 		Ink.line(self, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
 		if stage >= 2:   # they blossom
@@ -378,7 +476,7 @@ func _draw_root_circle(stage: int) -> void:
 	for i in roots:
 		var x := (i - (roots - 1) * 0.5) * 17.0
 		var bend := sin(_anim * 2.0 + i) * 4.0
-		draw_polyline(PackedVector2Array([Vector2(x * 0.3, 0), Vector2(x * 0.8, -4 + bend * 0.3), Vector2(x * 1.3, -1)]), Color(0.6, 0.9, 0.35, 0.7), 2.5)
+		pen_polyline(PackedVector2Array([Vector2(x * 0.3, 0), Vector2(x * 0.8, -4 + bend * 0.3), Vector2(x * 1.3, -1)]), Color(0.6, 0.9, 0.35, 0.7), 2.5)
 	var leaves := 3 + 2 * stage
 	for i in leaves:
 		var a := _anim * 1.6 + i * TAU / leaves
@@ -392,8 +490,8 @@ func _draw_world_tree() -> void:
 	var c := Color(0.6, 0.95, 0.4, 0.4)
 	Ink.line(self, Vector2(0, 0), Vector2(0, -96), c, 12.0)
 	for side: float in [-1.0, 1.0]:
-		draw_polyline(PackedVector2Array([Vector2(0, -60), Vector2(side * 22, -86), Vector2(side * 40, -122)]), c, 6.0)
-		draw_polyline(PackedVector2Array([Vector2(0, -84), Vector2(side * 10, -112), Vector2(side * 16, -140)]), c, 5.0)
+		pen_polyline(PackedVector2Array([Vector2(0, -60), Vector2(side * 22, -86), Vector2(side * 40, -122)]), c, 6.0)
+		pen_polyline(PackedVector2Array([Vector2(0, -84), Vector2(side * 10, -112), Vector2(side * 16, -140)]), c, 5.0)
 	for i in 7:
 		var at := Vector2((i - 3) * 17.0, -150.0 + absf(i - 3) * 9.0 + sin(_anim * 1.5 + i) * 2.0)
 		Ink.disc(self, at, 17.0, Color(0.55, 0.9, 0.4, 0.28))
@@ -425,7 +523,7 @@ func _draw_shadows(n: int, f: float, stage: int) -> void:
 		Ink.disc(self, at + Vector2(0, -74), 10.0, c)
 		Ink.disc(self, at + Vector2(4 * f, -75), 1.5 + 0.4 * stage, Color(0.75, 0.73, 1.0, a + 0.2))
 		if stage >= 2:   # a rim of moonlight
-			draw_polyline(PackedVector2Array([at + Vector2(-14 * f, -8), at + Vector2(-11 * f, -62), at + Vector2(-7 * f, -82)]), Color(0.7, 0.68, 1.0, 0.25 + 0.15 * stage), 2.0)
+			pen_polyline(PackedVector2Array([at + Vector2(-14 * f, -8), at + Vector2(-11 * f, -62), at + Vector2(-7 * f, -82)]), Color(0.7, 0.68, 1.0, 0.25 + 0.15 * stage), 2.0)
 		var dir := Vector2(cos(ang) * f, sin(ang))
 		var hand := at + Vector2(8 * f, -50)
 		Ink.line(self, hand, hand + dir * (46.0 if is_fist() else 58.0), Color(0.6, 0.58, 1.0, a * (0.9 if state == State.ATTACK else 0.4)), 2.4 + 0.6 * stage)
@@ -434,11 +532,11 @@ func _draw_shadows(n: int, f: float, stage: int) -> void:
 ## Flutform: two rings of water turning around the legs.
 func _draw_tide_swirl(stage: int) -> void:
 	for i in 1 + stage:
-		draw_set_transform(Vector2(0, -10.0 - i * 16.0), 0.0, Vector2(1.0, 0.28))
+		pen_set_transform(Vector2(0, -10.0 - i * 16.0), 0.0, Vector2(1.0, 0.28))
 		var a := _anim * (5.0 if i % 2 == 0 else -4.0)
 		for k in 3:
-			draw_arc(Vector2.ZERO, 28.0 + 4.0 * stage - i * 5.0, a + k * TAU / 3.0, a + k * TAU / 3.0 + 1.5, 10, Color(0.45, 0.8, 1.0, 0.75).lerp(Color(0.85, 0.97, 1.0, 0.8), 0.15 * i), 6.0)
-	draw_set_transform(Vector2.ZERO)
+			pen_arc(Vector2.ZERO, 28.0 + 4.0 * stage - i * 5.0, a + k * TAU / 3.0, a + k * TAU / 3.0 + 1.5, 10, Color(0.45, 0.8, 1.0, 0.75).lerp(Color(0.85, 0.97, 1.0, 0.8), 0.15 * i), 6.0)
+	pen_set_transform(Vector2.ZERO)
 	if stage >= 3:
 		# Waves rearing up on both sides
 		for side: float in [-1.0, 1.0]:
@@ -446,7 +544,7 @@ func _draw_tide_swirl(stage: int) -> void:
 			var x := side * 38.0
 			var crest := PackedVector2Array([Vector2(x + side * 16.0, 0), Vector2(x + side * 15.0, -h * 0.55), Vector2(x + side * 4.0, -h * 0.95), Vector2(x - side * 12.0, -h), Vector2(x - side * 2.0, -h * 0.72), Vector2(x, -h * 0.35), Vector2(x - side * 6.0, 0)])
 			Ink.poly(self, crest, Color(0.2, 0.6, 1.0, 0.55))
-			draw_polyline(crest.slice(1, 5), Color(0.9, 0.98, 1.0, 0.95), 2.5)
+			pen_polyline(crest.slice(1, 5), Color(0.9, 0.98, 1.0, 0.95), 2.5)
 
 
 ## Flutform: breastplate and shoulders of clear water.
@@ -455,12 +553,12 @@ func _draw_water_armor(lean: float, stage: int) -> void:
 	var foam := Color(0.85, 0.97, 1.0, 0.95)
 	var wob := sin(_anim * 6.0) * 1.5
 	Ink.poly(self, PackedVector2Array([Vector2(-13 + lean, -63), Vector2(13 + lean, -63), Vector2(12, -44 + wob), Vector2(0, -38 - wob), Vector2(-12, -44 + wob)]), water)
-	draw_polyline(PackedVector2Array([Vector2(-12, -44 + wob), Vector2(0, -38 - wob), Vector2(12, -44 + wob)]), foam, 2.0)
+	pen_polyline(PackedVector2Array([Vector2(-12, -44 + wob), Vector2(0, -38 - wob), Vector2(12, -44 + wob)]), foam, 2.0)
 	for side: float in [-1.0, 1.0]:
 		var c := Vector2(side * 14.0 + lean, -62)
 		var r := 7.0 + stage + wob * 0.5
 		Ink.disc(self, c, r, water)
-		draw_arc(c, r, PI, TAU, 10, foam, 2.0)
+		pen_arc(c, r, PI, TAU, 10, foam, 2.0)
 	if stage >= 4:   # crown of foam
 		for i in 5:
 			var x := (i - 2) * 5.0 + lean
@@ -499,8 +597,8 @@ func _draw_sun_halo(stage: int, f: float) -> void:
 		return
 	for i in stage:
 		var r := 24.0 + i * 9.0
-		draw_arc(c, r, 0, TAU, 40, Color(gold, 0.25), 6.0)
-		draw_arc(c, r, 0, TAU, 40, Color(gold.lightened(0.3), 0.95), 2.0)
+		pen_arc(c, r, 0, TAU, 40, Color(gold, 0.25), 6.0)
+		pen_arc(c, r, 0, TAU, 40, Color(gold.lightened(0.3), 0.95), 2.0)
 		# Small rays that turn, every ring the other way
 		var n := 8 + i * 4
 		for k in n:
@@ -609,7 +707,7 @@ func _draw_charged_shot(f: float) -> void:
 				pts.append(at + Vector2.from_angle(_anim * 15.0 + i * TAU / 5.0 - q * 2.3) * r * lerpf(0.28, 1.15, q))
 			# (as in rasengan_ball.gd: with several elements every arm shows one)
 			var arm: Color = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color if elements.size() >= 2 else col.lightened(0.15 if i % 2 == 0 else 0.5)
-			draw_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
+			pen_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
 		Ink.disc(self, at, r * 0.28, Color(0.02, 0.07, 0.1))
 		for e: String in elements:
 			RasenganBall.draw_element(self, at, e, GameState.ras_element_rank(e), r, dirv, _anim * 30.0, _anim, 0.9 if full else 0.5)
@@ -676,6 +774,6 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 	if "gear" in modes:
 		# Anchor flukes on the big fists
 		for at: Vector2 in [back, front]:
-			draw_arc(at, size + 3.0, (-1.3 if f > 0.0 else PI - 1.3), (1.3 if f > 0.0 else PI + 1.3), 10, Color(0.75, 0.95, 1.0), 4.0)
+			pen_arc(at, size + 3.0, (-1.3 if f > 0.0 else PI - 1.3), (1.3 if f > 0.0 else PI + 1.3), 10, Color(0.75, 0.95, 1.0), 4.0)
 	# Wraps on the fists
 	Ink.line(self, front + Vector2(-size * 0.6, 0), front + Vector2(size * 0.6, 0), Color(0.9, 0.9, 0.95, 0.8), 2.0)

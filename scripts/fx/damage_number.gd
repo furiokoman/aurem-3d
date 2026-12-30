@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 	_velocity.y += 220 * delta  # slow down while rising
 	if _t >= LIFETIME:
 		queue_free()
-	queue_redraw()
+	redraw()
 
 
 func _draw() -> void:
@@ -41,8 +41,8 @@ func _draw() -> void:
 	var pop := 1.0 + maxf(0.0, 0.12 - _t) * (6.0 if _crit else 3.0)
 	var alpha := clampf((LIFETIME - _t) / 0.3, 0.0, 1.0)
 	var color := Color(1.0, 0.85, 0.2, alpha) if _crit else Color(_color, alpha)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, MapGen.text_y()) * pop * Settings.ui_scale)
+	pen_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, MapGen.text_y()) * pop * Settings.ui_scale)
 	var w := font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var p := Vector2(-w * 0.5, 0)
-	draw_string_outline(font, p, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, alpha))
-	draw_string(font, p, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	pen_string_outline(font, p, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, alpha))
+	pen_string(font, p, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

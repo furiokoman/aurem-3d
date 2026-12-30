@@ -27,6 +27,8 @@ var glow: ShaderMaterial
 var terrain := {}
 var water: ShaderMaterial
 
+var scenery: Scenery
+
 var _env: Environment
 var _sun: DirectionalLight3D
 var _far: Node3D              # geht mit der Kamera mit
@@ -51,6 +53,7 @@ func _ready() -> void:
 	glow.shader = preload("res://assets/shaders/glow.gdshader")
 	water = ShaderMaterial.new()
 	water.shader = preload("res://assets/shaders/water.gdshader")
+	scenery = Scenery.new(self)
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_COLOR
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -75,6 +78,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_see_through()
 	if _far == null or not is_instance_valid(View.cam):
 		return
 	var eye := View.cam.cam.global_position
@@ -95,6 +99,40 @@ func _process(_delta: float) -> void:
 		_todo.remove_at(best)
 		if is_instance_valid(_stage):
 			job[1].call()
+
+
+## Was der Kamera die Sicht auf die Figur nimmt, wird durchsichtig.
+func _see_through() -> void:
+	if not is_instance_valid(View.player) or not is_instance_valid(View.cam):
+		return
+	var p := View.player
+	var at := Vector3(p.global_position.x, -p.global_position.y + 50.0, p.depth) * S
+	solid.set_shader_parameter("hero", at)
+	for m: ShaderMaterial in terrain.values():
+		m.set_shader_parameter("hero", at)
+	var shapes := Sketch._mat(0)
+	shapes.set_shader_parameter("hero", at)
+	shapes.next_pass.set_shader_parameter("hero", at)
+
+
+## Die Höhe des offenen Landes neben dem Weg: der Boden, der dem Anfang der
+## Karte am nächsten liegt. Tieferes liegt in der Erde, Höheres führt darüber.
+func surface(x: float) -> float:
+	var y0 := float(MapGen.current.get("start", Vector2.ZERO).y)
+	var best := INF
+	for g: Dictionary in _stage._ground:
+		if g.x0 - 40.0 <= x and g.x1 + 40.0 >= x and not g.has("own") and absf(g.y - y0) < absf(best - y0):
+			best = g.y
+	if not is_finite(best) or absf(best - y0) > 500.0:
+		return y0
+	return best
+
+
+func _lowest() -> float:
+	var y := -INF
+	for g: Dictionary in _stage._ground:
+		y = maxf(y, g.y)
+	return y
 
 
 ## Alles, was um diese Stelle herum steht, sofort (Bildschirmfotos).
@@ -128,6 +166,7 @@ func build(stage: Node2D, art: RegionArt) -> void:
 		_wide = (HALF + 130.0) * S
 	elif _sky in ["masts", "ruins"]:
 		_wide = (HALF + 70.0) * S
+	scenery.warped = _warped
 	_weather()
 	_paint_far()
 	var x0 := -200.0
@@ -149,7 +188,9 @@ func _weather() -> void:
 	var shade: Color = l[3]
 	if _warped:
 		shade = Color(0.52, 0.34, 0.72)
+	shade = shade.lightened(0.14)
 	solid.set_shader_parameter("shade", shade)
+	solid.set_shader_parameter("lift", 0.12)
 	Sketch._mat(0).set_shader_parameter("shade", shade.lerp(Color(0.6, 0.6, 0.7), 0.4))
 	_env.fog_light_color = l[4] if not _warped else Color(0.13, 0.03, 0.2)
 	if day:
@@ -158,6 +199,11 @@ func _weather() -> void:
 	_env.background_color = _env.fog_light_color
 	var c: Color = Backdrop.SKY[_sky][3]
 	water.set_shader_parameter("color", Color(Color(0.13, 0.35, 0.43).lerp(c, 0.15), 0.9))
+
+
+## Schattenseite der Figuren: heller als die Landschaft, damit man sie sieht.
+func figure_shade() -> Color:
+	return _shade().lerp(Color(0.62, 0.62, 0.78), 0.45)
 
 
 func _shade() -> Color:
@@ -302,12 +348,57 @@ func _chunk(idx: int, x0: float, x1: float) -> void:
 	var b := SolidBrush.new()
 	_floor(x0, x1)
 	_planks(b, x0, x1)
-	if _layered:
-		_spots(b, x0, x1)
-	else:
-		_sides(b, idx, x0, x1)
+	_spots(b, x0, x1)
+	_beside(x0, x1)
+	_sides(b, idx, x0, x1)
 	_blocks(b, x0, x1)
 	_land.add_child(b.bake(solid, light, glow))
+
+
+## Land zu beiden Seiten des Wegs, bis unter die tiefste Stelle der Karte: wo
+## der Weg hinabführt, sind es die Wände.
+func _beside(x0: float, x1: float) -> void:
+	var sky := _region((x0 + x1) * 0.5)
+	if not _layered or sky == "ruins" or _warped:
+		return
+	var sea := sky == "masts"
+	var low := _lowest() + 500.0
+	var a := x0
+	while a < x1:
+		var y := surface(a + 40.0)
+		var e := a + 80.0
+		while e < x1 and surface(e + 40.0) == y:
+			e += 80.0
+		e = minf(e, x1)
+		_art._use((a + e) * 0.5, y)
+		if not sea or low - y > 1100.0:
+			var top := y + (170.0 if sea else 0.0)
+			for s: float in [-1.0, 1.0]:
+				var z0 := (HALF + 70.0) * S * s
+				var z1 := 62.0 * s
+				_box(Vector3(a * S, -low * S, minf(z0, z1)), Vector3(e * S, -top * S, maxf(z0, z1)), _ground_mat(_art._theme))
+				if not sea:
+					_grass_side(a * S, e * S, -y * S, s, _art._theme)
+		if sea:
+			for s: float in [-1.0, 1.0]:
+				_sea(a, e, y + 95.0, s)
+		a = e
+
+
+func _region(x: float) -> String:
+	_art._use(x, surface(x))
+	return _art._sky
+
+
+func _sea(a: float, e: float, y: float, s: float) -> void:
+	var p := PlaneMesh.new()
+	p.size = Vector2((e - a) * S, 75.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = p
+	mi.material_override = water
+	mi.position = Vector3((a + e) * 0.5 * S, -y * S, s * (37.5 + (HALF + 40.0) * S))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_land.add_child(mi)
 
 
 func _box(lo: Vector3, hi: Vector3, m: Material) -> MeshInstance3D:
@@ -416,8 +507,12 @@ func _sheet(a: float, e: float, y: float, half: float, m: Material) -> void:
 static var _tuft: ArrayMesh
 
 
+func _grass_side(a: float, e: float, y: float, s: float, theme: Dictionary) -> void:
+	_grass(a, e, y, 14.0, String(theme.skyline), theme, s)
+
+
 ## Halme, Kristalle: viele kleine Büschel, am Weg weniger.
-func _grass(a: float, e: float, y: float, half: float, sky: String, theme: Dictionary) -> void:
+func _grass(a: float, e: float, y: float, half: float, sky: String, theme: Dictionary, only := 0.0) -> void:
 	if sky == "masts":
 		return
 	if _tuft == null:
@@ -457,7 +552,9 @@ func _grass(a: float, e: float, y: float, half: float, sky: String, theme: Dicti
 	mm.instance_count = n
 	for i in n:
 		var z := rng.randf_range(-wide, wide)
-		if absf(z) < HALF * S * 0.9 and rng.randf() < 0.65:
+		if only != 0.0:
+			z = only * rng.randf_range((HALF + 75.0) * S, wide)
+		elif absf(z) < HALF * S * 0.9 and rng.randf() < 0.65:
 			z = signf(z) * rng.randf_range(HALF * S * 0.95, wide)
 		var s := rng.randf_range(0.6, 1.5)
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.2), s)), Vector3(rng.randf_range(a, e), y, z)))
@@ -487,6 +584,11 @@ func plank(b: SolidBrush, i: int, r: Rect2) -> void:
 	if kind.begins_with("crumble"):
 		return
 	_art._use(r.position.x, r.position.y)
+	var base: float = _art._support_y(i, r)
+	if kind not in ["plank", "stone", "island", "deck", "shade", "branch"] and is_finite(base):
+		scenery.deck(b, _art._sky, r.get_center().x * S, -r.position.y * S, r.size.x * S, (base - r.position.y) * S, Deep.PLANK * S, i)
+		b.at = Transform3D.IDENTITY
+		return
 	var m := MeshBrush.new()
 	_art._ci = m
 	_art._platform(i, r, _art._rng(i, 7))
@@ -495,31 +597,6 @@ func plank(b: SolidBrush, i: int, r: Rect2) -> void:
 	b.half = Deep.PLANK
 	b.add(m)
 	b.half = 0.0
-	if kind in ["plank", "crumble_plank", "stone", "island", "deck", "shade"]:
-		return
-	var base: float = _art._support_y(i, r)
-	if not is_finite(base):
-		return
-	var sky := _art._sky
-	var y1 := -r.end.y * S
-	var y0 := -base * S
-	var c := {"roofs": Color(0.24, 0.15, 0.14), "masts": Color(0.34, 0.26, 0.2), "towers": Color(0.56, 0.4, 0.25), "pines": Color(0.30, 0.21, 0.15)}.get(sky, Color(0.34, 0.28, 0.48)) as Color
-	c = _art._void(c)
-	var t := {"roofs": 0.16, "masts": 0.13, "towers": 0.42, "pines": 0.30}.get(sky, 0.36) as float
-	var z := (Deep.PLANK - 22.0) * S
-	b.at = Transform3D.IDENTITY
-	for px: float in [r.position.x * S + 0.4, r.end.x * S - 0.4]:
-		for pz: float in [-z, z]:
-			b.block(Vector3(px - t, y0, pz - t), Vector3(px + t, y1, pz + t), c.lightened(0.1), c)
-			if sky in ["towers", "ruins"]:
-				b.block(Vector3(px - t - 0.1, y0, pz - t - 0.1), Vector3(px + t + 0.1, y0 + 0.25, pz + t + 0.1), c.lightened(0.2), c.lightened(0.1))
-		if sky == "roofs" or sky == "masts":
-			b.block(Vector3(px - 0.07, y1 - 0.5, -z), Vector3(px + 0.07, y1 - 0.34, z), c, c)
-	if sky == "roofs":
-		for pz: float in [-z, z]:
-			b.block(Vector3(r.position.x * S + 0.4, y1 - 0.5, pz - 0.07), Vector3(r.end.x * S - 0.4, y1 - 0.34, pz + 0.07), c, c)
-			b.glows.append([Vector3(r.end.x * S + 0.2, y1 - 0.55, pz), 1.3, Color(1.0, 0.45, 0.15, 0.5)])
-			b.block(Vector3(r.end.x * S + 0.08, y1 - 0.72, pz - 0.12), Vector3(r.end.x * S + 0.32, y1 - 0.4, pz + 0.12), Color(1.0, 0.62, 0.3), Color(1.0, 0.56, 0.24))
 
 
 ## Mauern und Felsen, die den Weg füllen (Karten mit Stockwerken).
@@ -554,6 +631,9 @@ func _stand(b: SolidBrush, x: float, y: float, z: float, yaw: float, k: float, p
 
 
 func _free(x: float, w: float) -> float:
+	if _layered:
+		var h := surface(x)
+		return h if h == surface(x - w) and h == surface(x + w) else INF
 	var y := MapGen.ground_at(x)
 	if not is_finite(y) or not is_equal_approx(y, MapGen.floor_at(x - w)) or not is_equal_approx(y, MapGen.floor_at(x + w)):
 		return INF
@@ -562,93 +642,127 @@ func _free(x: float, w: float) -> float:
 
 func _sides(b: SolidBrush, idx: int, x0: float, x1: float) -> void:
 	var rng := _art._rng(idx, 5)
-	_art._use(x0, 0.0)
+	_art._use((x0 + x1) * 0.5, surface((x0 + x1) * 0.5) if _layered else 0.0)
 	var sky := _art._sky
-	var theme: Dictionary = _art._theme
-	var g: Color = theme.ground
-	var e: Color = theme.edge
 	for side: float in [-1.0, 1.0]:
-		# Kleines am Wegrand
-		var x := x0 + rng.randf_range(0.0, 160.0)
-		while x < x1:
-			var y := _free(x, 60.0)
-			if is_finite(y) and _wide * S > 0.0:
-				var z := side * (HALF + rng.randf_range(38.0, 58.0))
-				_stand(b, x, y, z, rng.randf_range(-0.5, 0.5), 1.0, func(_m: MeshBrush) -> void: _art._prop(sky, Vector2.ZERO, rng, g, e))
-			x += rng.randf_range(210.0, 420.0)
+		var face := 0.0 if side < 0.0 else PI
 		match sky:
-			"roofs", "towers":
-				for row in 3:
-					x = x0 + rng.randf_range(0.0, 120.0)
-					while x < x1:
-						var w := rng.randf_range(230.0, 400.0)
-						var y := _free(x + w * 0.5, w * 0.5)
-						if is_finite(y):
-							var h := rng.randf_range(120.0, 190.0) + row * rng.randf_range(30.0, 90.0)
-							var z := side * (HALF + 210.0 + row * 330.0 + rng.randf_range(0.0, 50.0))
-							var seed_v := rng.randi_range(0, 900)
-							_house(b, sky, x + w * 0.5, y, z, w, h, seed_v)
-						x += w + rng.randf_range(60.0, 150.0)
+			"roofs":
+				_edge(["crates", "lantern", "crates", "cart", "well"], x0, x1, side, rng, 420.0)
+				_row("house", 8, x0, x1, side, HALF + 260.0, 330.0, 90.0, rng)
+				_row("house_far", 6, x0, x1, side, HALF + 660.0, 440.0, 80.0, rng)
+				_row("house_far", 6, x0, x1, side, HALF + 1050.0, 460.0, 160.0, rng)
+				_fence_line(x0, x1, side, rng)
+				if idx % 3 == 1 and side > 0.0:
+					var gx := (x0 + x1) * 0.5
+					var y := _free(gx, 60.0)
+					if is_finite(y) and _open_above(gx, y):
+						if is_finite(MapGen.ground_at(gx, y)):
+							scenery.put(_land, "gate", 0, Vector3(gx, -y, 0) * S)
+			"towers":
+				_edge(["pots", "brazier", "palm", "sun_banner", "crates", "palm"], x0, x1, side, rng, 380.0)
+				_row("clay_house", 9, x0, x1, side, HALF + 270.0, 330.0, 110.0, rng)
+				_row("fort", 7, x0, x1, side, HALF + 720.0, 460.0, 170.0, rng)
+				_row("fort", 7, x0, x1, side, HALF + 1200.0, 480.0, 260.0, rng)
 			"pines":
+				_edge(["fern", "boulder", "lantern_moss", "fern", "boulder", "fern"], x0, x1, side, rng, 230.0)
 				for k in 13:
-					x = rng.randf_range(x0, x1)
+					var x := rng.randf_range(x0, x1)
 					var y := _free(x, 20.0)
 					if is_finite(y):
 						var far := rng.randf()
 						tree(b, Vector3(x, y, side * (HALF + 95.0 + far * far * 1500.0)), rng.randf_range(0.8, 1.5), rng)
-				if idx % 3 == 0:
-					x = rng.randf_range(x0 + 100.0, x1 - 100.0)
-					var y := _free(x, 140.0)
+				if (idx + int(side > 0.0) * 2) % 4 == 0:
+					var x := rng.randf_range(x0 + 160.0, x1 - 160.0)
+					var y := _free(x, 180.0)
 					if is_finite(y):
-						_stand(b, x, y, side * (HALF + 210.0), 0.0, 1.15, func(_m: MeshBrush) -> void: _art._structure(sky, Vector2(-95, 0), rng, g.lightened(0.18), e))
+						scenery.put(_land, "temple", rng.randi() % 4, Vector3(x, -y, side * (HALF + 300.0)) * S, face)
+				elif rng.randf() < 0.4:
+					var x := rng.randf_range(x0 + 100.0, x1 - 100.0)
+					var y := _free(x, 90.0)
+					if is_finite(y):
+						scenery.put(_land, "torii", rng.randi() % 2, Vector3(x, -y, side * (HALF + 130.0)) * S, face)
 			"masts":
-				if rng.randf() < 0.75:
-					x = rng.randf_range(x0, x1)
-					var y := MapGen.floor_at(x) + 100.0
-					ship(b, x, y, side * (HALF + rng.randf_range(260.0, 900.0)), rng)
+				_edge(["crates", "harbor_lamp", "nets", "ropes", "crates"], x0, x1, side, rng, 340.0, -22.0)
+				var x := rng.randf_range(x0, x1)
+				var sea := _level(x) + 100.0
+				if (idx + int(side > 0.0)) % 2 == 0:
+					ship(b, x, sea, side * (HALF + rng.randf_range(260.0, 900.0)), rng)
+				else:
+					scenery.put(_land, "warehouse", rng.randi() % 6, Vector3(x, -sea + 100.0, side * (HALF + 330.0)) * S, face)
 				for k in 3:
 					x = rng.randf_range(x0, x1)
-					var y := MapGen.floor_at(x) + 100.0
+					var y := _level(x) + 100.0
 					var z := side * (HALF + rng.randf_range(90.0, 420.0))
-					var c := Color(0.24, 0.19, 0.16)
+					var c := _art._void(Color(0.34, 0.27, 0.23))
 					b.at = Transform3D.IDENTITY
 					var h := rng.randf_range(1.2, 3.0)
 					b.block(Vector3(x * S - 0.15, -y * S - 1.0, z * S - 0.15), Vector3(x * S + 0.15, -y * S + h, z * S + 0.15), c.lightened(0.3), c)
 			_:
+				_edge(["crystals", "column", "crystals", "void_arch", "column"], x0, x1, side, rng, 330.0, 12.0)
 				for k in 5:
-					x = rng.randf_range(x0, x1)
-					var y := MapGen.floor_at(x) + rng.randf_range(-420.0, 260.0)
-					var z := side * (HALF + rng.randf_range(230.0, 1500.0))
-					var w := rng.randf_range(90.0, 300.0)
-					_stand(b, x, y, z, rng.randf() * TAU, 1.0, func(_m: MeshBrush) -> void:
-						_art._floating(Rect2(-w * 0.5, 0, w, 16), g.lightened(0.08), e, rng)
-						if w > 170.0:
-							_art._structure(sky, Vector2(-100, 0), rng, g.lightened(0.2), e))
+					var x := rng.randf_range(x0, x1)
+					var y := _level(x) + rng.randf_range(-420.0, 260.0)
+					scenery.put(_land, "island", rng.randi() % 8, Vector3(x, -y, side * (HALF + rng.randf_range(330.0, 1500.0))) * S, rng.randf() * TAU, rng.randf_range(0.7, 1.3))
 
 
-## Ein Haus oder Mauerstück mit gemalter Fassade zum Weg.
-func _house(b: SolidBrush, sky: String, x: float, y: float, z: float, w: float, h: float, seed_v: int) -> void:
-	var m := MeshBrush.new()
-	_art._ci = m
-	var r := Rect2(-w * 0.5, -h - 24.0, w, 24.0)
-	if sky == "roofs":
-		_art._house(r, 0.0, seed_v)
-	else:
-		_art._wall(r, 0.0, seed_v)
-	b.at = Transform3D(Basis.IDENTITY, Vector3(x, -y, z) * S)
-	b.origin = Vector2.ZERO
-	b.half = 90.0
-	b.add(m)
-	var top := MeshBrush.new()
-	_art._ci = top
-	if sky == "roofs":
-		b.half = 0.0
-		roof(b, Vector3(-w * 0.5 - 26.0, h, -116.0), Vector3(w * 0.5 + 26.0, h + 84.0, 116.0), _art._void(Color(0.27, 0.19, 0.28)))
-	else:
-		_art._battlement(r)
-		b.half = 98.0
-		b.add(top)
-		b.half = 0.0
+## Trägt der Steg hier auch an der Seite (kein Schiff, keine Lücke)?
+func _solid_deck(x: float, y: float) -> bool:
+	for g: Dictionary in _stage._ground:
+		if g.y == y and g.x0 < x - 60.0 and g.x1 > x + 60.0 and not g.has("own") and not g.has("look"):
+			return true
+	return false
+
+
+func _level(x: float) -> float:
+	return surface(x) if _layered else MapGen.floor_at(x)
+
+
+## Ist über dem Weg Platz für ein Tor?
+func _open_above(x: float, y: float) -> bool:
+	for r: Rect2 in _stage.platforms + (MapGen.current.get("blocks", []) as Array).map(func(o: Dictionary) -> Rect2: return o.rect) + (MapGen.current.get("rooms", []) as Array).map(func(o: Dictionary) -> Rect2: return o.rect):
+		if r.position.x < x + 60.0 and r.end.x > x - 60.0 and r.position.y < y and r.position.y > y - 420.0:
+			return false
+	return true
+
+
+## Kleines am Wegrand, alle `gap` px etwas.
+func _edge(kinds: Array, x0: float, x1: float, side: float, rng: RandomNumberGenerator, gap: float, off := 0.0) -> void:
+	var x := x0 + rng.randf_range(0.2, 0.8) * gap
+	while x < x1:
+		var y := _free(x, 70.0)
+		if off < 0.0 and not _solid_deck(x, y):
+			y = INF
+		if is_finite(y):
+			var kind: String = kinds[rng.randi() % kinds.size()]
+			var n := rng.randi() % 6
+			var yaw := rng.randf_range(-0.4, 0.4) + (0.0 if side < 0.0 else PI)
+			if kind == "lantern_moss":
+				kind = "lantern"
+				n = 10
+			elif kind == "lantern":
+				n = 0
+				yaw = 0.0
+			scenery.put(_land, kind, n, Vector3(x, -y, side * (HALF + 48.0 + off)) * S, yaw)
+		x += gap * rng.randf_range(0.7, 1.3)
+
+
+func _row(kind: String, variants: int, x0: float, x1: float, side: float, z: float, w: float, gap: float, rng: RandomNumberGenerator) -> void:
+	var x := x0 + rng.randf_range(0.0, gap)
+	while x + w * 0.4 < x1:
+		var y := _free(x + w * 0.5, w * 0.35)
+		if is_finite(y):
+			scenery.put(_land, kind, rng.randi() % variants, Vector3(x + w * 0.5, -y, side * (z + rng.randf_range(0.0, 40.0))) * S, (0.0 if side < 0.0 else PI) + rng.randf_range(-0.07, 0.07))
+		x += w + rng.randf_range(0.2, 1.0) * gap
+
+
+func _fence_line(x0: float, x1: float, side: float, rng: RandomNumberGenerator) -> void:
+	var x := x0 + 105.0
+	while x < x1:
+		var y := _free(x, 105.0)
+		if is_finite(y) and rng.randf() < 0.72:
+			scenery.put(_land, "fence", rng.randi() % 5, Vector3(x, -y, side * (HALF + 92.0)) * S)
+		x += 210.0
 
 
 ## Satteldach (px, y nach oben) mit geschwungener Traufe.

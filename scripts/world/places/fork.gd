@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_sting_t = maxf(0.0, _sting_t - delta)
-	_things.queue_redraw()
+	_things.redraw()
 	var p := _me(200.0)
 	if p == null:
 		_rush_t = 0.0

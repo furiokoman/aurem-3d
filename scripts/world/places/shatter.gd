@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	_go += delta
 	if before < CRACK and _go >= CRACK:
 		_drop()
-	_slab.queue_redraw()
+	_slab.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

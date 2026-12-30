@@ -42,14 +42,14 @@ func _physics_process(delta: float) -> void:
 	var now := is_open()
 	if now != _was_open:
 		_was_open = now
-		_art.queue_redraw()
+		_art.redraw()
 		if now and _awake():
 			Sfx.play("levelup", 0.7)
 	if not now or not _awake():
 		return
 	_t += delta
 	if _look == "rift":
-		_art.queue_redraw()
+		_art.redraw()
 	var p := _me()
 	if p == null or p.global_position.y > y + 30.0 or p.global_position.y < y - 150.0:
 		return

@@ -38,7 +38,7 @@ func _tick(delta: float) -> void:
 		if _lift <= 0.0:
 			_slam()
 	if _awake():
-		queue_redraw()
+		redraw()
 
 
 func _slam() -> void:

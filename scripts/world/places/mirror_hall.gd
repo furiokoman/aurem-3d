@@ -84,7 +84,7 @@ func _physics_process(delta: float) -> void:
 			if e.has_method("shove") and e.ai != e.AI.DEAD and _lit(e.hurtbox_rect()):
 				MapObject.hurt(e, SHARE, Vector2(0, -20))
 				GameFeel.hit_spark(e.hurtbox_rect().get_center(), 0.0, LIGHT, 0.7)
-	_beam.queue_redraw()
+	_beam.redraw()
 
 
 func _lit(box: Rect2) -> bool:

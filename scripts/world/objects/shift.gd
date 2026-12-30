@@ -24,7 +24,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 func _tick(delta: float) -> void:
 	_ring += delta
 	if _awake():
-		queue_redraw()
+		redraw()
 
 
 func _paint(b: MeshBrush) -> void:

@@ -12,7 +12,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 
 func _tick(_delta: float) -> void:
 	if _awake():
-		queue_redraw()
+		redraw()
 
 
 func _paint(b: MeshBrush) -> void:

@@ -10,6 +10,8 @@ uniform float path = 5.0;      // halbe Breite des Wegs in m
 uniform float paved = 1.0;     // 1 = Pflaster, 0 = Erde
 uniform float boards = 0.0;    // 1 = Bohlen quer zum Weg
 
+uniform vec3 hero = vec3(0.0, -9999.0, 0.0);
+
 varying vec3 wp;
 varying vec3 wn;
 
@@ -26,6 +28,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (hero.y > -9000.0) {
+		vec3 way = hero - CAMERA_POSITION_WORLD;
+		float k = dot(wp - CAMERA_POSITION_WORLD, way) / dot(way, way);
+		if (k > -0.1 && k < 0.8 && length(wp - CAMERA_POSITION_WORLD - way * k) < 1.1) {
+			discard;
+		}
+	}
 	vec3 c;
 	vec3 glow = vec3(0.0);
 	if (wn.y > 0.5) {

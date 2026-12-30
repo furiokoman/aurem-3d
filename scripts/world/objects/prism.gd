@@ -26,7 +26,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 func _tick(delta: float) -> void:
 	if absf(_shown - side) > 0.01:
 		_shown = move_toward(_shown, side, delta * 8.0)
-		queue_redraw()
+		redraw()
 
 
 func _paint(b: MeshBrush) -> void:

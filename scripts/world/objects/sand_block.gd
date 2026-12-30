@@ -41,14 +41,14 @@ func trigger(dir: float, _heavy: bool) -> void:
 	_shape.set_deferred("disabled", true)
 	Sfx.play("hit", 0.7)
 	GameFeel.hit_spark(global_position + Vector2(0, -S * 0.5), dir, Color(0.95, 0.8, 0.5), 1.3)
-	queue_redraw()
+	redraw()
 
 
 func _tick(delta: float) -> void:
 	if _gone >= 0.0:
 		if _gone < 0.7:
 			_gone += delta
-			queue_redraw()
+			redraw()
 		return
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	if p and hit_rect().grow(26.0).has_point(p.global_position + Vector2(0, -30)):

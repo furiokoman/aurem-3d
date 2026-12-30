@@ -60,11 +60,11 @@ func _physics_process(delta: float) -> void:
 	_way += _v * delta
 	_t += delta
 	if _v > 0.0:
-		_wall.queue_redraw()
+		_wall.redraw()
 	if not riding:
 		if _beam >= 0.0:
 			_beam = -1.0
-			_front.queue_redraw()
+			_front.redraw()
 		_next = 4.0
 		return
 	if _beam < 0.0:
@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("warning", 0.9)
 		return
 	_beam += delta
-	_front.queue_redraw()
+	_front.redraw()
 	if _beam > WARN + SWEEP:
 		_beam = -1.0
 		return

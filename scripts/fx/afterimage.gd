@@ -16,10 +16,33 @@ func _process(delta: float) -> void:
 	if _t >= lifetime:
 		queue_free()
 	if GameFeel.on_screen(global_position):
-		queue_redraw()
+		redraw()
+
+
+## In 3D: ein Standbild der Figur, die hier gerade war.
+var _mat: StandardMaterial3D
+
+
+func look(_delta: float) -> void:
+	if _mat == null:
+		_mat = Kit.light(color)
+		if color.v < 0.4:
+			_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		var best: Node2D = View.player
+		for p in get_tree().get_nodes_in_group("targets"):
+			if "rig" in p and p.rig and p.global_position.distance_squared_to(global_position) < best.global_position.distance_squared_to(global_position):
+				best = p
+		if best == null or best.rig == null:
+			return
+		var s: Node3D = best.rig.still(_mat)
+		s.basis = (sketch as Node3D).global_basis.inverse() * best.rig.global_basis
+		sketch.add_child(s)
+	_mat.albedo_color.a = (1.0 - _t / lifetime) * (0.35 if color.v >= 0.4 else 0.6)
 
 
 func _draw() -> void:
+	if _mat:
+		return
 	var a := (1.0 - _t / lifetime) * 0.5
 	var c := Color(color, a)
 	Ink.poly(self, PackedVector2Array([

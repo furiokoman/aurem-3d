@@ -675,6 +675,68 @@ const AURAS := {"vael": Color(0.5, 0.2, 0.9), "korrag": Color(0.4, 0.7, 1.0),
 	"namenlos": Color(0.35, 0.1, 0.7)}
 
 
+func _new_look() -> Rig:
+	return BossLook.new()
+
+
+## Was in der Arena liegt: Ziele am Boden, die Bahn eines Schnitts, der
+## Siegelstein, der Schatten im Boden.
+func _draw_aim() -> void:
+	super()
+	if ai == AI.DEAD:
+		return
+	var h := (_gy - global_position.y) * Sketch.S
+	var to := func(x: float, z: float) -> Vector3:
+		var d := Vector2(x - global_position.x, z - depth)
+		return Vector3(d.dot(lane), 0, d.dot(lane.orthogonal())) * Sketch.S - Vector3(0, h, 0)
+	for m: Array in _markers:
+		if m[2]:
+			continue
+		var at: Vector3 = to.call(float(m[0]), float(m[4]))
+		var k := clampf(1.0 - float(m[1]) / 1.2, 0.0, 1.0)
+		var r: float = (30.0 + 26.0 * (1.0 - k)) * m[3] * Sketch.S
+		_floor_ring(at, r, Color(1.0, 0.25, 0.2, 0.5 + 0.5 * k), 0.05)
+		_floor_ring(at, 0.55 * m[3], Color(1.0, 0.25, 0.2, 0.35), 0.03)
+		for s: float in [-1.0, 1.0]:
+			sketch._rod(Sketch.ROD + 4, at + Vector3(-0.3, 0.05, -0.3 * s), at + Vector3(0.3, 0.05, 0.3 * s), 0.04, Color(1.0, 0.35, 0.3, 0.9))
+	if not is_nan(_stone_x):
+		var at: Vector3 = to.call(_stone_x, _stone_z)
+		var beat := maxf(0.0, sin(_anim * TAU / 3.4 * 2.0))
+		for i in 6:
+			var a := i * TAU / 6.0
+			sketch._rod(Sketch.ROD, at + Vector3(cos(a) * 0.32, 0, sin(a) * 0.32), at + Vector3(cos(a + 0.3) * 0.16, 1.0 + 0.1 * (i % 3), sin(a + 0.3) * 0.16), 0.24, Color(0.44, 0.46, 0.54).lightened(0.04 * (i % 3)))
+		_floor_ring(at + Vector3(0, 0.5, 0), 0.46 + 0.1 * beat, Color(1.0, 0.45, 0.45, 0.5 + 0.5 * beat), 0.06)
+		_floor_ring(at, 0.8 + 0.5 * beat, Color(1.0, 0.45, 0.45, 0.5), 0.03)
+	if "submerge" in mods and ai in [AI.IDLE, AI.CHASE] and stunned <= 0.0 and _shift_t <= 0.0:
+		var w := 70.0 + sin(_anim * 5.0) * 8.0
+		sketch._put(Sketch.BALL, Vector2(w, 0), Vector2(0, -3), w, Vector2(0, -2), Color(0.05, 0.01, 0.10))
+		pen_ring(Vector2(0, -4), w, Color(0.6, 0.3, 0.95, 0.8), 4.0)
+		pen_ring(Vector2(0, -4), w * 0.6, Color(0.5, 0.2, 0.85, 0.5), 3.0)
+		for s: float in [-1.0, 1.0]:
+			pen_globe(Vector2(facing * 26.0, -8.0) + Vector2(s * 8.0, 0), 4.0, Color.WHITE)
+	if ai == AI.WINDUP:
+		var k := clampf(_t / maxf(_windup_time(), 0.01), 0.0, 1.0)
+		match _attack:
+			"iaido":
+				var reach: float = facing * 900.0
+				pen_line(Vector2(0, -60), Vector2(reach, -60), Color(0.9, 0.95, 1.0, 0.3 + 0.6 * k), 5.0)
+				pen_line(Vector2(0, -4), Vector2(reach, -4), Color(1.0, 0.4, 0.35, 0.25 + 0.6 * k), 8.0)
+			"kame":
+				pen_globe(Vector2(facing * (data.size.x * 0.5 + 20.0), -data.size.y * 0.5), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.5 + 0.4 * k))
+			"slam", "quake", "toll":
+				pen_ring(Vector2(0, (_gy - global_position.y) - 4.0), 60.0 + 120.0 * k, Color(1.0, 0.4, 0.25, 0.2 + 0.5 * k), 5.0)
+			"cleave":
+				var r: float = 150.0 + data.size.x * 0.5
+				pen_ring(Vector2(0, -4), r, Color(1.0, 0.4, 0.25, 0.15 + 0.4 * k), 4.0)
+
+
+func _floor_ring(at: Vector3, r: float, c: Color, w: float) -> void:
+	for i in 20:
+		var a := TAU * i / 20.0
+		var b := TAU * (i + 1) / 20.0
+		sketch._rod(Sketch.ROD + 4, at + Vector3(cos(a) * r, 0.05, sin(a) * r), at + Vector3(cos(b) * r, 0.05, sin(b) * r), w, c)
+
+
 func _draw() -> void:
 	var white := _flash > 0.0 and not Settings.reduce_flashes
 	var a := 1.0
@@ -687,29 +749,30 @@ func _draw() -> void:
 	var sz: Vector2 = data.size
 
 	# Marked spots where rubble will fall (world space relative to the boss)
-	for m: Array in _markers:
+	for m: Array in _markers if rig == null else []:
 		if m[2]:
 			continue
 		var mx: float = float(m[0]) - global_position.x
 		var my: float = _gy - global_position.y
 		var mk: float = m[3]
 		var k := clampf(1.0 - float(m[1]) / 1.2, 0.0, 1.0)
-		draw_arc(Vector2(mx, my - 2), (30.0 + 20.0 * (1.0 - k)) * mk, 0, TAU, 20, Color(1.0, 0.2, 0.2, 0.4 + 0.5 * k), 3.0)
+		pen_arc(Vector2(mx, my - 2), (30.0 + 20.0 * (1.0 - k)) * mk, 0, TAU, 20, Color(1.0, 0.2, 0.2, 0.4 + 0.5 * k), 3.0)
 		if mk > 1.0:
-			draw_circle(Vector2(mx, my - 2), 85.0 * mk, Color(1.0, 0.2, 0.2, 0.06 + 0.1 * k))
-		draw_line(Vector2(mx - 12, my - 14), Vector2(mx + 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
-		draw_line(Vector2(mx + 12, my - 14), Vector2(mx - 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
+			pen_circle(Vector2(mx, my - 2), 85.0 * mk, Color(1.0, 0.2, 0.2, 0.06 + 0.1 * k))
+		pen_line(Vector2(mx - 12, my - 14), Vector2(mx + 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
+		pen_line(Vector2(mx + 12, my - 14), Vector2(mx - 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
 
 	# Korrag's Siegelstein, once he has put it down.
-	if not is_nan(_stone_x):
+	if not is_nan(_stone_x) and rig == null:
 		BossArt.stone(self, Vector2(_stone_x - global_position.x, _gy - global_position.y), a)
 
 	if "submerge" in mods and ai in [AI.IDLE, AI.CHASE] and stunned <= 0.0 and _shift_t <= 0.0:
-		BossArt.puddle(self, a)
+		if rig == null:
+			BossArt.puddle(self, a)
 		return
 
 	# Aura: stronger with every bar and while winding up.
-	if kind in OLD_BODIES:
+	if kind in OLD_BODIES and rig == null:
 		var aura_col: Color = AURAS.get(kind, Color(0.5, 0.2, 0.9))
 		var last := bar_i == bars.size() - 1 and bars.size() > 1
 		if last and form != "lihin":
@@ -719,32 +782,33 @@ func _draw() -> void:
 		var aura_strength := 0.15 + 0.1 * float(mini(bar_i, 3)) + (0.25 if ai == AI.WINDUP else 0.0)
 		for i in 3:
 			var r: float = sz.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
-			draw_circle(Vector2(0, -sz.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
+			pen_circle(Vector2(0, -sz.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
 		if form == "lihin" and bar_i >= 1:
 			# The Erste Wächterin fights back from inside: warm light breaks out.
 			var core := Vector2(0, -sz.y * 0.62)
 			for i in 8:
 				var ang := _anim * 0.7 + i * TAU / 8.0
 				var ln: float = (90.0 if bar_i == 1 else 150.0) + sin(_anim * 5.0 + i * 2.0) * 20.0
-				draw_line(core, core + Vector2(cos(ang), sin(ang)) * ln, Color(1.0, 0.92, 0.6, (0.16 if bar_i == 1 else 0.3) * a), 5.0)
+				pen_line(core, core + Vector2(cos(ang), sin(ang)) * ln, Color(1.0, 0.92, 0.6, (0.16 if bar_i == 1 else 0.3) * a), 5.0)
 		if last and form != "lihin" and kind != "namenlos":
 			# The void takes over: flames lick upward around the body.
 			for i in 7:
 				var x: float = (i - 3) * sz.x * 0.22
 				var h: float = sz.y * (0.55 + 0.25 * sin(_anim * 9.0 + i * 1.3))
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 12, 0), Vector2(x + 12, 0), Vector2(x + sin(_anim * 6.0 + i) * 10.0, -h)]),
+				pen_colored_polygon(PackedVector2Array([Vector2(x - 12, 0), Vector2(x + 12, 0), Vector2(x + sin(_anim * 6.0 + i) * 10.0, -h)]),
 					Color(0.45, 0.1, 0.8, 0.35 * a))
 	if _falter_t > 0.0:
 		# Lihin holds the mask still: a cage of light.
 		for i in 6:
 			var x: float = (i - 2.5) * sz.x * 0.3
-			draw_line(Vector2(x, 0), Vector2(x * 0.6, -sz.y - 30.0), Color(1.0, 0.92, 0.6, 0.55 * a), 4.0)
+			pen_line(Vector2(x, 0), Vector2(x * 0.6, -sz.y - 30.0), Color(1.0, 0.92, 0.6, 0.55 * a), 4.0)
 	if "ward" in mods and _floor_minions > 0:
-		draw_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.72, 0, TAU, 32, Color(0.7, 0.8, 1.0, (0.5 + 0.2 * sin(_anim * 6.0)) * a), 4.0)
+		pen_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.72, 0, TAU, 32, Color(0.7, 0.8, 1.0, (0.5 + 0.2 * sin(_anim * 6.0)) * a), 4.0)
 	if "armor" in mods:
-		draw_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.62, -PI * 0.5 - 1.0, -PI * 0.5 + 1.0, 16, Color(0.9, 0.85, 0.7, 0.45 * a), 5.0)
+		pen_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.62, -PI * 0.5 - 1.0, -PI * 0.5 + 1.0, 16, Color(0.9, 0.85, 0.7, 0.45 * a), 5.0)
 
-	BossArt.draw(self, f, breathe, white, a)
+	if rig == null:
+		BossArt.draw(self, f, breathe, white, a)
 	if ai != AI.DEAD and _shift_t <= 0.0:
 		_draw_ward_flash()
 
@@ -752,40 +816,40 @@ func _draw() -> void:
 	if ai == AI.WINDUP:
 		var k := clampf(_t / maxf(_windup_time(), 0.01), 0.0, 1.0)
 		var top := Vector2(0, -sz.y - 50)
-		draw_circle(top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
-		draw_string(ThemeDB.fallback_font, top + Vector2(-5, 8), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+		pen_circle(top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
+		pen_string(ThemeDB.fallback_font, top + Vector2(-5, 8), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		match _attack:
-			"iaido":
+			"iaido" when rig == null:
 				# The line the cut will follow.
 				var reach: float = (arena.y if f > 0.0 else arena.x) - global_position.x
 				reach = clampf(reach, -900.0, 900.0) if is_finite(reach) else f * 900.0
-				draw_line(Vector2(0, -60), Vector2(reach, -60), Color(0.9, 0.95, 1.0, 0.25 + 0.6 * k), 3.0)
-				draw_rect(Rect2(minf(0.0, reach), -105, absf(reach), 105), Color(0.9, 0.95, 1.0, 0.05 + 0.09 * k))
+				pen_line(Vector2(0, -60), Vector2(reach, -60), Color(0.9, 0.95, 1.0, 0.25 + 0.6 * k), 3.0)
+				pen_rect(Rect2(minf(0.0, reach), -105, absf(reach), 105), Color(0.9, 0.95, 1.0, 0.05 + 0.09 * k))
 			"vortex", "drink":
 				var col := Color(0.6, 0.3, 0.9) if _attack == "vortex" else Color(1.0, 0.9, 0.5)
-				draw_arc(Vector2(0, -sz.y * 0.5), 200.0 * (1.0 - k) + 40.0, 0, TAU, 28, Color(col, 0.6 * a), 3.0)
-			"kame":
-				draw_circle(Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.4 + 0.4 * k))
+				pen_arc(Vector2(0, -sz.y * 0.5), 200.0 * (1.0 - k) + 40.0, 0, TAU, 28, Color(col, 0.6 * a), 3.0)
+			"kame" when rig == null:
+				pen_circle(Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.4 + 0.4 * k))
 	elif ai == AI.ATTACK:
 		match _attack:
-			"counter":
+			"counter" when rig == null:
 				# Guard stance: a bright edge in front.
-				draw_arc(Vector2(f * 20.0, -sz.y * 0.55), sz.y * 0.45, -1.1 if f > 0.0 else PI - 1.1, 1.1 if f > 0.0 else PI + 1.1, 12, Color(0.85, 0.95, 1.0, 0.9 * a), 5.0)
+				pen_arc(Vector2(f * 20.0, -sz.y * 0.55), sz.y * 0.45, -1.1 if f > 0.0 else PI - 1.1, 1.1 if f > 0.0 else PI + 1.1, 12, Color(0.85, 0.95, 1.0, 0.9 * a), 5.0)
 			"vortex":
 				for i in 3:
 					var r := fmod(260.0 - (_anim * 300.0 + i * 90.0), 260.0)
-					draw_arc(Vector2(0, -sz.y * 0.5), absf(r) + 30.0, 0, TAU, 28, Color(0.6, 0.3, 0.9, 0.45 * a), 3.0)
+					pen_arc(Vector2(0, -sz.y * 0.5), absf(r) + 30.0, 0, TAU, 28, Color(0.6, 0.3, 0.9, 0.45 * a), 3.0)
 			"drink":
 				for i in 6:
 					var ang := _anim * 2.0 + i * TAU / 6.0
 					var r := 150.0 - fmod(_anim * 160.0 + i * 25.0, 130.0)
-					draw_circle(Vector2(cos(ang) * r, -sz.y * 0.5 + sin(ang) * r), 5.0, Color(1.0, 0.9, 0.5, 0.8 * a))
-			"cleave":
+					pen_circle(Vector2(cos(ang) * r, -sz.y * 0.5 + sin(ang) * r), 5.0, Color(1.0, 0.9, 0.5, 0.8 * a))
+			"cleave" when rig == null:
 				var arc_r: float = 150.0 + sz.x * 0.5
-				draw_arc(Vector2(0, -sz.y * 0.5), arc_r, (-1.2 if f > 0.0 else PI - 1.2), (1.2 if f > 0.0 else PI + 1.2), 14, Color(1, 1, 1, 0.5 * clampf(1.0 - _t * 2.0, 0.0, 1.0)), 8.0)
+				pen_arc(Vector2(0, -sz.y * 0.5), arc_r, (-1.2 if f > 0.0 else PI - 1.2), (1.2 if f > 0.0 else PI + 1.2), 14, Color(1, 1, 1, 0.5 * clampf(1.0 - _t * 2.0, 0.0, 1.0)), 8.0)
 	if _shift_t > 0.0:
 		var k2 := 1.0 - _shift_t / 1.25
-		draw_arc(Vector2(0, -sz.y * 0.5), 40.0 + 260.0 * k2, 0, TAU, 36, Color(1.0, 0.95, 1.0, 0.8 * (1.0 - k2)), 5.0)
+		pen_arc(Vector2(0, -sz.y * 0.5), 40.0 + 260.0 * k2, 0, TAU, 36, Color(1.0, 0.95, 1.0, 0.8 * (1.0 - k2)), 5.0)
 	if "heartbeat" in mods and is_nan(_stone_x):
 		var hb := fmod(float(_mt.get("heart", 3.4)), 3.4) / 3.4
-		draw_arc(Vector2(0, -sz.y * 0.5), 30.0 + 60.0 * hb, 0, TAU, 20, Color(1.0, 0.4, 0.4, 0.5 * (1.0 - hb)), 3.0)
+		pen_arc(Vector2(0, -sz.y * 0.5), 30.0 + 60.0 * hb, 0, TAU, 20, Color(1.0, 0.4, 0.4, 0.5 * (1.0 - hb)), 3.0)

@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e is CharacterBody2D and e.get("slowed") != null and e.global_position.x > x0 and e.global_position.x < x1 and e.global_position.y - 50.0 > _top:
 			e.slowed = maxf(e.slowed, 0.2)
-	_art.queue_redraw()
+	_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

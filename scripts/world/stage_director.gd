@@ -254,7 +254,7 @@ func _lock_arena(center: float, floor_y: float, half := -1.0) -> void:
 		add_child(wall)
 		_walls.append(wall)
 	_update_camera_clamp()
-	queue_redraw()
+	redraw()
 
 
 ## How high the walls of the locked arena go: to the floor above it.
@@ -363,7 +363,7 @@ func _guide(delta: float) -> void:
 	_guide_t += delta
 	if _guide_t > 3.0:
 		_guide_to = MapGen.next_step(player.global_position, goal())
-		queue_redraw()
+		redraw()
 
 
 func _draw_guide() -> void:
@@ -379,7 +379,7 @@ func _draw_guide() -> void:
 		var k := fmod(_guide_t * 0.7 + i / 3.0, 1.0)
 		var at := from + d * (70.0 + 70.0 * k)
 		var c := Color(1.0, 0.86, 0.5, sin(k * PI) * 0.75)
-		draw_polyline(PackedVector2Array([at - d * 9.0 + side * 9.0, at, at - d * 9.0 - side * 9.0]), c, 3.5, true)
+		pen_polyline(PackedVector2Array([at - d * 9.0 + side * 9.0, at, at - d * 9.0 - side * 9.0]), c, 3.5, true)
 
 
 ## Is the boss arena locked (or the one of the prologue)?
@@ -409,7 +409,7 @@ func _unlock_arena() -> void:
 		Net.coop.host_event({"t": "arena", "c": []})
 	if camera:
 		camera.clamp_x = Vector2(-INF, INF)
-	queue_redraw()
+	redraw()
 
 
 func _unlock_walls() -> void:
@@ -474,7 +474,7 @@ var _drawn := false
 func _process(_delta: float) -> void:
 	if fighting() or _drawn:
 		_drawn = fighting()
-		queue_redraw()
+		redraw()
 
 
 ## Small arrows at the edge of the picture point at the enemies who are after
@@ -492,7 +492,7 @@ func _draw_arrows() -> void:
 		if absf(c.x - mid.x) > half + 40.0 and absf(c.x - mid.x) < half + 700.0 and absf(c.y - mid.y) < 330.0:
 			var s := signf(c.x - mid.x)
 			var at := Vector2(mid.x + s * half, c.y)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(s * 16, 0), at + Vector2(-s * 8, -13), at + Vector2(-s * 8, 13)]), Color(1.0, 0.45, 0.35, 0.9))
+			pen_colored_polygon(PackedVector2Array([at + Vector2(s * 16, 0), at + Vector2(-s * 8, -13), at + Vector2(-s * 8, 13)]), Color(1.0, 0.45, 0.35, 0.9))
 
 
 func _draw() -> void:
@@ -506,5 +506,5 @@ func _draw() -> void:
 	if _layout.has("layered"):
 		tall = 440.0
 	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
-		draw_rect(Rect2(x - 3, _arena_y - tall, 6, tall), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))
-		draw_rect(Rect2(x - 1, _arena_y - tall, 2, tall), Color(0.9, 0.8, 1.0, 0.6))
+		pen_rect(Rect2(x - 3, _arena_y - tall, 6, tall), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))
+		pen_rect(Rect2(x - 1, _arena_y - tall, 2, tall), Color(0.9, 0.8, 1.0, 0.6))

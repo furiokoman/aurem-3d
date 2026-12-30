@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 				r.hit[e] = true
 				MapObject.hurt(e, 0.2, Vector2(dir * 420.0, -260.0))
 	_rocks = _rocks.filter(func(r: Dictionary) -> bool: return is_finite(MapGen.ground_at(r.x, y - 40.0)) and absf(r.x - (place.from as Vector2).x) < 1500.0)
-	_art.queue_redraw()
+	_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

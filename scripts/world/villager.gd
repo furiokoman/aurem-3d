@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if portrait:
 		_facing = 1.0
-		queue_redraw()
+		redraw()
 		return
 	var player: Node2D = get_tree().get_first_node_in_group("player")
 	var way := float(def.get("walk", 0.0))
@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 			_facing = signf(goal - position.x)
 		position.x = move_toward(position.x, goal, 90.0 * delta)
 	if GameFeel.on_screen(global_position, 200.0):
-		queue_redraw()
+		redraw()
 
 
 func height() -> float:
@@ -48,10 +48,10 @@ func height() -> float:
 
 func _draw() -> void:
 	var look: Dictionary = def.look
-	draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
+	pen_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
 	Ink.disc(self, Vector2.ZERO, 22.0, Color(0, 0, 0, 0.3))
 	if look.get("kind", "") == "owl":
-		draw_set_transform(Vector2.ZERO)
+		pen_set_transform(Vector2.ZERO)
 		# Her perch: an old post.
 		Ink.rect(self, Rect2(-5, -30, 10, 30), Color(0.24, 0.17, 0.14))
 		Ink.rect(self, Rect2(-20, -32, 40, 6), Color(0.3, 0.21, 0.16))
@@ -60,7 +60,7 @@ func _draw() -> void:
 	var k := float(look.get("size", 1.0))
 	var walking := _step > 0.05
 	var bob := absf(sin(_t * 9.0)) * 2.0 if walking else sin(_t * 1.8) * 0.8
-	draw_set_transform(Vector2(0, -bob), 0.0, Vector2(k * _facing, k))
+	pen_set_transform(Vector2(0, -bob), 0.0, Vector2(k * _facing, k))
 	var coat: Color = look.coat
 	var skin: Color = look.get("skin", Color(0.93, 0.77, 0.65))
 	var hair: Color = look.get("hair", Color(0.3, 0.2, 0.15))
@@ -129,4 +129,4 @@ func _draw() -> void:
 			Ink.rect(self, Rect2(hand + Vector2(-2, -10), Vector2(13, 17)), Color(0.93, 0.88, 0.74))
 	Ink.line(self, Vector2(6 + lean, -60), hand, coat.lightened(0.08), 7.0)
 	Ink.disc(self, hand, 4.0, skin)
-	draw_set_transform(Vector2.ZERO)
+	pen_set_transform(Vector2.ZERO)

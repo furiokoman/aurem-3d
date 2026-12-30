@@ -5,43 +5,169 @@ extends Node3D
 ## hängen nach unten; x > 0 hebt sie nach vorn, y > 0 dreht nach links.
 ## "hips_at" verschiebt die Hüfte, "blade" ist die Richtung der Waffe,
 ## gesehen vom Oberkörper.
+##
+## Gebaut wird mit p(): alle Teile eines Gelenks werden ein Netz. Was einmal
+## gebaut ist, teilen sich alle Figuren mit demselben Schlüssel (_store).
 
 const JOINTS := ["hips", "torso", "head", "arm_r", "fore_r", "arm_l", "fore_l", "leg_r", "shin_r", "leg_l", "shin_l"]
 
+static var _store := {}
+static var _prims := {}
+
 var j := {}
 var pose := {}
-var hand_r: Node3D
-var hand_l: Node3D
 var hip_height := 0.9
-var mats: Array[ShaderMaterial] = []
+var mat: ShaderMaterial
+var line: ShaderMaterial
+## Alle Maße der Teile beziehen sich auf eine Figur von 1,75 m.
+var u := 1.0
+var human := false
 var flash := 0.0
 var flash_color := Color.WHITE
+var yaw := 0.0
+var turned := false
 var _flash_set := false
+var _key := ""
+var _buf := {}
 
 
-func build(hip: float, torso_len: float, shoulder: float, upper: float, fore: float, thigh: float, hip_w: float) -> void:
-	hip_height = hip
-	j.hips = Kit.joint(self, Vector3(0, hip, 0))
-	j.torso = Kit.joint(j.hips)
-	j.head = Kit.joint(j.torso, Vector3(0, torso_len, 0))
+func build(h: float, bulk := 1.0) -> void:
+	human = true
+	u = h / 1.75
+	hip_height = 0.90 * u
+	jo("hips", "", Vector3(0, 0.90, 0))
+	jo("torso", "hips")
+	jo("head", "torso", Vector3(0, 0.525, 0))
 	for side: Array in [["r", 1.0], ["l", -1.0]]:
 		var s: String = side[0]
-		j["arm_" + s] = Kit.joint(j.torso, Vector3(side[1] * shoulder, torso_len - 0.09, 0))
-		j["fore_" + s] = Kit.joint(j["arm_" + s], Vector3(0, -upper, 0))
-		j["leg_" + s] = Kit.joint(j.hips, Vector3(side[1] * hip_w, 0, 0))
-		j["shin_" + s] = Kit.joint(j["leg_" + s], Vector3(0, -thigh, 0))
-	hand_r = Kit.joint(j.fore_r, Vector3(0, -fore, 0))
-	hand_l = Kit.joint(j.fore_l, Vector3(0, -fore, 0))
+		jo("arm_" + s, "torso", Vector3(side[1] * 0.225 * bulk, 0.435, 0))
+		jo("fore_" + s, "arm_" + s, Vector3(0, -0.29, 0))
+		jo("hand_" + s, "fore_" + s, Vector3(0, -0.285, 0))
+		jo("leg_" + s, "hips", Vector3(side[1] * 0.10 * lerpf(1.0, bulk, 0.7), 0, 0))
+		jo("shin_" + s, "leg_" + s, Vector3(0, -0.42, 0))
+	# Waffe: +Y zeigt vom Griff zur Spitze.
+	jo("weapon", "hand_r").rotation_degrees.x = -90.0
 	for n: String in JOINTS:
 		pose[n] = Vector3.ZERO
 	pose.hips_at = Vector3.ZERO
-	pose.blade = Vector3(0, 0, -1)
+	pose.blade = Vector3(0, -0.5, -1)
 
 
-func mat(color: Color, glow := 0.0, line := 0.014) -> ShaderMaterial:
-	var m := Kit.toon(color, glow, line)
-	mats.append(m)
-	return m
+## Ein Gelenk anlegen. pos in den Maßen der 1,75-m-Figur.
+func jo(name_: String, parent := "", pos := Vector3.ZERO) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos * u
+	if parent == "":
+		add_child(n)
+	else:
+		j[parent].add_child(n)
+	j[name_] = n
+	return n
+
+
+## Muss das Kleid erst gebaut werden? Danach p() für jedes Teil und wear().
+func fresh(key: String) -> bool:
+	_key = key
+	_buf = {}
+	return not _store.has(key)
+
+
+## glow: wie sehr das Teil leuchtet, 0 bis 1.
+func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO, size := Vector3.ONE, glow := 0.0) -> void:
+	var a := mesh.surface_get_arrays(0)
+	var b := Basis.from_euler(rot * (PI / 180.0)) * Basis.from_scale(size)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	if a[Mesh.ARRAY_INDEX] != null:
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var v2 := PackedVector3Array()
+		var n2 := PackedVector3Array()
+		v2.resize(idx.size())
+		n2.resize(idx.size())
+		for i in idx.size():
+			v2[i] = v[idx[i]]
+			n2[i] = n[idx[i]]
+		v = v2
+		n = n2
+	v = Transform3D(b.scaled(Vector3.ONE * u), pos * u) * v
+	n = Transform3D(b.inverse().transposed(), Vector3.ZERO) * n
+	if b.determinant() < 0.0:
+		v.reverse()
+		n.reverse()
+	var c := PackedColorArray()
+	c.resize(v.size())
+	c.fill(Color(color, 1.0 - glow))
+	if not _buf.has(joint):
+		_buf[joint] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+	var t: Array = _buf[joint]
+	t[0].append_array(v)
+	t[1].append_array(n)
+	t[2].append_array(c)
+
+
+## Fertig: die Netze an die Gelenke hängen.
+func wear() -> void:
+	if not _buf.is_empty() or not _store.has(_key):
+		var set_ := {}
+		for joint: String in _buf:
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = _buf[joint][0]
+			arr[Mesh.ARRAY_NORMAL] = _buf[joint][1]
+			arr[Mesh.ARRAY_COLOR] = _buf[joint][2]
+			var m := ArrayMesh.new()
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			set_[joint] = m
+		_store[_key] = set_
+		_buf = {}
+	mat = ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/figure.gdshader")
+	line = ShaderMaterial.new()
+	line.shader = preload("res://assets/shaders/figure_line.gdshader")
+	mat.next_pass = line
+	mat.set_shader_parameter("shade", View.place.figure_shade())
+	var worn: Dictionary = _store[_key]
+	for joint: String in worn:
+		var mi := MeshInstance3D.new()
+		mi.mesh = worn[joint]
+		mi.material_override = mat
+		j[joint].add_child(mi)
+
+
+## Feste Körper merken, damit sie nur einmal entstehen.
+static func prim(key: String, make: Callable) -> Mesh:
+	if not _prims.has(key):
+		_prims[key] = make.call()
+	return _prims[key]
+
+
+static func ball(r: float, sy := 1.0) -> Mesh:
+	return prim("b%.3f/%.2f" % [r, sy], Kit.ball.bind(r, sy))
+
+
+static func spike(l: float, r: float) -> Mesh:
+	return prim("s%.3f/%.3f" % [l, r], Kit.spike.bind(l, r))
+
+
+static func box(x: float, y: float, z: float) -> Mesh:
+	return Kit.box(Vector3(x, y, z))
+
+
+## Stab zwischen zwei Punkten eines Gelenks.
+func bar(joint: String, a: Vector3, b: Vector3, r: float, color: Color, glow := 0.0, r2 := -1.0) -> void:
+	var d := b - a
+	var l := d.length()
+	if l < 0.001:
+		return
+	var m := Kit.loft([[Vector3.ZERO, r, r], [Vector3(0, l, 0), r if r2 < 0.0 else r2, r if r2 < 0.0 else r2]], 8)
+	var up := d / l
+	var axis := Vector3.UP.cross(up)
+	var bs := Basis.IDENTITY
+	if axis.length() > 0.0001:
+		bs = Basis(axis.normalized(), Vector3.UP.angle_to(up))
+	elif up.y < 0.0:
+		bs = Basis(Vector3.RIGHT, PI)
+	p(joint, m, color, a, bs.get_euler() * (180.0 / PI), Vector3.ONE, glow)
 
 
 ## Nähert die Haltung der Zielpose an. rate: höher = schneller.
@@ -53,16 +179,22 @@ func blend(target: Dictionary, rate: float, delta: float) -> void:
 	apply()
 
 
+func take(target: Dictionary) -> void:
+	for n: String in pose:
+		pose[n] = target.get(n, Vector3.ZERO)
+	apply()
+
+
 func apply() -> void:
 	for n: String in JOINTS:
 		j[n].rotation_degrees = pose[n]
-	j.hips.position = Vector3(0, hip_height, 0) + pose.hips_at
+	j.hips.position = Vector3(0, hip_height, 0) + pose.hips_at * u
 	var arm: Basis = j.arm_r.basis * j.fore_r.basis
 	var dir: Vector3 = pose.blade
 	if dir.length_squared() > 0.001:
 		dir = (arm.inverse() * dir).normalized()
 		var up := Vector3.UP if absf(dir.y) < 0.95 else Vector3.BACK
-		hand_r.basis = Basis.looking_at(dir, up)
+		j.hand_r.basis = Basis.looking_at(dir, up)
 
 
 ## Laufzyklus. phase in Bogenmaß, amount 0..1
@@ -83,11 +215,39 @@ static func run_pose(phase: float, amount: float) -> Dictionary:
 	}
 
 
-func _process(delta: float) -> void:
+## Klinge in Verlängerung des rechten Arms, leicht nach vorn gekippt.
+static func arm_line(target: Dictionary, tilt := 0.0) -> Vector3:
+	var arm := Basis.from_euler(target.arm_r * (PI / 180.0)) * Basis.from_euler(target.get("fore_r", Vector3.ZERO) * (PI / 180.0))
+	return (arm * Vector3(0, -1, -tilt)).normalized()
+
+
+## Platz in der Welt: wo der Knoten steht, Blick in seine Richtung.
+func stand(n: Node2D, delta: float, turn := 14.0) -> void:
+	position = Vector3(n.global_position.x, -n.global_position.y, n.depth) * Sketch.S
+	var h := Deep.heading(n)
+	var goal := atan2(-h.x, -h.y)
+	if not turned:
+		yaw = goal
+		turned = true
+	yaw = lerp_angle(yaw, goal, 1.0 - exp(-turn * delta))
+	rotation = Vector3(0, yaw, PI if MapGen.upside != null and n == View.player and false else 0.0)
+
+
+## Tempo aus Sicht der Figur in m/s: x rechts, y hoch, z hinten.
+func pace(n: Node2D) -> Vector3:
+	var v := Vector3(n.velocity.x * n.lane.x, -n.velocity.y, n.velocity.x * n.lane.y) * Sketch.S
+	return Basis(Vector3.UP, yaw).inverse() * v
+
+
+func set_fade(k: float) -> void:
+	mat.set_shader_parameter("fade", k)
+	line.set_shader_parameter("fade", k)
+
+
+func tick_flash(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 7.0)
 	if flash > 0.0 or _flash_set:
-		for m in mats:
-			m.set_shader_parameter("flash", Color(flash_color, minf(flash, 1.0)))
+		mat.set_shader_parameter("flash", Color(flash_color, minf(flash, 1.0)))
 		_flash_set = flash > 0.0
 
 
@@ -99,6 +259,47 @@ func hit_flash(color := Color.WHITE, amount := 1.0) -> void:
 func visuals() -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	for n in find_children("*", "MeshInstance3D", true, false):
-		if n.is_visible_in_tree() and not n.top_level:
+		if n.visible and not n.top_level and not n.get_parent().top_level and not n.is_queued_for_deletion() and _shown(n):
 			out.append(n)
 	return out
+
+
+func _shown(n: Node) -> bool:
+	var p_ := n.get_parent()
+	while p_ != self:
+		if not p_.visible:
+			return false
+		p_ = p_.get_parent()
+	return true
+
+
+var _aura: MeshInstance3D
+
+static var _aura_mesh: SphereMesh
+
+
+## Lichthülle um die Figur; Stärke 0 nimmt sie weg.
+func aura(c: Color, strength: float, size: Vector3) -> void:
+	if strength <= 0.01:
+		if _aura:
+			_aura.visible = false
+		return
+	if _aura == null:
+		if _aura_mesh == null:
+			_aura_mesh = SphereMesh.new()
+			_aura_mesh.radius = 1.0
+			_aura_mesh.height = 2.0
+			_aura_mesh.radial_segments = 28
+			_aura_mesh.rings = 14
+		_aura = MeshInstance3D.new()
+		_aura.mesh = _aura_mesh
+		_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://assets/shaders/aura.gdshader")
+		_aura.material_override = m
+		_aura.top_level = true
+		add_child(_aura)
+	_aura.visible = true
+	_aura.global_transform = Transform3D(Basis.from_scale(size), global_position + Vector3(0, size.y * 0.72, 0))
+	_aura.material_override.set_shader_parameter("color", c)
+	_aura.material_override.set_shader_parameter("strength", strength)

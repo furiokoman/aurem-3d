@@ -68,8 +68,8 @@ func _physics_process(delta: float) -> void:
 					_mushroom(e)
 				"rifts":
 					_edges()
-	queue_redraw()
-	_front.queue_redraw()
+	redraw()
+	_front.redraw()
 
 
 # -- Sturmdeck: breakers -------------------------------------------------------------
@@ -303,33 +303,33 @@ func _draw() -> void:
 				for k in 5:
 					var x := lerpf(e.x0 + 16.0, e.x1 - 16.0, k / 4.0)
 					var h := 60.0 + 18.0 * sin(_t * 2.0 + k)
-					draw_line(Vector2(x, e.y), Vector2(x, e.y - h), Color(c, 0.22), 12.0)
-				draw_rect(Rect2(e.x0, e.y - 3, e.x1 - e.x0, 6), Color(c, 0.85))
+					pen_line(Vector2(x, e.y), Vector2(x, e.y - h), Color(c, 0.22), 12.0)
+				pen_rect(Rect2(e.x0, e.y - 3, e.x1 - e.x0, 6), Color(c, 0.85))
 				# The seat itself
 				var m: float = (e.x0 + e.x1) * 0.5
-				draw_rect(Rect2(m - 30, e.y - 34, 60, 34), Color(0.35, 0.26, 0.14))
-				draw_rect(Rect2(m - 24, e.y - 104, 48, 74), Color(0.45, 0.34, 0.18))
-				draw_colored_polygon(PackedVector2Array([Vector2(m - 30, e.y - 100), Vector2(m, e.y - 132), Vector2(m + 30, e.y - 100)]), c.darkened(0.2))
-				draw_circle(Vector2(m, e.y - 106), 7.0, c)
+				pen_rect(Rect2(m - 30, e.y - 34, 60, 34), Color(0.35, 0.26, 0.14))
+				pen_rect(Rect2(m - 24, e.y - 104, 48, 74), Color(0.45, 0.34, 0.18))
+				pen_colored_polygon(PackedVector2Array([Vector2(m - 30, e.y - 100), Vector2(m, e.y - 132), Vector2(m + 30, e.y - 100)]), c.darkened(0.2))
+				pen_circle(Vector2(m, e.y - 106), 7.0, c)
 			"doors":
 				_draw_doors(e)
 			"mushroom":
 				var at: Vector2 = e.at
-				draw_rect(Rect2(at.x - 10, at.y - 26, 20, 26), Color(0.86, 0.82, 0.72))
+				pen_rect(Rect2(at.x - 10, at.y - 26, 20, 26), Color(0.86, 0.82, 0.72))
 				var pts := PackedVector2Array()
 				for k in 13:
 					var a := PI + PI * k / 12.0
 					pts.append(at + Vector2(cos(a) * 50.0, -22.0 + sin(a) * 26.0))
-				draw_colored_polygon(pts, Color(0.8, 0.3, 0.42))
+				pen_colored_polygon(pts, Color(0.8, 0.3, 0.42))
 				for s: Vector2 in [Vector2(-24, -32), Vector2(4, -40), Vector2(27, -31)]:
-					draw_circle(at + s, 5.0, Color(1.0, 0.9, 0.85))
+					pen_circle(at + s, 5.0, Color(1.0, 0.9, 0.85))
 				var up := fmod(_t * 60.0, 60.0)
-				draw_polyline(PackedVector2Array([at + Vector2(-12, -58 - up), at + Vector2(0, -70 - up), at + Vector2(12, -58 - up)]), Color(1.0, 0.8, 0.85, 1.0 - up / 60.0), 4.0)
+				pen_polyline(PackedVector2Array([at + Vector2(-12, -58 - up), at + Vector2(0, -70 - up), at + Vector2(12, -58 - up)]), Color(1.0, 0.8, 0.85, 1.0 - up / 60.0), 4.0)
 			"rifts":
 				for x: float in [0.0, MapGen.current.length]:
 					for k in 4:
 						var w := 34.0 - k * 7.0 + sin(_t * 3.0 + k) * 4.0
-						draw_rect(Rect2(x - w, -1400, w * 2.0, 2100), Color(0.62, 0.4, 1.0, 0.16 + 0.06 * k))
+						pen_rect(Rect2(x - w, -1400, w * 2.0, 2100), Color(0.62, 0.4, 1.0, 0.16 + 0.06 * k))
 	if V.running.get("mode") == "fires":
 		for i in match_node.fires.size():
 			_draw_fire(i)
@@ -342,40 +342,40 @@ func _draw_doors(e: Dictionary) -> void:
 		var at: Vector2 = e.at[i]
 		var no := mini(i, pairs.get(i, i))
 		var c: Color = V.COLORS[no % V.COLORS.size()]
-		draw_rect(Rect2(at.x - 36, at.y - 106, 72, 106), Color(0.24, 0.2, 0.18))
+		pen_rect(Rect2(at.x - 36, at.y - 106, 72, 106), Color(0.24, 0.2, 0.18))
 		var a := 0.75 if left > 4.0 or Settings.reduce_flashes else 0.45 + 0.3 * sin(_t * 14.0)
-		draw_rect(Rect2(at.x - 27, at.y - 96, 54, 96), Color(c.darkened(0.55), 0.95))
+		pen_rect(Rect2(at.x - 27, at.y - 96, 54, 96), Color(c.darkened(0.55), 0.95))
 		for k in 3:
 			var r := fmod(_t * 26.0 + k * 16.0, 48.0)
-			draw_rect(Rect2(at.x - 27 + r * 0.5, at.y - 96 + r, 54 - r, 96 - r * 2.0), Color(c, a * 0.35 * (1.0 - r / 48.0)), false, 3.0)
-		draw_rect(Rect2(at.x - 40, at.y - 114, 80, 10), c.darkened(0.2))
+			pen_rect(Rect2(at.x - 27 + r * 0.5, at.y - 96 + r, 54 - r, 96 - r * 2.0), Color(c, a * 0.35 * (1.0 - r / 48.0)), false, 3.0)
+		pen_rect(Rect2(at.x - 40, at.y - 114, 80, 10), c.darkened(0.2))
 		# Doors that belong together carry the same number of dots.
 		var dots := no % 4 + 1
 		for k in dots:
-			draw_circle(Vector2(at.x + (k - (dots - 1) * 0.5) * 13.0, at.y - 122.0), 4.5, c)
+			pen_circle(Vector2(at.x + (k - (dots - 1) * 0.5) * 13.0, at.y - 122.0), 4.5, c)
 
 
 func _draw_fire(i: int) -> void:
 	var f: Array = match_node.fires[i]
 	var at := fire_at(i)
 	var c: Color = V.TEAMS[f[0]].color if f[0] >= 0 else Color(0.65, 0.63, 0.7)
-	draw_rect(Rect2(at.x - V.FIRE_REACH, at.y - 2, V.FIRE_REACH * 2.0, 4), Color(c, 0.6))
+	pen_rect(Rect2(at.x - V.FIRE_REACH, at.y - 2, V.FIRE_REACH * 2.0, 4), Color(c, 0.6))
 	var stone := Color(0.3, 0.27, 0.33)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(-26, 0), at + Vector2(26, 0), at + Vector2(14, -18), at + Vector2(-14, -18)]), stone.darkened(0.4))
-	draw_rect(Rect2(at.x - 9, at.y - 72, 18, 56), stone)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(-32, -92), at + Vector2(32, -92), at + Vector2(18, -70), at + Vector2(-18, -70)]), stone.darkened(0.25))
+	pen_colored_polygon(PackedVector2Array([at + Vector2(-26, 0), at + Vector2(26, 0), at + Vector2(14, -18), at + Vector2(-14, -18)]), stone.darkened(0.4))
+	pen_rect(Rect2(at.x - 9, at.y - 72, 18, 56), stone)
+	pen_colored_polygon(PackedVector2Array([at + Vector2(-32, -92), at + Vector2(32, -92), at + Vector2(18, -70), at + Vector2(-18, -70)]), stone.darkened(0.25))
 	if f[0] >= 0:
-		draw_circle(at + Vector2(0, -112), 46.0, Color(c, 0.12))
+		pen_circle(at + Vector2(0, -112), 46.0, Color(c, 0.12))
 		for k in 5:
 			var x := (k - 2) * 10.0
 			var h := 44.0 + 14.0 * sin(_t * 9.0 + k * 1.9) - absf(x) * 0.8
-			draw_colored_polygon(PackedVector2Array([at + Vector2(x - 9, -92), at + Vector2(x + 9, -92), at + Vector2(x + 3.0 * sin(_t * 7.0 + k), -92 - h)]), Color(c, 0.85) if k % 2 else Color(c.lightened(0.5), 0.8))
+			pen_colored_polygon(PackedVector2Array([at + Vector2(x - 9, -92), at + Vector2(x + 9, -92), at + Vector2(x + 3.0 * sin(_t * 7.0 + k), -92 - h)]), Color(c, 0.85) if k % 2 else Color(c.lightened(0.5), 0.8))
 	# Ring: whose it becomes
 	var ring := at + Vector2(0, -172)
-	draw_arc(ring, 17.0, 0, TAU, 26, Color(0, 0, 0, 0.6), 7.0)
+	pen_arc(ring, 17.0, 0, TAU, 26, Color(0, 0, 0, 0.6), 7.0)
 	if absf(f[1]) > 0.01:
 		var pc: Color = V.TEAMS[0 if f[1] > 0.0 else 1].color
-		draw_arc(ring, 17.0, -PI * 0.5, -PI * 0.5 + TAU * absf(f[1]), 26, pc, 5.0)
+		pen_arc(ring, 17.0, -PI * 0.5, -PI * 0.5 + TAU * absf(f[1]), 26, pc, 5.0)
 	if f[0] >= 0:
 		HudSign.team_sign(self, f[0], ring, 9.0)
 
@@ -390,10 +390,10 @@ func _draw_front() -> void:
 			if (side == 0 and x <= -40.0) or (side == 1 and x >= wide + 40.0):
 				continue
 			var far := x + s * 3000.0
-			_front.draw_rect(Rect2(minf(x, far), -3000, 3000, 5000), Color(0.2, 0.05, 0.32, 0.55))
+			_front.pen_rect(Rect2(minf(x, far), -3000, 3000, 5000), Color(0.2, 0.05, 0.32, 0.55))
 			for k in 5:
 				var w := 10.0 + k * 12.0 + 5.0 * sin(_t * 4.0 + k)
-				_front.draw_rect(Rect2(x if s > 0.0 else x - w, -3000, w, 5000), Color(0.72, 0.45, 1.0, 0.22))
+				_front.pen_rect(Rect2(x if s > 0.0 else x - w, -3000, w, 5000), Color(0.72, 0.45, 1.0, 0.22))
 	for e: Dictionary in _extras:
 		if e.kind == "breakers" and match_node.phase == "fight":
 			_draw_breaker(e)
@@ -411,15 +411,15 @@ func _draw_breaker(e: Dictionary) -> void:
 		var a := 0.8 if Settings.reduce_flashes else 0.5 + 0.4 * sin(_t * 12.0)
 		for k in 3:
 			var p := Vector2(x + dir * k * 26.0, e.top + 34.0)
-			_front.draw_polyline(PackedVector2Array([p + Vector2(-dir * 8, -16), p + Vector2(dir * 8, 0), p + Vector2(-dir * 8, 16)]), Color(0.7, 0.92, 1.0, a), 6.0)
+			_front.pen_polyline(PackedVector2Array([p + Vector2(-dir * 8, -16), p + Vector2(dir * 8, 0), p + Vector2(-dir * 8, 16)]), Color(0.7, 0.92, 1.0, a), 6.0)
 		return
 	var x := _breaker_x(b, dir)
 	var pts := PackedVector2Array([Vector2(x - dir * 190.0, 30), Vector2(x - dir * 120.0, e.top * 0.7), Vector2(x - dir * 20.0, e.top - 18.0),
 		Vector2(x + dir * 46.0, e.top + 6.0), Vector2(x + dir * 20.0, e.top * 0.5), Vector2(x + dir * 62.0, 30)])
-	_front.draw_colored_polygon(pts, Color(0.16, 0.42, 0.52, 0.85))
-	_front.draw_polyline(pts.slice(1, 5), Color(0.86, 0.97, 1.0, 0.95), 6.0)
+	_front.pen_colored_polygon(pts, Color(0.16, 0.42, 0.52, 0.85))
+	_front.pen_polyline(pts.slice(1, 5), Color(0.86, 0.97, 1.0, 0.95), 6.0)
 	for k in 6:
-		_front.draw_circle(Vector2(x + dir * (20.0 + 14.0 * sin(_t * 11.0 + k)), e.top + 8.0 + k * 13.0), 6.0, Color(0.9, 0.98, 1.0, 0.7))
+		_front.pen_circle(Vector2(x + dir * (20.0 + 14.0 * sin(_t * 11.0 + k)), e.top + 8.0 + k * 13.0), 6.0, Color(0.9, 0.98, 1.0, 0.7))
 
 
 func _draw_sea() -> void:
@@ -429,6 +429,6 @@ func _draw_sea() -> void:
 	while x < end:
 		var a := WATER - 40.0 + sin(_t * 1.6 + x * 0.02) * 5.0
 		var b := WATER - 40.0 + sin(_t * 1.6 + (x + 50.0) * 0.02) * 5.0
-		_front.draw_colored_polygon(PackedVector2Array([Vector2(x, a), Vector2(x + 50, b), Vector2(x + 50, 760), Vector2(x, 760)]), Color(0.08, 0.25, 0.33, 0.85))
-		_front.draw_line(Vector2(x, a), Vector2(x + 50, b), Color(0.75, 0.93, 0.98, 0.7), 3.0)
+		_front.pen_colored_polygon(PackedVector2Array([Vector2(x, a), Vector2(x + 50, b), Vector2(x + 50, 760), Vector2(x, 760)]), Color(0.08, 0.25, 0.33, 0.85))
+		_front.pen_line(Vector2(x, a), Vector2(x + 50, b), Color(0.75, 0.93, 0.98, 0.7), 3.0)
 		x += 50.0

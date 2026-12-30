@@ -77,10 +77,10 @@ func _act(delta: float) -> void:
 		_net_target += Vector2(velocity.x * lane.x, velocity.y) * delta
 		depth += velocity.x * lane.y * delta
 		position = position.lerp(_net_target, 1.0 - exp(-14.0 * delta))
-		queue_redraw()
+		redraw()
 		return
 	if _t < arm:
-		queue_redraw()
+		redraw()
 		return
 	_hit_cd -= delta
 	velocity.y += gravity * delta
@@ -139,7 +139,7 @@ func _act(delta: float) -> void:
 			if reflected:
 				return
 		_hit_cd = hit_every
-	queue_redraw()
+	redraw()
 
 
 ## Von hier zurück zum Werfer, in der eigenen Bahn.
@@ -305,39 +305,39 @@ func _draw() -> void:
 	match style:
 		"orb":
 			var c := Color(0.85, 0.2, 0.4) * tint
-			draw_circle(Vector2.ZERO, 16.0, Color(c, 0.3))
-			draw_circle(Vector2.ZERO, 10.0, c)
-			draw_circle(Vector2.ZERO, 5.0, Color(1, 0.9, 0.9))
-			draw_line(Vector2.ZERO, Vector2(-d * 30.0, 0), Color(c, 0.4), 8.0)
+			pen_circle(Vector2.ZERO, 16.0, Color(c, 0.3))
+			pen_circle(Vector2.ZERO, 10.0, c)
+			pen_circle(Vector2.ZERO, 5.0, Color(1, 0.9, 0.9))
+			pen_line(Vector2.ZERO, Vector2(-d * 30.0, 0), Color(c, 0.4), 8.0)
 		"ray":
 			var way := velocity.normalized()
 			var c := Color(1.0, 0.8, 0.3) * tint
-			draw_line(-way * 46.0, way * 16.0, Color(c, 0.35), 14.0)
-			draw_line(-way * 30.0, way * 18.0, c, 7.0)
-			draw_line(-way * 16.0, way * 16.0, Color(1, 1, 0.92), 3.0)
+			pen_line(-way * 46.0, way * 16.0, Color(c, 0.35), 14.0)
+			pen_line(-way * 30.0, way * 18.0, c, 7.0)
+			pen_line(-way * 16.0, way * 16.0, Color(1, 1, 0.92), 3.0)
 		"rift":
 			# The player's own rift, turned around: its edge glows red.
 			var way := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
 			var side := way.orthogonal()
 			var hurt := Color(1.0, 0.35, 0.4) * tint
-			draw_colored_polygon(PackedVector2Array([side * 56.0 - way * 12.0, way * 20.0, -side * 56.0 - way * 12.0, -way * 16.0]), hurt)
-			draw_colored_polygon(PackedVector2Array([side * 44.0 - way * 10.0, way * 12.0, -side * 44.0 - way * 10.0, -way * 10.0]), Color(0.6, 0.35, 0.95) * tint)
-			draw_line(side * 34.0 - way * 6.0, -side * 34.0 - way * 6.0, Color(0.1, 0.03, 0.2), 6.0)
-			draw_line(-way * 24.0, -way * 60.0, Color(hurt, 0.35), 18.0)
+			pen_colored_polygon(PackedVector2Array([side * 56.0 - way * 12.0, way * 20.0, -side * 56.0 - way * 12.0, -way * 16.0]), hurt)
+			pen_colored_polygon(PackedVector2Array([side * 44.0 - way * 10.0, way * 12.0, -side * 44.0 - way * 10.0, -way * 10.0]), Color(0.6, 0.35, 0.95) * tint)
+			pen_line(side * 34.0 - way * 6.0, -side * 34.0 - way * 6.0, Color(0.1, 0.03, 0.2), 6.0)
+			pen_line(-way * 24.0, -way * 60.0, Color(hurt, 0.35), 18.0)
 		"whirl":
 			var hurt := Color(1.0, 0.35, 0.4) * tint
-			draw_circle(Vector2.ZERO, 32.0, Color(hurt, 0.25))
-			draw_circle(Vector2.ZERO, 25.0, Color(0.05, 0.25, 0.3, 0.9))
+			pen_circle(Vector2.ZERO, 32.0, Color(hurt, 0.25))
+			pen_circle(Vector2.ZERO, 25.0, Color(0.05, 0.25, 0.3, 0.9))
 			for i in 4:
-				draw_arc(Vector2.ZERO, 22.0 - i * 3.0, -_t * 16.0 + i * TAU / 4.0, -_t * 16.0 + i * TAU / 4.0 + 2.2, 10, Color(0.3, 0.9, 0.85) * tint, 4.0)
-			draw_arc(Vector2.ZERO, 28.0, 0, TAU, 24, hurt, 3.0)
+				pen_arc(Vector2.ZERO, 22.0 - i * 3.0, -_t * 16.0 + i * TAU / 4.0, -_t * 16.0 + i * TAU / 4.0 + 2.2, 10, Color(0.3, 0.9, 0.85) * tint, 4.0)
+			pen_arc(Vector2.ZERO, 28.0, 0, TAU, 24, hurt, 3.0)
 		"cero":
 			var c := Color(0.95, 0.15, 0.3) * tint
 			var pulse := 1.0 + sin(_t * 25.0) * 0.08
-			draw_circle(Vector2.ZERO, 46.0 * pulse, Color(c, 0.2))
-			draw_circle(Vector2.ZERO, 32.0 * pulse, Color(c, 0.55))
-			draw_circle(Vector2.ZERO, 18.0, Color(1, 0.85, 0.9))
-			draw_line(Vector2.ZERO, Vector2(-d * 70.0, 0), Color(c, 0.35), 30.0)
+			pen_circle(Vector2.ZERO, 46.0 * pulse, Color(c, 0.2))
+			pen_circle(Vector2.ZERO, 32.0 * pulse, Color(c, 0.55))
+			pen_circle(Vector2.ZERO, 18.0, Color(1, 0.85, 0.9))
+			pen_line(Vector2.ZERO, Vector2(-d * 70.0, 0), Color(c, 0.35), 30.0)
 		"pillar":
 			_draw_pillar(tint)
 		"beam":
@@ -347,126 +347,126 @@ func _draw() -> void:
 			var wob := sin(_t * 18.0) * 4.0
 			var crest := PackedVector2Array([Vector2(-22 * kk * d, 0), Vector2(-10 * kk * d, -52 * kk + wob),
 				Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk), Vector2(20 * kk * d, 0)])
-			draw_colored_polygon(crest, Color(0.2, 0.5, 0.95, 0.85) * tint)
-			draw_polyline(PackedVector2Array([Vector2(-10 * kk * d, -52 * kk + wob), Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk)]), Color(0.85, 0.95, 1.0), 4.0)
+			pen_colored_polygon(crest, Color(0.2, 0.5, 0.95, 0.85) * tint)
+			pen_polyline(PackedVector2Array([Vector2(-10 * kk * d, -52 * kk + wob), Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk)]), Color(0.85, 0.95, 1.0), 4.0)
 			for i in 4:
-				draw_circle(Vector2((14 + i * 6) * kk * d, (-44 + i * 9) * kk), 4.0 + i, Color(1, 1, 1, 0.7))
+				pen_circle(Vector2((14 + i * 6) * kk * d, (-44 + i * 9) * kk), 4.0 + i, Color(1, 1, 1, 0.7))
 		"wave":
 			var k := 0.8 + sin(_t * 30.0) * 0.2
-			draw_colored_polygon(PackedVector2Array([
+			pen_colored_polygon(PackedVector2Array([
 				Vector2(-16, 0), Vector2(-4 * d, -46 * k), Vector2(16, 0),
 			]), Color(0.9, 0.3, 0.4, 0.85) * tint)
-			draw_line(Vector2(-20, 0), Vector2(20, 0), Color(1, 0.8, 0.8), 3.0)
+			pen_line(Vector2(-20, 0), Vector2(20, 0), Color(1, 0.8, 0.8), 3.0)
 		"bomb":
 			var bk := maxf(scale_k / 1.5, 0.67) if scale_k != 1.0 else 1.0
-			draw_circle(Vector2.ZERO, 10.0 * bk, Color(0.12, 0.12, 0.14))
-			draw_circle(Vector2(-3, -3) * bk, 3.0 * bk, Color(0.5, 0.5, 0.55))
-			draw_circle(Vector2(4, -11) * bk, 3.0 * bk + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
+			pen_circle(Vector2.ZERO, 10.0 * bk, Color(0.12, 0.12, 0.14))
+			pen_circle(Vector2(-3, -3) * bk, 3.0 * bk, Color(0.5, 0.5, 0.55))
+			pen_circle(Vector2(4, -11) * bk, 3.0 * bk + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
 		"crescent":
 			# Sword wave: a bright arc bulging the way it flies.
 			var cdir := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
 			var c := Color(0.75, 0.85, 1.0) * tint
 			var mid := cdir.angle()
 			for i in 3:
-				draw_arc(-cdir * (22.0 + 10.0 * i) * scale_k, 46.0 * scale_k, mid - 0.95 + 0.12 * i, mid + 0.95 - 0.12 * i, 12, Color(c, 0.9 - 0.3 * i), 7.0 - 2.0 * i)
+				pen_arc(-cdir * (22.0 + 10.0 * i) * scale_k, 46.0 * scale_k, mid - 0.95 + 0.12 * i, mid + 0.95 - 0.12 * i, 12, Color(c, 0.9 - 0.3 * i), 7.0 - 2.0 * i)
 		"phantom":
 			# Afterimage: flickers where it will start, then rushes.
 			var dark := Color(0.12, 0.05, 0.2, 0.85 if _t >= arm else (0.5 if int(_t * 24.0) % 2 == 0 else 0.15))
 			var lean := d * (18.0 if _t >= arm else 0.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(-16, 0), Vector2(16, 0), Vector2(14 + lean, -78), Vector2(-14 + lean, -78)]), dark)
-			draw_circle(Vector2(lean, -90), 13.0, dark)
-			draw_circle(Vector2(lean + 5.0 * d, -92), 3.0, Color(1, 0.3, 0.3, dark.a))
+			pen_colored_polygon(PackedVector2Array([Vector2(-16, 0), Vector2(16, 0), Vector2(14 + lean, -78), Vector2(-14 + lean, -78)]), dark)
+			pen_circle(Vector2(lean, -90), 13.0, dark)
+			pen_circle(Vector2(lean + 5.0 * d, -92), 3.0, Color(1, 0.3, 0.3, dark.a))
 			if _t >= arm:
 				for i in 3:
-					draw_rect(Rect2(-d * (40.0 + i * 26.0) - 8.0, -80.0 + i * 12.0, 16.0, 60.0), Color(0.3, 0.1, 0.5, 0.25 - 0.07 * i))
+					pen_rect(Rect2(-d * (40.0 + i * 26.0) - 8.0, -80.0 + i * 12.0, 16.0, 60.0), Color(0.3, 0.1, 0.5, 0.25 - 0.07 * i))
 			else:
-				draw_line(Vector2(0, -40), Vector2(d * 140.0, -40), Color(1.0, 0.3, 0.3, 0.5), 3.0)
+				pen_line(Vector2(0, -40), Vector2(d * 140.0, -40), Color(1.0, 0.3, 0.3, 0.5), 3.0)
 		"snare":
 			var armed := _t >= arm
 			var fade3 := clampf(lifetime - _t, 0.0, 1.0)
 			var p3 := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
-			draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.22))
-			draw_circle(Vector2.ZERO, 80.0, Color(0.1, 0.0, 0.2, (0.3 + 0.4 * p3) * fade3))
-			draw_arc(Vector2.ZERO, 80.0, 0, TAU, 24, Color(0.8, 0.4, 1.0, (0.4 + 0.5 * p3) * fade3), 6.0)
-			draw_set_transform(Vector2.ZERO)
+			pen_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.22))
+			pen_circle(Vector2.ZERO, 80.0, Color(0.1, 0.0, 0.2, (0.3 + 0.4 * p3) * fade3))
+			pen_arc(Vector2.ZERO, 80.0, 0, TAU, 24, Color(0.8, 0.4, 1.0, (0.4 + 0.5 * p3) * fade3), 6.0)
+			pen_set_transform(Vector2.ZERO)
 			if armed:
 				for i in 5:
 					var hx := -60.0 + i * 30.0
 					var hh := 26.0 + sin(_t * 9.0 + i * 1.9) * 12.0
-					draw_line(Vector2(hx, 0), Vector2(hx + sin(_t * 5.0 + i) * 6.0, -hh), Color(0.15, 0.02, 0.3, 0.9 * fade3), 6.0)
+					pen_line(Vector2(hx, 0), Vector2(hx + sin(_t * 5.0 + i) * 6.0, -hh), Color(0.15, 0.02, 0.3, 0.9 * fade3), 6.0)
 		"hook":
 			var c := Color(0.6, 0.62, 0.68) * tint
 			var back := _home()
 			var n := int(back.length() / 16.0)
 			for i in n:
-				draw_circle(back * (float(i) / maxf(n, 1.0)), 2.5, Color(c, 0.8))
-			draw_arc(Vector2(d * 4.0, 0), 10.0, -PI * 0.5 if d > 0.0 else PI * 0.5, (PI * 0.6) if d > 0.0 else PI * 1.6, 8, c, 4.0)
-			draw_line(Vector2(-d * 8.0, 0), Vector2(d * 4.0, 0), c, 4.0)
+				pen_circle(back * (float(i) / maxf(n, 1.0)), 2.5, Color(c, 0.8))
+			pen_arc(Vector2(d * 4.0, 0), 10.0, -PI * 0.5 if d > 0.0 else PI * 0.5, (PI * 0.6) if d > 0.0 else PI * 1.6, 8, c, 4.0)
+			pen_line(Vector2(-d * 8.0, 0), Vector2(d * 4.0, 0), c, 4.0)
 		"glass":
 			var fade4 := clampf(lifetime - _t, 0.0, 1.0)
 			for i in 6:
 				var x := -36.0 + i * 14.0
 				var h := 10.0 + fmod(float(i) * 7.3 + position.x * 0.13, 12.0)
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x + 5, 0), Vector2(x + (i % 3 - 1) * 4.0, -h)]), Color(0.75, 0.92, 1.0, 0.8 * fade4))
-			draw_line(Vector2(-40, -1), Vector2(40, -1), Color(1, 1, 1, 0.35 * fade4), 2.0)
+				pen_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x + 5, 0), Vector2(x + (i % 3 - 1) * 4.0, -h)]), Color(0.75, 0.92, 1.0, 0.8 * fade4))
+			pen_line(Vector2(-40, -1), Vector2(40, -1), Color(1, 1, 1, 0.35 * fade4), 2.0)
 		"splinter":
 			var sd := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
-			draw_colored_polygon(PackedVector2Array([sd * 14.0, sd.orthogonal() * 4.0 - sd * 6.0, -sd.orthogonal() * 4.0 - sd * 6.0]), Color(0.8, 0.95, 1.0) * tint)
+			pen_colored_polygon(PackedVector2Array([sd * 14.0, sd.orthogonal() * 4.0 - sd * 6.0, -sd.orthogonal() * 4.0 - sd * 6.0]), Color(0.8, 0.95, 1.0) * tint)
 		"spirit":
 			var c := Color(0.4, 1.0, 0.55) * tint
-			draw_circle(Vector2.ZERO, 14.0, Color(c, 0.25))
-			draw_circle(Vector2.ZERO, 8.0, c)
-			draw_line(Vector2.ZERO, -velocity.normalized() * 28.0, Color(c, 0.35), 7.0)
+			pen_circle(Vector2.ZERO, 14.0, Color(c, 0.25))
+			pen_circle(Vector2.ZERO, 8.0, c)
+			pen_line(Vector2.ZERO, -velocity.normalized() * 28.0, Color(c, 0.35), 7.0)
 		"ki":
 			var c := Color(1.0, 0.85, 0.3) * tint
-			draw_circle(Vector2.ZERO, 9.0, Color(c, 0.5))
-			draw_circle(Vector2.ZERO, 5.0, Color(1, 1, 0.9))
+			pen_circle(Vector2.ZERO, 9.0, Color(c, 0.5))
+			pen_circle(Vector2.ZERO, 5.0, Color(1, 1, 0.9))
 		"big_bang":
 			var c := Color(0.4, 0.7, 1.0) * tint
 			var pulse := 1.0 + sin(_t * 20.0) * 0.1
-			draw_circle(Vector2.ZERO, 40.0 * scale_k * pulse, Color(c, 0.25))
-			draw_circle(Vector2.ZERO, 26.0 * scale_k, Color(c, 0.7))
-			draw_circle(Vector2.ZERO, 12.0 * scale_k, Color(1, 1, 1))
+			pen_circle(Vector2.ZERO, 40.0 * scale_k * pulse, Color(c, 0.25))
+			pen_circle(Vector2.ZERO, 26.0 * scale_k, Color(c, 0.7))
+			pen_circle(Vector2.ZERO, 12.0 * scale_k, Color(1, 1, 1))
 		"fireball":
 			var c := Color(1.0, 0.45, 0.1) * tint
-			draw_circle(Vector2.ZERO, 38.0, Color(c, 0.3))
-			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.8))
-			draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.9, 0.5))
+			pen_circle(Vector2.ZERO, 38.0, Color(c, 0.3))
+			pen_circle(Vector2.ZERO, 26.0, Color(c, 0.8))
+			pen_circle(Vector2.ZERO, 12.0, Color(1.0, 0.9, 0.5))
 			for i in 4:
-				draw_circle(Vector2(-d * (30 + i * 14), sin(_t * 20.0 + i) * 8.0), 14.0 - i * 3, Color(c, 0.4))
+				pen_circle(Vector2(-d * (30 + i * 14), sin(_t * 20.0 + i) * 8.0), 14.0 - i * 3, Color(c, 0.4))
 		"fire":
 			var fade2 := clampf(lifetime - _t, 0.0, 1.0)
 			for i in 5:
 				var x := -36.0 + i * 18.0
 				var h := 22.0 + sin(_t * 14.0 + i * 1.7) * 10.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x, -h)]), Color(1.0, 0.45 + i * 0.05, 0.1, 0.8 * fade2))
+				pen_colored_polygon(PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x, -h)]), Color(1.0, 0.45 + i * 0.05, 0.1, 0.8 * fade2))
 		"shuriken", "anchor":
 			var r := 30.0 * scale_k
 			var rot := _t * (18.0 if style == "shuriken" else 9.0)
 			if style == "shuriken":
 				for i in 4:
 					var a := rot + i * PI * 0.5
-					draw_colored_polygon(PackedVector2Array([
+					pen_colored_polygon(PackedVector2Array([
 						Vector2.ZERO + Vector2(cos(a + 0.4), sin(a + 0.4)) * r * 0.3,
 						Vector2(cos(a), sin(a)) * r,
 						Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3,
 					]), Color(0.75, 0.78, 0.85) * tint)
-				draw_circle(Vector2.ZERO, r * 0.18, Color(0.2, 0.2, 0.25))
+				pen_circle(Vector2.ZERO, r * 0.18, Color(0.2, 0.2, 0.25))
 			else:
 				var dirv := Vector2(cos(rot), sin(rot))
-				draw_line(-dirv * r, dirv * r, Color(0.35, 0.35, 0.4) * tint, 8.0)
-				draw_line(dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, -dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, Color(0.35, 0.35, 0.4) * tint, 6.0)
-				draw_arc(-dirv * r * 0.6, r * 0.6, rot, rot + PI, 10, Color(0.35, 0.35, 0.4) * tint, 6.0)
+				pen_line(-dirv * r, dirv * r, Color(0.35, 0.35, 0.4) * tint, 8.0)
+				pen_line(dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, -dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, Color(0.35, 0.35, 0.4) * tint, 6.0)
+				pen_arc(-dirv * r * 0.6, r * 0.6, rot, rot + PI, 10, Color(0.35, 0.35, 0.4) * tint, 6.0)
 			if style == "anchor" and get_parent():
 				var back := _home()
-				draw_line(Vector2.ZERO, back.limit_length(400.0), Color(0.5, 0.5, 0.55, 0.6), 2.0)
+				pen_line(Vector2.ZERO, back.limit_length(400.0), Color(0.5, 0.5, 0.55, 0.6), 2.0)
 		_:
 			# Kunai with a purple chakra trail
-			draw_line(Vector2(-d * 26.0, 0), Vector2(0, 0), Color(0.6, 0.3, 0.9, 0.4) * tint, 6.0)
-			draw_colored_polygon(PackedVector2Array([
+			pen_line(Vector2(-d * 26.0, 0), Vector2(0, 0), Color(0.6, 0.3, 0.9, 0.4) * tint, 6.0)
+			pen_colored_polygon(PackedVector2Array([
 				Vector2(d * 14.0, 0), Vector2(0, -4), Vector2(-d * 6.0, 0), Vector2(0, 4),
 			]), Color(0.8, 0.85, 0.9) * tint)
-			draw_circle(Vector2(-d * 9.0, 0), 3.0, Color(0.4, 0.3, 0.3))
+			pen_circle(Vector2(-d * 9.0, 0), 3.0, Color(0.4, 0.3, 0.3))
 
 
 func _draw_pillar(tint: Color) -> void:
@@ -475,23 +475,23 @@ func _draw_pillar(tint: Color) -> void:
 		# Warning: a cracking glow on the ground that grows until it erupts.
 		var p := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
 		var w := 30.0 * k
-		draw_rect(Rect2(-w, -4, w * 2.0, 6), Color(0.7, 0.2, 1.0, 0.25 + 0.5 * p))
-		draw_rect(Rect2(-w * p, -340 * k, w * 2.0 * p, 340 * k), Color(0.6, 0.2, 1.0, 0.07 + 0.08 * p))
+		pen_rect(Rect2(-w, -4, w * 2.0, 6), Color(0.7, 0.2, 1.0, 0.25 + 0.5 * p))
+		pen_rect(Rect2(-w * p, -340 * k, w * 2.0 * p, 340 * k), Color(0.6, 0.2, 1.0, 0.07 + 0.08 * p))
 		for i in 3:
 			var x := (i - 1) * w * 0.6
-			draw_line(Vector2(x, 0), Vector2(x + sin(_t * 30.0 + i) * 6.0, -14.0 * p), Color(0.9, 0.6, 1.0, p), 2.0)
+			pen_line(Vector2(x, 0), Vector2(x + sin(_t * 30.0 + i) * 6.0, -14.0 * p), Color(0.9, 0.6, 1.0, p), 2.0)
 		return
 	var age := _t - arm
 	var rise := clampf(age / 0.12, 0.0, 1.0)
 	var fade := clampf((lifetime - _t) / 0.25, 0.0, 1.0)
 	var h := 340.0 * k * rise
 	var c := Color(0.45, 0.1, 0.85, 0.85 * fade) * tint
-	draw_rect(Rect2(-34 * k, -h, 68 * k, h), Color(c, 0.3 * fade))
-	draw_rect(Rect2(-24 * k, -h, 48 * k, h), c)
-	draw_rect(Rect2(-8 * k, -h, 16 * k, h), Color(0.95, 0.85, 1.0, 0.9 * fade))
+	pen_rect(Rect2(-34 * k, -h, 68 * k, h), Color(c, 0.3 * fade))
+	pen_rect(Rect2(-24 * k, -h, 48 * k, h), c)
+	pen_rect(Rect2(-8 * k, -h, 16 * k, h), Color(0.95, 0.85, 1.0, 0.9 * fade))
 	for i in 5:
 		var y := -fmod(age * 600.0 + i * 70.0, maxf(h, 1.0))
-		draw_circle(Vector2(sin(age * 20.0 + i) * 18.0 * k, y), 5.0, Color(1, 0.9, 1, 0.8 * fade))
+		pen_circle(Vector2(sin(age * 20.0 + i) * 18.0 * k, y), 5.0, Color(1, 0.9, 1, 0.8 * fade))
 
 
 func _draw_beam() -> void:
@@ -499,13 +499,13 @@ func _draw_beam() -> void:
 	var x0 := 0.0 if beam_dir > 0.0 else -length
 	if _t < arm:
 		var p := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
-		draw_rect(Rect2(x0, -2, length, 4), Color(1.0, 0.3, 0.4, 0.3 + 0.6 * p))
-		draw_rect(Rect2(x0, -26 * p, length, 52 * p), Color(1.0, 0.2, 0.3, 0.08 + 0.1 * p))
-		draw_circle(Vector2.ZERO, 10.0 + 22.0 * p, Color(1.0, 0.4, 0.5, 0.5 + 0.4 * p))
+		pen_rect(Rect2(x0, -2, length, 4), Color(1.0, 0.3, 0.4, 0.3 + 0.6 * p))
+		pen_rect(Rect2(x0, -26 * p, length, 52 * p), Color(1.0, 0.2, 0.3, 0.08 + 0.1 * p))
+		pen_circle(Vector2.ZERO, 10.0 + 22.0 * p, Color(1.0, 0.4, 0.5, 0.5 + 0.4 * p))
 		return
 	var fade := clampf((lifetime - _t) / 0.2, 0.0, 1.0)
 	var pulse := 1.0 + sin(_t * 40.0) * 0.12
-	draw_rect(Rect2(x0, -34 * pulse, length, 68 * pulse), Color(0.95, 0.15, 0.3, 0.3 * fade))
-	draw_rect(Rect2(x0, -22, length, 44), Color(0.95, 0.2, 0.35, 0.85 * fade))
-	draw_rect(Rect2(x0, -8, length, 16), Color(1.0, 0.9, 0.95, fade))
-	draw_circle(Vector2.ZERO, 40.0 * pulse, Color(1.0, 0.85, 0.9, 0.9 * fade))
+	pen_rect(Rect2(x0, -34 * pulse, length, 68 * pulse), Color(0.95, 0.15, 0.3, 0.3 * fade))
+	pen_rect(Rect2(x0, -22, length, 44), Color(0.95, 0.2, 0.35, 0.85 * fade))
+	pen_rect(Rect2(x0, -8, length, 16), Color(1.0, 0.9, 0.95, fade))
+	pen_circle(Vector2.ZERO, 40.0 * pulse, Color(1.0, 0.85, 0.9, 0.9 * fade))

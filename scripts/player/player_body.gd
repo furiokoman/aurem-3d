@@ -111,6 +111,8 @@ var _hit_this_swing: Array[Node] = []
 
 # --- visuals ---
 var _squash := Vector2.ONE
+## Hände vorn, weil gerade etwas losgeflogen ist (nur Bild).
+var cast_t := 0.0
 var _run_cycle := 0.0
 var _anim := 0.0
 var _hitbox_shape := RectangleShape2D.new()
@@ -431,10 +433,11 @@ func _redraw() -> void:
 	if GameFeel.light and (is_clone or puppet or not setup.is_empty()) and (Engine.get_physics_frames() + get_instance_id()) % 2 == 0:
 		return
 	if GameFeel.on_screen(global_position, 320.0):
-		queue_redraw()
+		redraw()
 
 
 func _tick_self(delta: float) -> void:
+	cast_t = maxf(0.0, cast_t - delta)
 	if steers_free():
 		_read_steering(delta)
 	if stats.has("max_hp"):

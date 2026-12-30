@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 		global_position = grab + Vector2(720.0 * _dir * k * k, -760.0 * k * k - 60.0 * k)
 	if is_instance_valid(player) and _t >= COME:
 		player.global_position = global_position + Vector2(0, 78)
-	queue_redraw()
+	redraw()
 	if _t >= TIME:
 		set_process(false)
 		visible = false

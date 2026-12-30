@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 		v.x = fposmod(v.x + (drift.x + sin(_t * 0.8 + v.z) * 0.02) * delta, 1.0)
 		v.y = fposmod(v.y + drift.y * delta * (0.7 + 0.6 * fmod(v.z, 1.0)), 1.0)
 		_p[i] = v
-	queue_redraw()
+	redraw()
 
 
 func _drift() -> Vector2:
@@ -57,13 +57,13 @@ func _draw() -> void:
 		# each cost their own).
 		match style:
 			"masts":
-				draw_rect(Rect2(pos, Vector2(1.5, 13)), Color(0.7, 0.8, 0.9, 0.25))
+				pen_rect(Rect2(pos, Vector2(1.5, 13)), Color(0.7, 0.8, 0.9, 0.25))
 			"towers":
-				draw_rect(Rect2(pos, Vector2(3, 3)), Color(1.0, 0.85, 0.55, 0.35 * tw))
+				pen_rect(Rect2(pos, Vector2(3, 3)), Color(1.0, 0.85, 0.55, 0.35 * tw))
 			"pines":
-				draw_rect(Rect2(pos, Vector2(8, 3 + 3 * tw)), Color(0.45, 0.7, 0.35, 0.7))
+				pen_rect(Rect2(pos, Vector2(8, 3 + 3 * tw)), Color(0.45, 0.7, 0.35, 0.7))
 			"ruins":
 				var r := 3.0 + tw * 2.0
-				draw_rect(Rect2(pos, Vector2(r, r)), Color(0.7, 0.45, 1.0, 0.25 + 0.4 * tw))
+				pen_rect(Rect2(pos, Vector2(r, r)), Color(0.7, 0.45, 1.0, 0.25 + 0.4 * tw))
 			_:
-				draw_rect(Rect2(pos, Vector2(3.5, 3.5)), Color(1.0, 0.55 + 0.3 * tw, 0.2, 0.3 + 0.5 * tw))
+				pen_rect(Rect2(pos, Vector2(3.5, 3.5)), Color(1.0, 0.55 + 0.3 * tw, 0.2, 0.3 + 0.5 * tw))

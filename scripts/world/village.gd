@@ -53,7 +53,7 @@ func _ready() -> void:
 
 ## Something was built: draw it.
 func refresh() -> void:
-	_still.queue_redraw()
+	_still.redraw()
 
 
 ## "J: Reden" goes away under a menu.
@@ -68,7 +68,7 @@ func resume() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_moving.queue_redraw()
+	_moving.redraw()
 	_canvas.queue_redraw()
 
 

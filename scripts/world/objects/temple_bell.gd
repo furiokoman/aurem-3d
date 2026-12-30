@@ -25,7 +25,7 @@ func trigger(dir: float, _heavy: bool) -> void:
 		if e.hurtbox_rect().get_center().distance_to(at) < ObjectData.BELL_RADIUS:
 			stun(e, ObjectData.BELL_STUN)
 			GameFeel.hit_spark(e.global_position + Vector2(0, -float(e.data.size.y) - 14.0), 0.0, GOLD, 0.9)
-	queue_redraw()
+	redraw()
 
 
 func _tick(delta: float) -> void:
@@ -35,7 +35,7 @@ func _tick(delta: float) -> void:
 	_speed += -46.0 * sin(_angle) * delta
 	_speed *= 1.0 - 1.1 * delta
 	_angle += _speed * delta
-	queue_redraw()
+	redraw()
 
 
 func _paint(b: MeshBrush) -> void:

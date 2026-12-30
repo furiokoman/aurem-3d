@@ -55,9 +55,9 @@ func _physics_process(delta: float) -> void:
 			_a[i] = move_toward(_a[i], goal, delta * 3.0)
 			moved = true
 	if moved:
-		_art.queue_redraw()
+		_art.redraw()
 	if _flies:
-		_flies.queue_redraw()
+		_flies.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

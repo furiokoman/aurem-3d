@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 	if MapGen.won.has(int(place.after)) or p == null or absf(p.global_position.y - y) > 700.0:
 		if _k >= 0.0:
 			_k = -1.0
-			_art.queue_redraw()
+			_art.redraw()
 		return
 	var now := MapClock.now()
 	var round_n := int(now / CYCLE)
@@ -35,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	if t < 0.0:
 		if _k >= 0.0:
 			_k = -1.0
-			_art.queue_redraw()
+			_art.redraw()
 		return
 	if round_n != _round:
 		_round = round_n
@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 				if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and not _hit.has(e) and box.intersects(e.hurtbox_rect()):
 					_hit[e] = true
 					MapObject.hurt(e, 0.25, Vector2(signf(e.global_position.x - _at) * 260.0, -620.0))
-	_art.queue_redraw()
+	_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

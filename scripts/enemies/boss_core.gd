@@ -133,6 +133,7 @@ var _falter_t := 0.0
 var _since_hit := 9.0
 var _recent := 0.0             # damage of the last moments (substitute)
 var _sub_cd := 0.0
+var _stone_z := 0.0
 var _stone_x := NAN            # Korrag's Siegelstein once he puts it down
 var _split_n := 0
 var _mt := {}                  # timers of the mods
@@ -326,6 +327,7 @@ func _enter(ev: String) -> void:
 		"relocate":
 			_relocate()
 		"stone":
+			_stone_z = depth
 			_stone_x = clampf(global_position.x, arena.x + 120.0, arena.y - 120.0)
 		"clear":
 			_clear_minions()
@@ -676,7 +678,12 @@ func _tick_mods(delta: float) -> void:
 			"heartbeat":
 				if _every("heart", 3.4, delta):
 					var hx: float = _stone_x if not is_nan(_stone_x) else global_position.x
-					_waves(hx, 460.0, 0.8)
+					if is_nan(_stone_x):
+						_waves(hx, 460.0, 0.8)
+					else:
+						var was := Deep.enter_at(hx, _stone_z, lane)
+						_waves(hx, 460.0, 0.8)
+						Deep.leave(was)
 					Sfx.play("hit", 0.4)
 					_flash = maxf(_flash, 0.05)
 			"sunorbs":
@@ -1130,6 +1137,7 @@ func net_state() -> Dictionary:
 	d["fa"] = snappedf(_falter_t, 0.1)
 	if not is_nan(_stone_x):
 		d["sx"] = roundf(_stone_x)
+		d["sz"] = roundf(_stone_z)
 	if not _markers.is_empty():
 		var ms: Array = []
 		for m: Array in _markers:
@@ -1147,6 +1155,7 @@ func net_apply(d: Dictionary) -> void:
 	_floor_minions = int(d.get("mn", 0))
 	_falter_t = float(d.get("fa", 0.0))
 	_stone_x = float(d.get("sx", NAN))
+	_stone_z = float(d.get("sz", 0.0))
 	_markers.clear()
 	for m: Array in d.get("mk", []):
 		_markers.append([float(m[0]), float(m[1]), false, float(m[2]), float(m[3]) if m.size() > 3 else 0.0])

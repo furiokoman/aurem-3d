@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 	if not _awake():
 		return
 	_t += delta
-	_fire.queue_redraw()
+	_fire.redraw()
 	_tick += delta
 	if _tick < 0.5:
 		return

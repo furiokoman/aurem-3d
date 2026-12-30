@@ -199,6 +199,7 @@ func _use(id: String) -> void:
 ## The effect of a skill, without paying for it. `mult` scales damage, `seconds`
 ## = how long a Leerenschnitt or Mahlstrom was held (damage and size).
 func _fire(id: String, mult: float, seconds := 1.0) -> void:
+	player.cast_t = 0.28
 	var s: Dictionary = SkillData.SKILLS[id]
 	var f: float = player.facing
 	match id:

@@ -42,7 +42,7 @@ func _tick(delta: float) -> void:
 		_drop = maxf(0.0, _drop - 42.0 * delta)
 	elif _dust > 0.6:
 		return
-	queue_redraw()
+	redraw()
 
 
 func _land() -> void:

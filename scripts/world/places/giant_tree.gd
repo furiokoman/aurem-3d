@@ -38,8 +38,8 @@ func _physics_process(delta: float) -> void:
 			p.throw_up(Vector2(p.velocity.x * 0.6, THROW))
 			Sfx.play("jump", 0.7)
 			GameFeel.hit_spark(at + Vector2(0, -34), 0.0, GLOW, 1.6)
-	_shrooms.queue_redraw()
-	_air.queue_redraw()
+	_shrooms.redraw()
+	_air.redraw()
 
 
 func _paint_crown(b: MeshBrush) -> void:

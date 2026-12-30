@@ -27,7 +27,7 @@ func _build() -> void:
 
 
 ## One layer of the picture, one mesh. Still layers are painted once; keep the
-## returned node and call queue_redraw() on those that move.
+## returned node and call redraw() on those that move.
 func _layer(z: int, painter: Callable) -> Node2D:
 	var n := Paint.new()
 	n.z_index = z

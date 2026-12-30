@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	if _t >= lifetime:
 		queue_free()
 		return
-	queue_redraw()
+	redraw()
 	if not is_instance_valid(player):
 		return
 	if style == "blossom" and _t > 0.3 and player.is_alive() and player.hurtbox().grow(14.0).has_point(global_position + Vector2(0, -12)):
@@ -68,4 +68,4 @@ func _draw() -> void:
 			for i in 5:
 				var x := (i - 2) * width * 0.2
 				var top := Vector2(x * 0.4 + sin(i * 2.1) * 8.0, -(38.0 + 10.0 * sin(i * 1.7)) * up)
-				draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x * 1.25, top.y * 0.5), top]), Color(0.5, 0.8, 0.35, 0.95 * fade), 5.0)
+				pen_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x * 1.25, top.y * 0.5), top]), Color(0.5, 0.8, 0.35, 0.95 * fade), 5.0)

@@ -65,7 +65,7 @@ func fresh() -> void:
 	_root = 0.0
 	_push_t = 0.0
 	_burst = 0.0
-	queue_redraw()
+	redraw()
 
 
 ## Nothing works while one is wide open or stunned.
@@ -164,7 +164,7 @@ func receive(hit: Dictionary) -> Dictionary:
 		player.add_energy(V.PARRY_ENERGY if share > 0.02 else 1.0)
 		player.add_overdrive(4.0 if share > 0.02 else 0.3)
 		Sfx.play("crit", 1.5)
-		queue_redraw()
+		redraw()
 		return {"r": "parry", "d": 0}
 	if not active:
 		return _lose(share, kb, stun, "hit")
@@ -308,7 +308,7 @@ func _flash_with(id: String) -> void:
 		Sfx.play("pick", 0.7)
 	_flash = 0.25
 	_flash_c = V.WARDS[id].color
-	queue_redraw()
+	redraw()
 
 
 # ---------------------------------------------------------------------------
@@ -340,7 +340,7 @@ func _process(delta: float) -> void:
 	_parry_fx = maxf(0.0, _parry_fx - delta)
 	visible = player != null and player.is_alive() and not player.is_clone
 	if visible and GameFeel.on_screen(player.global_position, 160.0):
-		queue_redraw()
+		redraw()
 
 
 func _draw() -> void:
@@ -354,13 +354,13 @@ func _draw() -> void:
 			c = _flash_c
 		var mid := Vector2(f * 6.0, -44.0)
 		var ang := 0.0 if f > 0.0 else PI
-		draw_arc(mid, 40.0, ang - 1.05, ang + 1.05, 18, Color(c, 0.28), 13.0)
-		draw_arc(mid, 46.0, ang - 1.05, ang + 1.05, 18, Color(c, 0.95), 3.0 + _flash * 14.0)
+		pen_arc(mid, 40.0, ang - 1.05, ang + 1.05, 18, Color(c, 0.28), 13.0)
+		pen_arc(mid, 46.0, ang - 1.05, ang + 1.05, 18, Color(c, 0.95), 3.0 + _flash * 14.0)
 		if wards.size() > 0:
 			for i in wards.size():
 				var w: Color = V.WARDS[wards[i]].color
 				var s := -1.0 if i == 0 else 1.0
-				draw_arc(mid, 51.0, ang + s * 0.15, ang + s * 1.0, 9, Color(w, 0.7), 2.0)
+				pen_arc(mid, 51.0, ang + s * 0.15, ang + s * 1.0, 9, Color(w, 0.7), 2.0)
 	if _broken > 0.0:
 		for i in 3:
 			var a := _t * 5.0 + i * TAU / 3.0
@@ -368,7 +368,7 @@ func _draw() -> void:
 	if _parry_fx > 0.0:
 		var k := 1.0 - _parry_fx / 0.35
 		var calm := 0.4 if Settings.reduce_flashes else 1.0
-		draw_arc(Vector2(0, -44), 24.0 + 50.0 * k, 0, TAU, 30, Color(1.0, 0.95, 0.7, (1.0 - k) * calm), 6.0 * (1.0 - k) + 1.0)
+		pen_arc(Vector2(0, -44), 24.0 + 50.0 * k, 0, TAU, 30, Color(1.0, 0.95, 0.7, (1.0 - k) * calm), 6.0 * (1.0 - k) + 1.0)
 
 
 ## The sign of a Wacht: the shield enemies carry for the same ward (WardSign),

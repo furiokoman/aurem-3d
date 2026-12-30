@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	_switch(false)
 	if _dust > 0.0:
 		_dust = maxf(0.0, _dust - delta * 1.4)
-		_art.queue_redraw()
+		_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

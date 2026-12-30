@@ -64,8 +64,8 @@ func _physics_process(delta: float) -> void:
 		if _on_board:
 			_flash = 1.0
 			Sfx.play("explosion", 0.45)
-	_sea.queue_redraw()
-	_rain.queue_redraw()
+	_sea.redraw()
+	_rain.redraw()
 
 
 ## Timing from MapClock, so every player sees the same breaker.

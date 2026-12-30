@@ -87,7 +87,7 @@ func _act(delta: float) -> void:
 		else:
 			_finish()
 	if GameFeel.on_screen(global_position, 260.0 * maxf(1.0, size_scale)):
-		queue_redraw()
+		redraw()
 
 
 ## Homing light bolts bend toward the nearest enemy ahead of them.
@@ -255,7 +255,7 @@ func _draw() -> void:
 		"air_ball":
 			Ink.disc(self, Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
 			for i in 3:
-				draw_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
+				pen_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
 		"bankai_wave":
 			# A row of glowing shards, the middle one leads.
 			for i in 5:
@@ -265,7 +265,7 @@ func _draw() -> void:
 				Ink.line(self, at, at - Vector2(d * 34.0, 0), Color(c, 0.3 * fade), 9.0)
 				Ink.poly(self, pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
 				pts.append(pts[0])
-				draw_polyline(pts, Color(c, fade), 2.5)
+				pen_polyline(pts, Color(c, fade), 2.5)
 		"shadow":
 			# A dark figure leaning into the rush
 			for i in 3:
@@ -284,7 +284,7 @@ func _draw() -> void:
 				pts.append(Vector2(d * at.x, at.y))
 			pts.append(Vector2(d * 46, 70))
 			Ink.poly(self, pts, Color(c, 0.5 * fade))
-			draw_polyline(pts.slice(0, 12), Color(0.9, 0.98, 1.0, 0.95 * fade), 5.0)
+			pen_polyline(pts.slice(0, 12), Color(0.9, 0.98, 1.0, 0.95 * fade), 5.0)
 			for i in 6:
 				Ink.disc(self, Vector2(d * (30.0 + 9.0 * sin(i * 2.7 + _t * 9.0)), -110.0 + i * 30.0), 5.0, Color(1, 1, 1, 0.7 * fade))
 		"sword_wave":
@@ -292,7 +292,7 @@ func _draw() -> void:
 			for i in 3:
 				var h := 42.0 - i * 9.0
 				var x := d * (10.0 - i * 13.0)
-				draw_polyline(PackedVector2Array([Vector2(x - d * 16.0, -h), Vector2(x, -h * 0.4), Vector2(x, h * 0.4), Vector2(x - d * 16.0, h)]), Color(c if i > 0 else Color.WHITE, (0.9 - 0.25 * i) * fade), 5.0 - i)
+				pen_polyline(PackedVector2Array([Vector2(x - d * 16.0, -h), Vector2(x, -h * 0.4), Vector2(x, h * 0.4), Vector2(x - d * 16.0, h)]), Color(c if i > 0 else Color.WHITE, (0.9 - 0.25 * i) * fade), 5.0 - i)
 		"ki":
 			# Bolt of light
 			var dirv := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)

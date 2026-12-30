@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("hurt")
 	_art.position = Vector2(_x, _y)
 	_art.visible = true
-	_art.queue_redraw()
+	_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

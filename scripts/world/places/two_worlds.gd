@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 		return
 	_a = move_toward(_a, want, delta * 3.0)
 	_flash = maxf(0.0, _flash - delta * 2.5)
-	_veil.queue_redraw()
+	_veil.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

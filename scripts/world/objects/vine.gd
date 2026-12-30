@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 			_speed = clampf(_speed + player.velocity.x / ObjectData.VINE_ROPE * 0.9, -2.7, 2.7)
 			player.grab_rope(self)
 	_pump = 0.0
-	queue_redraw()
+	redraw()
 
 
 func _draw() -> void:

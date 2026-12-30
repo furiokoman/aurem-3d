@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_warned = _warned and l > 0.0
 	_level = l
-	queue_redraw()
+	redraw()
 	if _level <= 0.05:
 		return
 	var depth := DEPTH * _level
@@ -112,14 +112,14 @@ func _draw() -> void:
 			# Warning: thin ripples creep over the ground.
 			var wx := ceilf(a / 60.0) * 60.0
 			while wx < b - 24.0:
-				draw_line(Vector2(wx + sin(t * 3.0 + wx) * 6.0, gy - 3), Vector2(wx + 24.0 + sin(t * 3.0 + wx) * 6.0, gy - 3), Color(0.7, 0.9, 1.0, 0.6), 2.0)
+				pen_line(Vector2(wx + sin(t * 3.0 + wx) * 6.0, gy - 3), Vector2(wx + 24.0 + sin(t * 3.0 + wx) * 6.0, gy - 3), Color(0.7, 0.9, 1.0, 0.6), 2.0)
 				wx += 60.0
 			continue
 		var top := gy - DEPTH * _level
-		draw_rect(Rect2(a, top, b - a, gy - top), Color(0.15, 0.4, 0.55, 0.42))
-		draw_rect(Rect2(a, top, b - a, 4), Color(0.75, 0.92, 1.0, 0.7))
+		pen_rect(Rect2(a, top, b - a, gy - top), Color(0.15, 0.4, 0.55, 0.42))
+		pen_rect(Rect2(a, top, b - a, 4), Color(0.75, 0.92, 1.0, 0.7))
 		var wx2 := ceilf(a / 54.0) * 54.0
 		while wx2 < b - 20.0:
 			var bob := sin(t * 2.4 + wx2 * 0.05) * 3.0
-			draw_line(Vector2(wx2, top + 12 + bob), Vector2(wx2 + 22, top + 12 + bob), Color(0.8, 0.95, 1.0, 0.35), 2.0)
+			pen_line(Vector2(wx2, top + 12 + bob), Vector2(wx2 + 22, top + 12 + bob), Color(0.8, 0.95, 1.0, 0.35), 2.0)
 			wx2 += 54.0

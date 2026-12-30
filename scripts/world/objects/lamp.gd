@@ -33,7 +33,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 	var all := get_tree().get_nodes_in_group("lamps").filter(func(l: Node) -> bool: return l.look == look)
 	if all.all(func(l: Node) -> bool: return l.lit):
 		get_tree().call_group("gate_lamps_%s" % look, "open")
-	queue_redraw()
+	redraw()
 
 
 func _tick(delta: float) -> void:
@@ -41,7 +41,7 @@ func _tick(delta: float) -> void:
 		return
 	_flare = maxf(0.0, _flare - delta * 1.5)
 	if _awake():
-		queue_redraw()
+		redraw()
 		for e in foes():
 			if e.get("slowed") != null and e.global_position.distance_to(global_position) < LIGHT and not is_boss(e):
 				e.slowed = maxf(e.slowed, 0.2)

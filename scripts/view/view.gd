@@ -59,6 +59,7 @@ func add(n: Node2D) -> void:
 	if not on or n.sketch:
 		return
 	n.sketch = Sketch.new()
+	n._stale = true
 	var p := n.get_parent()
 	if p and "sketch" in p and p.sketch:
 		p.sketch.add_child(n.sketch)
@@ -114,6 +115,9 @@ func _process(delta: float) -> void:
 			n._stale = true
 		if n.has_method("look"):
 			n.look(delta)
+		if sk.aim:
+			var l: Vector2 = n.lane
+			sk.aim.global_transform = Transform3D(Basis(Vector3(l.x, 0, l.y), Vector3.UP, Vector3(-l.y, 0, l.x)), Vector3(n.global_position.x * S, -n.global_position.y * S, n.depth * S))
 		if n._stale:
 			paint(n)
 
@@ -135,7 +139,29 @@ func paint(n: Node2D) -> void:
 		n._draw()
 	n.draw.emit()
 	n.sketch.finish()
+	# Was in die Welt zeigt statt zur Kamera (Strahlen, Bahnen, Kreise am Boden).
+	if n.has_method("_draw_aim"):
+		var sk: Sketch = n.sketch
+		if sk.aim == null:
+			sk.aim = Sketch.new()
+			sk.aim.top_level = true
+			sk.aim.glowing = true
+			sk.add_child(sk.aim)
+		n.sketch = sk.aim
+		sk.aim.begin()
+		n._draw_aim()
+		sk.aim.finish()
+		n.sketch = sk
 	drawing = null
+
+
+## Eine Figur mit Gelenken für diesen Knoten. Sie steht für sich in der Welt
+## und geht mit ihm.
+func figure(n: Node2D, rig: Rig) -> Rig:
+	add_child(rig)
+	rig.setup(n)
+	n.tree_exiting.connect(rig.queue_free)
+	return rig
 
 
 ## Ein ganzes Stück Landschaft aus dem MeshBrush.

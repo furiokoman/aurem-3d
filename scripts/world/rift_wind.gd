@@ -43,11 +43,11 @@ func _physics_process(delta: float) -> void:
 			_warned = true
 			Sfx.play("warning", 0.7)
 		_force = signf(f) * 0.001
-		queue_redraw()
+		redraw()
 		return
 	_warned = _warned and f != 0.0
 	_force = f
-	queue_redraw()
+	redraw()
 	if f == 0.0:
 		return
 	var boss_x := float(MapGen.current.get("boss_at", INF))
@@ -76,4 +76,4 @@ func _draw() -> void:
 		var lx := fposmod(i * 173.0 + t * sp * dir, size.x + 300.0) - 150.0
 		var ly := fposmod(i * 97.0, size.y)
 		var a := Vector2(c.x - size.x * 0.5 + lx, c.y - size.y * 0.5 + ly)
-		draw_line(a, a - Vector2(dir * (60.0 + (i % 4) * 30.0) * strength, 0), Color(0.85, 0.75, 1.0, 0.28 * strength), 2.0)
+		pen_line(a, a - Vector2(dir * (60.0 + (i % 4) * 30.0) * strength, 0), Color(0.85, 0.75, 1.0, 0.28 * strength), 2.0)

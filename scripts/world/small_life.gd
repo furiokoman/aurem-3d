@@ -185,12 +185,12 @@ func blast(at: Vector2, radius: float) -> void:
 		if marks.size() >= MARKS:
 			marks.pop_front()
 		marks.append({"at": Vector2(at.x, gy), "r": minf(radius, 190.0), "t": 0.0})
-		_still.queue_redraw()
+		_still.redraw()
 
 
 func _break(j: Dictionary) -> void:
 	j.t = 0.0
-	_still.queue_redraw()
+	_still.redraw()
 	Sfx.play("hit", 1.7)
 
 
@@ -222,7 +222,7 @@ func _look_around() -> void:
 	var pl = get_tree().get_first_node_in_group("player")
 	if pl:
 		_scare(pl.global_position, 170.0)
-	_still.queue_redraw()
+	_still.redraw()
 
 
 func _process(delta: float) -> void:
@@ -271,7 +271,7 @@ func _process(delta: float) -> void:
 			if b.t > b.d:
 				var k: float = b.t - b.d
 				b.at += Vector2(b.dir * (150.0 + 60.0 * sin(b.home.x)), -170.0 - 60.0 * minf(k, 2.0)) * delta
-	queue_redraw()
+	redraw()
 
 
 # -- drawing ---------------------------------------------------------------------

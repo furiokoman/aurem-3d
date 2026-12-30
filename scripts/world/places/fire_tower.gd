@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("bell", 0.6)
 			GameFeel.shake(12.0)
 		if _bell < 1.2:
-			_bell_art.queue_redraw()
+			_bell_art.redraw()
 	elif _state in [1, 2]:
 		# Out over the wall at the top: that was the last beam's cue.
 		var q := _me(200.0)
@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 			_sting(p, BURN)
 			GameFeel.hit_spark(p.global_position + Vector2(0, -40), 0.0, Color(1.0, 0.5, 0.15), 1.0)
 			Sfx.play("hurt", 1.3)
-	_flames.queue_redraw()
+	_flames.redraw()
 
 
 func _paint_inside(b: MeshBrush) -> void:

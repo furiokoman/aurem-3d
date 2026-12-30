@@ -47,7 +47,7 @@ func _tick(delta: float) -> void:
 				GameFeel.shake(5.0)
 				Sfx.play("hit", 0.6)
 	_glint.position = _at() + Vector2(0, REST)
-	queue_redraw()
+	redraw()
 
 
 func _paint(b: MeshBrush) -> void:

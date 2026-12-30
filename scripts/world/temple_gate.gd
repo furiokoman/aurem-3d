@@ -45,7 +45,7 @@ func open(burst := false, at_once := false) -> void:
 func _process(delta: float) -> void:
 	if _opening and _open < 1.0:
 		_open = minf(1.0, _open + delta * (4.0 if _burst else 1.4))
-	queue_redraw()
+	redraw()
 
 
 func _draw() -> void:
@@ -55,17 +55,17 @@ func _draw() -> void:
 	if _burst and _open > 0.0:
 		for i in 4:
 			var at := Vector2(30.0 + i * 34.0, -6.0) * _open + Vector2(0, -60.0 * sin(_open * PI))
-			draw_set_transform(at, 0.5 * i + _open * 2.0)
-			draw_rect(Rect2(-22, -5, 44, 9), wood)
-		draw_set_transform(Vector2.ZERO)
+			pen_set_transform(at, 0.5 * i + _open * 2.0)
+			pen_rect(Rect2(-22, -5, 44, 9), wood)
+		pen_set_transform(Vector2.ZERO)
 	elif _open < 1.0:
 		var top := -H + 26.0
 		var h := (H - 26.0) * (1.0 - _open)
-		draw_rect(Rect2(-13, top, 26, h), wood)
+		pen_rect(Rect2(-13, top, 26, h), wood)
 		for i in int(h / 30.0):
-			draw_rect(Rect2(-13, top + 22.0 + i * 30.0, 26, 3), wood.darkened(0.35))
+			pen_rect(Rect2(-13, top + 22.0 + i * 30.0, 26, 3), wood.darkened(0.35))
 	for x in [-HALF, HALF]:
-		draw_rect(Rect2(x - 7, -H, 14, H), red)
-		draw_rect(Rect2(x - 9, -12, 18, 12), red.darkened(0.45))
-	draw_rect(Rect2(-HALF - 14, -H + 22, HALF * 2 + 28, 9), red.darkened(0.15))
-	draw_colored_polygon(PackedVector2Array([Vector2(-HALF - 40, -H - 12), Vector2(HALF + 40, -H - 12), Vector2(HALF + 26, -H + 4), Vector2(-HALF - 26, -H + 4)]), red.darkened(0.3))
+		pen_rect(Rect2(x - 7, -H, 14, H), red)
+		pen_rect(Rect2(x - 9, -12, 18, 12), red.darkened(0.45))
+	pen_rect(Rect2(-HALF - 14, -H + 22, HALF * 2 + 28, 9), red.darkened(0.15))
+	pen_colored_polygon(PackedVector2Array([Vector2(-HALF - 40, -H - 12), Vector2(HALF + 40, -H - 12), Vector2(HALF + 26, -H + 4), Vector2(-HALF - 26, -H + 4)]), red.darkened(0.3))

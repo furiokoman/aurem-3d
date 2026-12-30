@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	MapClock.tick(delta)
 	if _rule == "thunder":
 		_thunder(delta)
-	_art.queue_redraw()
+	_art.redraw()
 
 
 func _thunder(_delta: float) -> void:

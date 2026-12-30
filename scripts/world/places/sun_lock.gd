@@ -25,11 +25,11 @@ func _physics_process(delta: float) -> void:
 	var s := _aim()
 	if s != _seen:
 		_seen = s
-		_art.queue_redraw()
+		_art.redraw()
 	if not _done and s == 2:
 		_done = true
 		get_tree().call_group("gate_sun_%s" % place.lock, "open")
-		_art.queue_redraw()
+		_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

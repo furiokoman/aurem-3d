@@ -13,7 +13,7 @@ func _build() -> void:
 func _process(_delta: float) -> void:
 	if _shown != MapGen.cleared:
 		_shown = MapGen.cleared
-		_art.queue_redraw()
+		_art.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

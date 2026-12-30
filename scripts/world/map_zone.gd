@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 					var q: Vector2 = e.global_position
 					if absf(q.x - bx) < BEAM_W * 0.5 and not _shaded(q):
 						e.slowed = maxf(e.slowed, 0.3)
-			queue_redraw()
+			redraw()
 		"dark":
 			var pts: Array[Vector2] = []
 			for g in ["player", "remote_player"]:
@@ -124,23 +124,23 @@ func _on_sand(n: Node2D) -> bool:
 
 func _process(_delta: float) -> void:
 	if kind == "sand":
-		queue_redraw()
+		redraw()
 
 
 func _draw() -> void:
 	match kind:
 		"sand":
 			var t := MapClock.now()
-			draw_rect(Rect2(x0, ground_y - 3, x1 - x0, 15), Color(0.86, 0.7, 0.38))
-			draw_rect(Rect2(x0, ground_y - 3, x1 - x0, 3), Color(0.96, 0.84, 0.5))
+			pen_rect(Rect2(x0, ground_y - 3, x1 - x0, 15), Color(0.86, 0.7, 0.38))
+			pen_rect(Rect2(x0, ground_y - 3, x1 - x0, 3), Color(0.96, 0.84, 0.5))
 			var x := x0 + 14.0
 			var i := 0
 			while x < x1 - 30.0:
 				# Slow ripples drifting toward the middle: it pulls.
 				var dir := 1.0 if x < (x0 + x1) * 0.5 else -1.0
 				var o := fmod(t * 14.0 * dir + i * 9.0, 26.0)
-				draw_line(Vector2(x + o, ground_y + 3), Vector2(x + o + 12.0, ground_y + 3), Color(0.6, 0.45, 0.22), 2.0)
-				draw_line(Vector2(x + 13.0 - o * 0.5 * dir, ground_y + 8), Vector2(x + 21.0 - o * 0.5 * dir, ground_y + 8), Color(0.66, 0.5, 0.26), 2.0)
+				pen_line(Vector2(x + o, ground_y + 3), Vector2(x + o + 12.0, ground_y + 3), Color(0.6, 0.45, 0.22), 2.0)
+				pen_line(Vector2(x + 13.0 - o * 0.5 * dir, ground_y + 8), Vector2(x + 21.0 - o * 0.5 * dir, ground_y + 8), Color(0.66, 0.5, 0.26), 2.0)
 				x += 30.0
 				i += 1
 		"sun":
@@ -148,9 +148,9 @@ func _draw() -> void:
 			var top := ground_y - 1500.0
 			var c0 := Color(1.0, 0.9, 0.55, 0.05)
 			var c1 := Color(1.0, 0.86, 0.45, 0.3)
-			draw_polygon(PackedVector2Array([Vector2(bx - BEAM_W * 0.4, top), Vector2(bx + BEAM_W * 0.4, top),
+			pen_polygon(PackedVector2Array([Vector2(bx - BEAM_W * 0.4, top), Vector2(bx + BEAM_W * 0.4, top),
 				Vector2(bx + BEAM_W * 0.5, ground_y), Vector2(bx - BEAM_W * 0.5, ground_y)]),
 				PackedColorArray([c0, c0, c1, c1]))
-			draw_rect(Rect2(bx - BEAM_W * 0.5, ground_y - 4, BEAM_W, 6), Color(1.0, 0.95, 0.7, 0.7))
+			pen_rect(Rect2(bx - BEAM_W * 0.5, ground_y - 4, BEAM_W, 6), Color(1.0, 0.95, 0.7, 0.7))
 		"dark":
-			draw_rect(Rect2(x0, top, x1 - x0, ground_y + 800.0 - top), Color.WHITE)
+			pen_rect(Rect2(x0, top, x1 - x0, ground_y + 800.0 - top), Color.WHITE)

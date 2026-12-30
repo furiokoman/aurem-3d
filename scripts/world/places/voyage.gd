@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	var sails: bool = MapGen.won_of(int(place.after), int(place.until)) < int(place.until) - int(place.after) and p != null
 	_v = move_toward(_v, SPEED if sails else 0.0, 200.0 * delta)
 	MapGen.drift += _v * delta
-	_wind.queue_redraw()
+	_wind.redraw()
 	if _at < 0.0:
 		_wait -= delta
 		if _wait <= 0.0 and p and _fight() and p.is_on_floor():
@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var before := _at
 	_at += delta
-	_art.queue_redraw()
+	_art.redraw()
 	if before < WARN and _at >= WARN:
 		Sfx.play("explosion", 1.1)
 		GameFeel.shake(5.0)

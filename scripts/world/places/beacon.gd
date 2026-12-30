@@ -23,7 +23,7 @@ func _process(delta: float) -> void:
 	_glow = minf(1.0, _glow + delta)
 	_t += delta
 	if _awake():
-		_fire.queue_redraw()
+		_fire.redraw()
 
 
 func _paint(b: MeshBrush) -> void:

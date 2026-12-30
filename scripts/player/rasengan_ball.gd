@@ -82,7 +82,7 @@ func _act(delta: float) -> void:
 	_grind = maxf(0.0, _grind - delta)
 	if _off != Vector2.ZERO:
 		Deep.fly(self, _off, delta)
-		queue_redraw()
+		redraw()
 		if _t >= _max_time():
 			_finish()
 		return
@@ -109,7 +109,7 @@ func _act(delta: float) -> void:
 		_finish()
 		return
 	if GameFeel.on_screen(global_position, radius * 3.0):
-		queue_redraw()
+		redraw()
 
 
 ## Speed factor of the push: heavy enemies slow it, bosses stop it
@@ -354,9 +354,9 @@ func _draw() -> void:
 		for k in 9:
 			var q := k / 8.0
 			pts.append(Vector2.from_angle(spin * 0.5 + i * TAU / ARMS - q * 2.3) * r * lerpf(0.28, 1.22, q))
-		draw_polyline(pts.slice(4), Color(sc, 0.55 * fade), maxf(2.0, r * 0.1))
-		draw_polyline(pts.slice(0, 6), Color(sc, 0.95 * fade), maxf(3.0, r * 0.2))
-	draw_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
+		pen_polyline(pts.slice(4), Color(sc, 0.55 * fade), maxf(2.0, r * 0.1))
+		pen_polyline(pts.slice(0, 6), Color(sc, 0.95 * fade), maxf(3.0, r * 0.2))
+	pen_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
 	Ink.disc(self, Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
 	for el: String in elements:
 		draw_element(self, Vector2.ZERO, el, _rank(el), r, dir, spin, _t, fade)

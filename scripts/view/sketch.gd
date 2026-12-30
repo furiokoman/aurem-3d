@@ -32,6 +32,8 @@ var _mm: Array = [null, null, null, null, null, null, null, null]
 var _labels: Array[Label3D] = []
 var _labels_used := 0
 var _statics: Array[Node] = []
+## Zweites Bild in der Bahn, siehe View.paint.
+var aim: Sketch
 ## Größere Formen von diesem Bild: [Mitte, halbe Breite, halbe Höhe, Dicke, rund].
 var _under: Array = []
 
@@ -335,3 +337,47 @@ func text(at: Vector2, s: String, al: int, width: float, size: int, c: Color) ->
 func hold(n: Node3D) -> void:
 	add_child(n)
 	_statics.append(n)
+
+
+## Kreis am Boden (Reichweite, Welle), leuchtend.
+func ring(at: Vector2, r: float, c: Color, w := 3.0, n := 28) -> void:
+	if c.a <= 0.004:
+		return
+	var k := 4 + ROD
+	for i in n:
+		var a := TAU * i / n
+		var b := TAU * (i + 1) / n
+		var p := Vector3(at.x + cos(a) * r, -at.y, sin(a) * r) * S
+		var q := Vector3(at.x + cos(b) * r, -at.y, sin(b) * r) * S
+		_rod(k, p, q, w * 0.5 * S, c * tint)
+
+
+## Stab frei im Raum (Meter).
+func _rod(k: int, p: Vector3, q: Vector3, r: float, c: Color) -> void:
+	_put(k, Vector2.RIGHT, Vector2.DOWN, 1.0, Vector2.ZERO, c)
+	var b := _buf[k]
+	var i := (_n[k] - 1) * 16
+	var x := q - p
+	var y := (Vector3.UP if absf(x.normalized().y) < 0.9 else Vector3.RIGHT).cross(x).normalized() * r
+	var z := x.cross(y).normalized() * r
+	var m := (p + q) * 0.5
+	for v in 3:
+		b[i + v * 4] = x[v]
+		b[i + v * 4 + 1] = y[v]
+		b[i + v * 4 + 2] = z[v]
+		b[i + v * 4 + 3] = m[v]
+	_buf[k] = b
+
+
+## Liegende Scheibe am Boden.
+func disc_flat(at: Vector2, r: float, c: Color, h := 2.0) -> void:
+	if c.a <= 0.004:
+		return
+	var k := 4 + BALL
+	_put(k, Vector2(r, 0), Vector2(0, -h), r, at, c * tint)
+
+
+## Eine Kuppel oder Kugel in wahrer Rundung.
+func globe(at: Vector2, r: float, c: Color) -> void:
+	if c.a > 0.004:
+		_put(4 + BALL, Vector2(r, 0), Vector2(0, -r), r, at, c * tint)
