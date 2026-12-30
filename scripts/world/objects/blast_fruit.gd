@@ -31,6 +31,7 @@ func _tick(delta: float) -> void:
 		if _fuse < 0.0:
 			_burst()
 	elif _cool > 0.0 and _cool < 0.6:
+		scale = Vector2.ONE * maxf(0.05, 1.0 - _cool / 0.6)
 		redraw()   # growing back
 	elif scale != Vector2.ONE and _cool <= 0.0:
 		scale = Vector2.ONE
@@ -51,7 +52,7 @@ func _burst() -> void:
 	GameFeel.fx_root.add_child(ring)
 	for e in foes():
 		var to: Vector2 = e.hurtbox_rect().get_center() - at
-		if to.length() < ObjectData.FRUIT_RADIUS + 20.0:
+		if Vector2(to.length(), off(e)).length() < ObjectData.FRUIT_RADIUS + 20.0:
 			hurt(e, ObjectData.SHARE.fruit, Vector2(signf(to.x) * 480.0, -320.0))
 	# Whatever stands close goes off too. Every client works this out itself.
 	for o in get_tree().get_nodes_in_group(GROUP):
@@ -63,58 +64,59 @@ func _burst() -> void:
 
 func _paint(b: MeshBrush) -> void:
 	var c: Color = COLORS.get(look, COLORS.fruit)
-	if _cool > 0.0:
+	if _cool > 0.6:
 		# What is left: a stalk, some splinters.
 		if look == "fruit":
 			_stalk(b)
 		else:
-			for i in 4:
-				b.draw_colored_polygon(PackedVector2Array([Vector2(-22 + i * 11, 0), Vector2(-14 + i * 11, 0), Vector2(-19 + i * 11 + (i % 2) * 5, -7 - (i % 3) * 3)]), ground.darkened(0.35))
-		if _cool > 0.6:
-			return
-		b.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (1.0 - _cool / 0.6))
+			for i in 6:
+				b.pole(Vector3(cos(i * 1.1) * 12, 0, sin(i * 1.1) * 12), Vector3(cos(i * 1.1) * 19, -8 - (i % 3) * 3, sin(i * 1.1) * 19), 3.0, ground.lightened(0.1))
+		return
 	var hot := c.lightened(0.5) if _fuse >= 0.0 else c
+	var o := Vector3.ZERO
 	match look:
 		"fruit":
 			_stalk(b)
 			b.glow(Vector2(0, -36), 46, 46, Color(hot, 0.35))
-			b.draw_circle(Vector2(0, -34), 21, hot.darkened(0.42))
-			b.draw_circle(Vector2(-2, -37), 17, hot.darkened(0.12))
-			b.draw_circle(Vector2(-6, -42), 7, hot.lightened(0.35))
-			for a: float in [-0.7, 0.0, 0.7]:
-				b.draw_line(Vector2(sin(a) * 6, -54), Vector2(sin(a) * 19, -34 - cos(a) * 5), Color(0.45, 0.12, 0.05, 0.7), 2.0)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-12, -54), Vector2(0, -62), Vector2(12, -54), Vector2(0, -49)]), Color(0.3, 0.5, 0.2))
+			b.lathe(o, [[3, -58], [14, -53], [22, -40], [22, -28], [14, -16], [4, -12]], hot.lightened(0.15), hot.darkened(0.35))
+			for i in 5:
+				var a := TAU * i / 5.0
+				b.pole(Vector3(0, -56, 0), Vector3(cos(a) * 15, -61, sin(a) * 15), 3.0, Color(0.36, 0.6, 0.24))
+				b.pole(Vector3(cos(a + 0.6) * 21.5, -44, sin(a + 0.6) * 21.5), Vector3(cos(a + 0.6) * 21.5, -24, sin(a + 0.6) * 21.5), 2.0, hot.lightened(0.4))
 		"barrel":
-			var wood := Color(0.45, 0.29, 0.17)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-17, 0), Vector2(-23, -26), Vector2(23, -26), Vector2(17, 0)]), wood.darkened(0.15))
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-23, -26), Vector2(-17, -52), Vector2(17, -52), Vector2(23, -26)]), wood.lightened(0.05))
+			var wood := Color(0.52, 0.34, 0.2)
+			b.lathe(o, [[18, -53], [23, -40], [24, -26], [23, -12], [18, 0]], wood.lightened(0.1), wood.darkened(0.2))
 			for y: float in [-9, -43]:
-				b.draw_rect(Rect2(-21, y - 3, 42, 6), Color(0.2, 0.2, 0.24))
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-11, -26), Vector2(0, -38), Vector2(11, -26), Vector2(0, -14)]), hot)
-			b.draw_line(Vector2(0, -52), Vector2(7, -62), Color(0.8, 0.75, 0.6), 2.5)
-			b.glow(Vector2(7, -63), 18, 18, Color(1, 0.7, 0.3, 0.8))
+				b.lathe(o, [[21, y - 4], [23.6, y - 3], [23.6, y + 3], [21, y + 4]], Color(0.26, 0.26, 0.3))
+			for i in 4:
+				var a := TAU * i / 4.0
+				b.ball(Vector3(cos(a) * 22, -26, sin(a) * 22), Vector3(4 if i % 2 == 0 else 9, 11, 9 if i % 2 == 0 else 4), hot)
+			b.pole(Vector3(0, -52, 0), Vector3(7, -64, 3), 1.8, Color(0.8, 0.75, 0.6))
+			b.glow_at(Vector3(7, -65, 3), 20, Color(1, 0.7, 0.3, 0.8))
 		"pot":
-			var clay := Color(0.5, 0.27, 0.18)
+			var clay := Color(0.6, 0.33, 0.22)
 			b.glow(Vector2(0, -44), 48, 40, Color(hot, 0.4))
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-12, 0), Vector2(-24, -20), Vector2(-20, -38), Vector2(20, -38), Vector2(24, -20), Vector2(12, 0)]), clay)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-12, 0), Vector2(-24, -20), Vector2(-20, -38), Vector2(-10, -38), Vector2(-13, -20), Vector2(-5, 0)]), clay.lightened(0.14))
-			b.draw_rect(Rect2(-22, -43, 44, 7), clay.darkened(0.3))
-			for i in 3:
-				b.draw_line(Vector2(-13 + i * 11, -32), Vector2(-8 + i * 11, -14), hot, 3.0)
-			for i in 3:
-				var x := -11.0 + i * 11.0
-				b.draw_colored_polygon(PackedVector2Array([Vector2(x - 7, -42), Vector2(x + 7, -42), Vector2(x + 1, -58 - (i % 2) * 8)]), hot.lightened(0.15 * i))
+			b.lathe(o, [[22, -44], [22, -38], [20, -36], [25, -22], [20, -8], [12, 0]], clay.lightened(0.1), clay.darkened(0.25))
+			for i in 5:
+				var a := TAU * i / 5.0
+				b.pole(Vector3(cos(a) * 22, -31, sin(a) * 22), Vector3(cos(a + 0.4) * 22, -14, sin(a + 0.4) * 22), 2.6, hot)
+			for i in 5:
+				b.flame(Vector3(cos(i * 1.3) * 10, -42, sin(i * 1.3) * 10), 8.0, 20.0 + (i % 2) * 9, Color(hot.lightened(0.1 * i), 0.89), 2.0)
 		_:
 			b.glow(Vector2(0, -34), 52, 52, Color(hot, 0.4))
-			b.draw_circle(Vector2(0, -34), 23, Color(0.12, 0.04, 0.22, 0.95))
-			b.draw_arc(Vector2(0, -34), 23, 0.0, TAU, 26, hot, 3.0)
-			b.draw_arc(Vector2(0, -34), 14, 0.4, 3.6, 12, Color(hot, 0.7), 2.5)
-			b.draw_circle(Vector2(-7, -42), 4, Color(1, 0.9, 1.0, 0.9))
+			b.ball(Vector3(0, -34, 0), Vector3.ONE * 17, Color(0.16, 0.05, 0.3))
+			b.ball(Vector3(0, -34, 0), Vector3.ONE * 25, Color(hot, 0.4))
+			for i in 4:
+				var a := TAU * i / 4.0
+				b.pole(Vector3(cos(a) * 25, -34, sin(a) * 25), Vector3(cos(a + 1.2) * 12, -50, sin(a + 1.2) * 12), 1.8, hot.lightened(0.3))
 	b.draw_set_transform(Vector2.ZERO)
 
 
 func _stalk(b: MeshBrush) -> void:
-	var leaf := Color(0.2, 0.38, 0.18)
-	for s: float in [-1.0, 1.0]:
-		b.draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s * 16, -15), Vector2(s * 36, -9), Vector2(s * 18, -4)]), leaf if s < 0 else leaf.lightened(0.1))
-	b.draw_line(Vector2.ZERO, Vector2(0, -16), leaf.darkened(0.2), 6.0)
+	var leaf := Color(0.26, 0.48, 0.22)
+	for i in 5:
+		var a := TAU * i / 5.0 + 0.3
+		var d := Vector3(cos(a), 0, sin(a))
+		var e := Vector3(-sin(a), 0, cos(a)) * 8.0
+		b.quad(Vector3.ZERO, d * 18 + e + Vector3(0, -15, 0), d * 38 + Vector3(0, -8, 0), d * 18 - e + Vector3(0, -15, 0), leaf.lightened(0.08 * (i % 2)))
+	b.pole(Vector3.ZERO, Vector3(0, -16, 0), 4.0, leaf.darkened(0.2))

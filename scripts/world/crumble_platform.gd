@@ -20,6 +20,7 @@ var _shape: CollisionShape2D
 var _load := 0.0
 var _gone := 0.0
 var _fall := 0.0
+var _art: Node2D
 
 
 func _ready() -> void:
@@ -34,6 +35,9 @@ func _ready() -> void:
 	_shape.position = rect.size * 0.5
 	_shape.one_way_collision = true
 	add_child(_shape)
+	_art = Paint.new()
+	_art.draw.connect(_paint)
+	add_child(_art)
 
 
 func _stood_on() -> bool:
@@ -57,7 +61,7 @@ func _physics_process(delta: float) -> void:
 		if _gone <= 0.0:
 			_shape.set_deferred("disabled", false)
 			_load = 0.0
-		queue_redraw()
+		_art.redraw()
 		return
 	if _stood_on():
 		_load += delta
@@ -67,47 +71,52 @@ func _physics_process(delta: float) -> void:
 			_shape.set_deferred("disabled", true)
 			Sfx.play("hit", 0.6)
 			GameFeel.hit_spark(global_position + rect.size * 0.5, 1.0, edge_color, 1.4)
-		queue_redraw()
+		_art.redraw()
 	elif _load > 0.0:
 		_load = maxf(0.0, _load - delta * 0.5)
-		queue_redraw()
+		_art.redraw()
 
 
-func _draw() -> void:
+func _paint() -> void:
+	var b := MeshBrush.new()
 	var size := rect.size
-	var off := Vector2.ZERO
+	var w := Deep.PLANK
 	var a := 1.0
-	if _gone > 0.0:
-		if _gone > BACK:
-			# Pieces fall away.
-			var k := _fall
-			for i in 4:
-				var w := size.x / 4.0
-				var p := Vector2(i * w, k * k * 520.0 + i * 8.0 * k)
-				draw_rect(Rect2(p + Vector2(2, 0), Vector2(w - 4, size.y)), Color(body_color, clampf(1.0 - k * 1.4, 0.0, 1.0)))
+	_art.position = Vector2.ZERO
+	if _gone > BACK:
+		# Die Stücke fallen.
+		var k := _fall
+		if k > 1.3:
 			return
+		for i in 5:
+			for n in 4:
+				var at := Vector3((i + 0.5) * size.x / 5.0, size.y * 0.5 + k * k * 520.0 + ((i * 3 + n) % 5) * 14.0 * k, -w + (n + 0.5) * w * 0.5)
+				b.ball(at, Vector3(size.x / 11.0, size.y * 0.6, w / 4.4) * maxf(0.05, 1.0 - k * 0.7), body_color.darkened(0.06 * ((i + n) % 3)))
+		b.commit(_art)
+		return
+	if _gone > 0.0:
 		a = 1.0 - _gone / BACK
 	elif _load > 0.0:
-		off = Vector2(sin(_load * 70.0) * 3.0 * (_load / HOLD), 0)
+		_art.position = Vector2(sin(_load * 70.0) * 3.0 * (_load / HOLD), 0)
+	if a < 1.0:
+		_art.position.y = (1.0 - a) * 60.0
 	if island:
-		draw_colored_polygon(PackedVector2Array([off + Vector2(4, size.y), off + Vector2(size.x - 4, size.y),
-			off + Vector2(size.x * 0.6, size.y + 46), off + Vector2(size.x * 0.35, size.y + 34)]), Color(body_color.darkened(0.35), a))
+		for i in 5:
+			var r := 1.0 - i * 0.17
+			b.block(Rect2(size.x * 0.5 * (1.0 - r), size.y + i * 11.0, size.x * r, 12), -w * r, w * r, body_color.darkened(0.12 + 0.07 * i), body_color.darkened(0.18 + 0.07 * i))
 	else:
-		draw_rect(Rect2(off + Vector2(0, 6), size + Vector2(0, 8)), Color(body_color.darkened(0.3), a))
-	draw_rect(Rect2(off, size), Color(body_color, a))
-	if roof:
-		# Loose tiles, paler than the ones that hold.
-		var tx := 6.0
-		while tx < size.x - 4.0:
-			draw_rect(Rect2(off + Vector2(tx, 7), Vector2(6, size.y + 1)), Color(edge_color.darkened(0.25), a))
-			tx += 13.0
-	draw_rect(Rect2(off, Vector2(size.x, 5)), Color(edge_color, a))
-	# Cracks: this is how a brittle roof is told from a sound one.
-	var crack := Color(0.08, 0.05, 0.06, 0.85 * a)
-	var x := 22.0
-	var i := 0
-	while x < size.x - 14.0:
-		var dy := 10.0 if i % 2 == 0 else 16.0
-		draw_polyline(PackedVector2Array([off + Vector2(x, 0), off + Vector2(x + 7, dy * 0.5), off + Vector2(x - 3, dy), off + Vector2(x + 5, size.y)]), crack, 2.0)
-		x += 46.0
-		i += 1
+		for x: float in [14.0, size.x - 14.0]:
+			b.pole(Vector3(x, size.y + 6, -w + 6.0), Vector3(x, size.y + 6, w - 6.0), 6.0, body_color.darkened(0.35))
+	# Platten mit Lücken: so erkennt man das brüchige Dach.
+	var n := maxi(3, int(size.x / 44.0))
+	for i in n:
+		for k in 6:
+			var z0 := -w + 2.0 * w * k / 6.0
+			var dip := float((i * 5 + k * 3) % 4)
+			b.block(Rect2(i * size.x / n + 2.0, dip, size.x / n - 4.0, size.y - dip), z0 + 2.0, z0 + 2.0 * w / 6.0 - 2.0, edge_color.darkened(0.1 * ((i + k) % 3)), body_color.darkened(0.08 * ((i + k) % 2)))
+	var crack := Color(0.06, 0.04, 0.05)
+	for i in int(size.x / 26.0):
+		var p := Vector3(12.0 + i * 26.0, -0.6, sin(i * 2.7) * w * 0.7)
+		b.pole(p, p + Vector3(14, 0, 22), 2.0, crack)
+		b.pole(p + Vector3(14, 0, 22), p + Vector3(4, 0, 48), 1.5, crack)
+	b.commit(_art)

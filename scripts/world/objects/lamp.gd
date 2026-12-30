@@ -43,19 +43,23 @@ func _tick(delta: float) -> void:
 	if _awake():
 		redraw()
 		for e in foes():
-			if e.get("slowed") != null and e.global_position.distance_to(global_position) < LIGHT and not is_boss(e):
+			if e.get("slowed") != null and Deep.dist(e, self) < LIGHT and not is_boss(e):
 				e.slowed = maxf(e.slowed, 0.2)
 
 
 func _paint(b: MeshBrush) -> void:
-	var c := ground.lightened(0.3)
-	b.grad(Rect2(-9, -62, 18, 62), c, c.darkened(0.3))
-	b.draw_rect(Rect2(-22, -8, 44, 8), c.darkened(0.15))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-26, -62), Vector2(26, -62), Vector2(20, -72), Vector2(-20, -72)]), c.lightened(0.1))
-	b.draw_rect(Rect2(-18, -102, 36, 30), Color(0.06, 0.05, 0.05))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-34, -102), Vector2(34, -102), Vector2(12, -120), Vector2(-12, -120)]), c)
+	var c := ground.lightened(0.42)
+	b.lathe(Vector3.ZERO, [[22, -9], [26, 0]], c.darkened(0.1))
+	b.lathe(Vector3.ZERO, [[9, -62], [11, -34], [12, -8]], c)
+	b.lathe(Vector3.ZERO, [[20, -72], [27, -62], [12, -58]], c.lightened(0.1))
+	for s: float in [-1.0, 1.0]:
+		for q: float in [-1.0, 1.0]:
+			b.pole(Vector3(s * 15, -72, q * 15), Vector3(s * 15, -102, q * 15), 3.0, c.darkened(0.1))
+	b.lathe(Vector3.ZERO, [[5, -128], [12, -120], [36, -103], [34, -99]], c.lightened(0.12), c.darkened(0.15))
 	if lit:
 		var f := 1.0 + 0.07 * sin(_t * 9.0) + _flare
 		b.glow(Vector2(0, -88), 210 * f, 190 * f, Color(WARM, 0.33))
-		b.draw_rect(Rect2(-15, -100, 30, 26), WARM)
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-8, -75), Vector2(8, -75), Vector2(sin(_t * 7.0) * 3.0, -99)]), Color(1, 0.97, 0.8))
+		b.ball(Vector3(0, -87, 0), Vector3(12, 13, 12), WARM)
+		b.flame(Vector3(0, -80, 0), 8.0, 24.0, Color(1, 0.97, 0.8, 0.89), sin(_t * 7.0) * 3.0)
+	else:
+		b.ball(Vector3(0, -86, 0), Vector3(10, 10, 10), Color(0.12, 0.1, 0.1))

@@ -23,6 +23,8 @@ func _build() -> void:
 	_y = y - 110.0
 	_art = _layer(6, _paint)
 	_art.visible = false
+	_art.lane = Vector2(0, 1) if _dir > 0.0 else Vector2(0, -1)
+	_art.set_meta("most", 42.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -57,38 +59,41 @@ func _physics_process(delta: float) -> void:
 		_x -= _dir * 260.0
 		if not p.invulnerable:
 			_sting(p, BITE)
-			p.throw_up(Vector2(_dir * 520.0, -420.0))
+			p.throw_way(Vector2(_dir * 520.0, -420.0))
 			p.env_push = _dir * 260.0
 			p.env_push_t = 0.4
 			GameFeel.shake(7.0)
 			Sfx.play("hurt")
 	_art.position = Vector2(_x, _y)
+	_art.depth = lerpf(_art.depth, p.depth, 1.0 - exp(-2.5 * delta))
 	_art.visible = true
 	_art.redraw()
 
 
+## Das Gesicht zeigt dorthin, wohin gejagt wird (die Tafel steht quer).
 func _paint(b: MeshBrush) -> void:
 	var red := Color(1.0, 0.25, 0.2)
-	b.glow(Vector2.ZERO, 260, 240, Color(0.75, 0.08, 0.1, 0.35))
-	# Smoke behind it
-	for i in 9:
-		var k := fmod(_t * 0.6 + i / 9.0, 1.0)
-		b.draw_circle(Vector2(-_dir * (60.0 + 260.0 * k), sin(i * 2.3 + _t) * 70.0), 60.0 * (1.0 - k) + 14.0, Color(0.05, 0.02, 0.05, 0.55 * (1.0 - k)))
+	b.glow_at(Vector3(0, 0, -30), 250, Color(0.75, 0.08, 0.1, 0.35))
+	for i in 12:
+		var k := fmod(_t * 0.6 + i / 12.0, 1.0)
+		b.ball(Vector3(sin(i * 2.3 + _t) * 80.0, cos(i * 1.7 + _t * 0.8) * 70.0, 60.0 + 280.0 * k), Vector3.ONE * (66.0 * (1.0 - k) + 14.0), Color(0.05, 0.02, 0.05, 0.6 * (1.0 - k)))
 	var o := 26.0 * _jaw
 	var bone := Color(0.93, 0.89, 0.82)
-	var f := _dir
-	b.draw_polygon(PackedVector2Array([Vector2(-58 * f, -84 - o), Vector2(30 * f, -98 - o), Vector2(76 * f, -48 - o), Vector2(66 * f, 14 - o), Vector2(-46 * f, 18 - o)]),
-		PackedColorArray([bone.darkened(0.25), bone, bone, bone.darkened(0.1), bone.darkened(0.3)]))
-	b.draw_polygon(PackedVector2Array([Vector2(-44 * f, 26 + o), Vector2(62 * f, 22 + o), Vector2(40 * f, 78 + o), Vector2(-20 * f, 84 + o)]),
-		PackedColorArray([bone.darkened(0.3), bone.darkened(0.12), bone.darkened(0.25), bone.darkened(0.4)]))
+	b.draw_polygon(PackedVector2Array([Vector2(-70, -84 - o), Vector2(-34, -112 - o), Vector2(34, -112 - o), Vector2(70, -84 - o), Vector2(80, -40 - o), Vector2(58, 18 - o), Vector2(-58, 18 - o), Vector2(-80, -40 - o)]),
+		PackedColorArray([bone.darkened(0.15), bone, bone, bone.darkened(0.15), bone, bone.darkened(0.1), bone.darkened(0.1), bone]))
+	b.draw_polygon(PackedVector2Array([Vector2(-54, 26 + o), Vector2(54, 26 + o), Vector2(30, 84 + o), Vector2(-30, 84 + o)]),
+		PackedColorArray([bone.darkened(0.12), bone.darkened(0.12), bone.darkened(0.3), bone.darkened(0.3)]))
 	for i in 5:
-		var tx := (-30.0 + 22.0 * i) * f
-		b.draw_colored_polygon(PackedVector2Array([Vector2(tx - 9, 14 - o), Vector2(tx + 9, 14 - o), Vector2(tx, 36 - o)]), bone)
-		b.draw_colored_polygon(PackedVector2Array([Vector2(tx - 9, 28 + o), Vector2(tx + 9, 28 + o), Vector2(tx, 6 + o)]), bone.darkened(0.1))
-	for e: Vector2 in [Vector2(36, -44), Vector2(-8, -42)]:
-		var at := Vector2(e.x * f, e.y - o)
-		b.draw_colored_polygon(PackedVector2Array([at + Vector2(-19 * f, -10), at + Vector2(19 * f, 2), at + Vector2(4 * f, 15), at + Vector2(-15 * f, 8)]), Color(0.06, 0.02, 0.04))
-		b.glow(at, 34, 30, Color(red, 0.7))
-		b.draw_circle(at, 5, Color(1.0, 0.75, 0.5))
+		var tx := -44.0 + 22.0 * i
+		b.draw_colored_polygon(PackedVector2Array([Vector2(tx - 10, 14 - o), Vector2(tx + 10, 14 - o), Vector2(tx, 40 - o)]), bone.lightened(0.3))
+		b.draw_colored_polygon(PackedVector2Array([Vector2(tx - 10, 32 + o), Vector2(tx + 10, 32 + o), Vector2(tx, 6 + o)]), bone.lightened(0.1))
 	for s: float in [-1.0, 1.0]:
-		b.draw_line(Vector2(6 * f, -92 - o), Vector2((-20 + 18 * s) * f, 8 - o), Color(red.darkened(0.2), 0.85), 6.0)
+		var at := Vector2(s * 34, -44 - o)
+		b.draw_colored_polygon(PackedVector2Array([at + Vector2(-20, 6 if s > 0.0 else -12), at + Vector2(20, -12 if s > 0.0 else 6), at + Vector2(12, 16), at + Vector2(-12, 16)]), Color(0.06, 0.02, 0.04))
+		for z: float in [-46.0, 46.0]:
+			b.glow_at(Vector3(at.x, at.y, z), 34, Color(red, 0.7))
+			b.ball(Vector3(at.x, at.y, z), Vector3(6, 6, 6), Color(1.0, 0.75, 0.5))
+		b.draw_line(Vector2(s * 12, -108 - o), Vector2(s * 20, 10 - o), red.darkened(0.25), 6.0)
+		# Hörner
+		b.pole(Vector3(s * 52, -92 - o, 0), Vector3(s * 92, -150 - o, 12), 13.0, bone.darkened(0.3))
+		b.pole(Vector3(s * 92, -150 - o, 12), Vector3(s * 84, -196 - o, 20), 7.0, bone.darkened(0.45))

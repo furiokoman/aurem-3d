@@ -71,11 +71,32 @@ static func strike(player: Node, touches: Callable, dir: float, heavy := false, 
 	for o in _close:
 		if not is_instance_valid(o) or not o.can_use():
 			continue
-		var hit: Rect2 = o.hit_rect()
+		var hit: Rect2 = Deep.box(o.hit_rect(), Deep.z(o), 34.0)
 		if reach.intersects(hit) and touches.call(hit):
-			o.struck(signf(dir) if dir != 0.0 else 1.0, heavy)
+			o.struck(_world_side(dir), heavy)
 	if is_instance_valid(_life):
 		_life.struck(touches, player, reach)
+
+
+## Wohin ein Schlag der laufenden Bahn schiebt, den Weg entlang.
+static func _world_side(dir: float) -> float:
+	var s := signf(dir) if dir != 0.0 else 1.0
+	return s if Deep.flat or Deep.u.x == 0.0 else s * signf(Deep.u.x)
+
+
+## Abstand eines Gegners quer zum Weg.
+func off(e: Node) -> float:
+	return 0.0 if Deep.flat else absf(Deep.z(e) - depth)
+
+
+## Abstand im Raum von einer Stelle über dem Gegenstand.
+func far(e: Node, at: Vector2) -> float:
+	return Vector2(e.hurtbox_rect().get_center().distance_to(at), off(e)).length()
+
+
+## Ring am Boden: so weit reicht es.
+static func ring(b: MeshBrush, r: float, c: Color, w := 5.0, h := 0.0) -> void:
+	b.lathe(Vector3(0, -4.0 - h, 0), [[maxf(r - w, 0.0), 0], [r, -w], [r + w, 0]], c, c)
 
 
 ## Attacks ask many times per second, so what is close by is only looked up
@@ -104,7 +125,7 @@ static func strike_rect(player: Node, r: Rect2, dir: float, heavy := false) -> v
 func struck(dir: float, heavy: bool) -> void:
 	if Net.is_coop():
 		Net.send({"t": "obj", "i": id, "d": dir, "h": heavy})
-	GameFeel.hit_spark(hit_rect().get_center(), dir, GOLD, 1.1)
+	GameFeel.spark_at(self, hit_rect().get_center(), dir, GOLD, 1.1)
 	trigger(dir, heavy)
 
 
@@ -180,6 +201,17 @@ func _paint_glint() -> void:
 	r.position -= global_position
 	var b := MeshBrush.new()
 	b.glow(r.get_center(), maxf(r.size.x, 60.0) * 0.85, maxf(r.size.y, 60.0) * 0.85, Color(GOLD, 0.2))
+	if View.on:
+		b.draw_set_transform(Vector2.ZERO)
+		for i in 3:
+			var a := i * 2.1 + 0.4
+			var c := Vector3(r.get_center().x + cos(a) * r.size.x * 0.55, r.position.y + r.size.y * (0.12 + 0.36 * i), sin(a) * maxf(r.size.x, 50.0) * 0.55)
+			var s := 9.0 - i
+			for d: Vector3 in [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]:
+				for q: float in [-1.0, 1.0]:
+					b.pole(c, c + d * s * q, 1.8, Color(1, 0.95, 0.75))
+		b.commit(_glint)
+		return
 	for p: Vector2 in [Vector2(0.08, 0.12), Vector2(0.95, 0.3), Vector2(0.3, 0.92)]:
 		var at := r.position + r.size * p
 		var s := 7.0 if p.y < 0.2 else 5.0

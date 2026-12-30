@@ -11,6 +11,7 @@ var _left := HITS
 var _dir := -1.0            # from the wall into the room
 var _shape: CollisionShape2D
 var _cover: Node2D
+var _chest_art: Node2D
 var _break_t := -1.0
 var _opened := false
 var _open_t := 0.0
@@ -20,6 +21,10 @@ func _ready() -> void:
 	super()
 	z_index = -1
 	_dir = -1.0 if look == "left" else 1.0
+	set_meta("relief", "walls")
+	_chest_art = Paint.new()
+	_chest_art.draw.connect(_paint_chest)
+	add_child(_chest_art)
 	var body := StaticBody2D.new()
 	body.collision_layer = Deep.SOLID
 	body.collision_mask = 0
@@ -82,10 +87,10 @@ func _tick(delta: float) -> void:
 	if _opened:
 		if _open_t < 1.0:
 			_open_t += delta
-			redraw()
+			_chest_art.redraw()
 		return
 	var player = get_tree().get_first_node_in_group("player")
-	if player and player.is_alive() and player.global_position.distance_to(global_position + chest()) < 50.0:
+	if player and player.is_alive() and player.global_position.distance_to(global_position + chest()) < 62.0 and off(player) < 80.0:
 		_opened = true
 		Treasure.give(player, global_position + chest(), id, true)
 
@@ -105,54 +110,54 @@ func _paint(b: MeshBrush) -> void:
 		b.draw_colored_polygon(PackedVector2Array([Vector2(nx - 4, -114), Vector2(nx + 4, -114), Vector2(nx, -128)]), Color(1.0, 0.8, 0.4))
 		b.glow(Vector2(nx, -118), 74, 66, Color(1.0, 0.7, 0.35, 0.4))
 	var c := chest()
-	for i in 14:
-		b.draw_circle(c + Vector2(-62 + i * 9.4 + (i % 3) * 2.0, -4 - (i * 7) % 5), 5.0, GOLD.darkened(0.1 * (i % 3)))
+	b.draw_rect(Rect2(c.x - 60, -190, 120, 130), Color(0.55, 0.16, 0.16))
+	b.draw_circle(c + Vector2(0, -128), 30, GOLD.darkened(0.15))
+
+
+func _paint_chest() -> void:
+	var b := MeshBrush.new()
+	var c := chest()
+	for i in 40:
+		var a := i * 2.4
+		var r := 34.0 + (i * 13) % 46
+		b.ball(Vector3(c.x + cos(a) * r, -3.0, sin(a) * r), Vector3(7, 3, 7), GOLD.darkened(0.1 * (i % 3)))
 	Treasure.paint(b, c, _opened, _open_t)
+	b.commit(_chest_art)
 
 
 ## Until the wall falls the room looks like solid earth.
+## Lockeres Mauerwerk quer im Gang; ein wenig Licht fällt hindurch.
 func _paint_cover() -> void:
-	var fade := 1.0 - clampf(_break_t * 2.0, 0.0, 1.0)
-	if fade <= 0.0 and _break_t >= 1.0:
+	if _break_t >= 1.0:
 		return
 	var b := MeshBrush.new()
-	var w := ObjectData.ROOM_W + 10.0
 	var h := _height()
-	var top := ground.darkened(0.05)
-	var low := ground.darkened(0.72)
-	b.grad(Rect2(0.0 if _dir > 0.0 else -w, -h, w, h + 32.0), Color(top.lerp(low, MapGen.SLAB / 260.0), fade), Color(low, fade))
-	b.grad(Rect2(0.0 if _dir > 0.0 else -w, 32.0, w, 80.0), Color(low, fade), Color(low, 0.0))
-	var rocks := RandomNumberGenerator.new()
-	rocks.seed = id * 13 + 1
-	for i in 11:
-		var at := Vector2(_dir * rocks.randf_range(70, w - 45), -rocks.randf_range(6, h - 20))
-		b.rock(at, rocks.randf_range(12, 40), rocks.randf_range(8, 17), Color(ground.lightened(0.13).lerp(low, 1.0 - 0.8 * -at.y / h), fade), rocks)
-	var stone := ground.lerp(edge, 0.35)
+	var half := Deep.HALF + 44.0
+	var stone := ground.lerp(edge, 0.4).lightened(0.05)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id * 71 + 9
+	var rows := int(ceilf(h / 34.0))
+	var cols := 9
+	var k := maxf(_break_t, 0.0)
+	for i in rows:
+		for n in cols:
+			var z0 := -half + 2.0 * half * (n + (0.5 if i % 2 == 1 else 0.0)) / cols
+			var z1 := minf(z0 + 2.0 * half / cols, half)
+			var y0 := -h + i * h / rows
+			var c := stone.darkened(rng.randf_range(0.0, 0.25))
+			if _left > 0:
+				var out := rng.randf_range(0.0, 5.0)
+				b.block(Rect2((0.0 if _dir > 0.0 else -THICK) - out * _dir, y0 + 1, THICK, h / rows - 2), z0 + 1.5, z1 - 1.5, c.lightened(0.1), c)
+			else:
+				var fly := Vector3(_dir * (15.0 + (120.0 + (i * 37 + n * 23) % 90) * k), minf(y0 + 17.0 + 320.0 * k * k, -4.0), (z0 + z1) * 0.5)
+				b.ball(fly, Vector3(15, 14, half / cols) * (1.0 - k * 0.7), c)
 	if _left > 0:
-		# Loose masonry, a shade lighter than the rock around it.
-		var rng := RandomNumberGenerator.new()
-		rng.seed = id * 71 + 9
-		var y := -h
-		var row := 0
-		while y < -2.0:
-			var bh := minf(30.0, -y)
-			var split := 12.0 + (row % 2) * 10.0
-			b.draw_rect(Rect2(0.0 if _dir > 0.0 else -THICK, y, THICK, bh), stone.darkened(0.6))
-			b.draw_rect(Rect2((0.0 if _dir > 0.0 else -THICK) + 1, y + 1, split - 2, bh - 2), stone.darkened(rng.randf_range(0.1, 0.3)))
-			b.draw_rect(Rect2((0.0 if _dir > 0.0 else -THICK) + split, y + 1, THICK - split - 1, bh - 2), stone.darkened(rng.randf_range(0.1, 0.3)))
-			y += 30.0
-			row += 1
-		for i in 3 + (HITS - _left) * 3:
-			var p := Vector2(_dir * rng.randf_range(4, THICK - 4), -rng.randf_range(40, h - 10))
-			for k in 4:
-				var q := Vector2(_dir * clampf(absf(p.x) + rng.randf_range(-12, 12), 2.0, THICK - 2.0), p.y + rng.randf_range(10, 22))
-				b.draw_line(p, q, Color(0.02, 0.01, 0.03, 0.95), 3.4 - k * 0.6)
+		for i in 10 + (HITS - _left) * 9:
+			var p := Vector3(-_dir * 5.0, -rng.randf_range(20, h - 10), rng.randf_range(-Deep.HALF, Deep.HALF))
+			for n in 3:
+				var q := p + Vector3(0, rng.randf_range(4, 22), rng.randf_range(-20, 20))
+				b.pole(p, q, 2.4 - n * 0.5, Color(0.04, 0.02, 0.04))
 				p = q
-		# A little light comes through.
-		b.glow(Vector2(_dir * 10.0, -78), 30, 60, Color(1.0, 0.75, 0.35, 0.3))
-	else:
-		var k := _break_t
-		for i in 8:
-			b.draw_set_transform(Vector2(_dir * (15.0 + (90.0 + (i * 37) % 60) * k), -h + 14.0 + i * h / 8.0 + 300.0 * k * k), (i - 3) * k * 2.0)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-15, -12), Vector2(14, -13), Vector2(16, 11), Vector2(-13, 13)]), Color(stone.darkened(0.1 * (i % 3)), 1.0 - clampf(k, 0.0, 1.0)))
+		for i in 5:
+			b.glow_at(Vector3(-_dir * 8.0, -60.0 - (i * 47) % 100, -140.0 + i * 70.0), 46, Color(1.0, 0.75, 0.35, 0.35))
 	b.commit(_cover)

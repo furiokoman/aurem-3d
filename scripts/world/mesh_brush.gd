@@ -16,12 +16,21 @@ var _moved := false
 ## Jede Form einzeln, für 3D (view/solid_brush.gd): [erste Ecke, Anzahl, Art].
 var shapes: Array[PackedInt32Array] = []
 enum { FACE, FAN, GLOW }
+## Körper, die es nur in 3D gibt: [Ecke, Ecke, oben, Seite] und
+## [Anfang, Ende, Radius, Radius, Farbe, Farbe]; px, y nach unten, z quer zum Weg.
+var blocks: Array[Array] = []
+var poles: Array[Array] = []
+var balls: Array[Array] = []
+var lathes: Array[Array] = []
+var tris: Array[Array] = []
+var lamps: Array[Array] = []
+var quads: Array[Array] = []
 
 
 ## Puts everything on the canvas item, once per offset. A repeating backdrop
 ## draws the same shapes several times side by side.
 func commit(ci, offsets: Array = [Vector2.ZERO]) -> void:
-	if _idx.is_empty():
+	if _idx.is_empty() and blocks.is_empty() and poles.is_empty() and balls.is_empty() and lathes.is_empty() and lamps.is_empty():
 		return
 	if "sketch" in ci:
 		if ci.sketch and View.drawing == ci:
@@ -104,6 +113,45 @@ func draw_arc(at: Vector2, r: float, from: float, to: float, n: int, c: Color, w
 		var a := lerpf(from, to, i / float(n - 1))
 		pts.append(at + Vector2(cos(a), sin(a)) * r)
 	draw_polyline(pts, c, w)
+
+
+# -- Körper quer zum Weg --------------------------------------------------------
+
+func block(r: Rect2, z0: float, z1: float, top: Color, side := Color.TRANSPARENT) -> void:
+	blocks.append([Vector3(r.position.x, r.position.y, z0), Vector3(r.end.x, r.end.y, z1), top, side if side.a > 0.0 else top.darkened(0.2)])
+
+
+func pole(a: Vector3, b: Vector3, r: float, c: Color) -> void:
+	poles.append([a, b, r, r, c, c])
+
+
+## Kegel, dessen Spitze verblasst: Flammen, Gischt.
+func flame(at: Vector3, w: float, h: float, c: Color, lean := 0.0, tip := -1.0) -> void:
+	poles.append([at, at + Vector3(lean, -h, 0), w, 0.0, c, Color(c, c.a * maxf(tip, 0.0))])
+
+
+## Freies Dreieck im Raum.
+func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color) -> void:
+	tris.append([a, b, c, ca, cb])
+
+
+## Festes Viereck im Raum, von beiden Seiten zu sehen.
+func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+	quads.append([a, b, c, d, col])
+
+
+func glow_at(at: Vector3, r: float, c: Color) -> void:
+	lamps.append([at, r, c])
+
+
+func ball(at: Vector3, r: Vector3, c: Color) -> void:
+	balls.append([at, r, c])
+
+
+## Drehkörper um eine senkrechte Achse: Ringe [Radius, y], von oben nach unten.
+## Folgt draw_set_transform (die Glocke schwingt).
+func lathe(at: Vector3, rings: Array, c: Color, low := Color.TRANSPARENT) -> void:
+	lathes.append([at, rings, c, low if low.a > 0.0 else c.darkened(0.3), _xf])
 
 
 # -- extras --------------------------------------------------------------------

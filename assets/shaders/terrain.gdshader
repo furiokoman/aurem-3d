@@ -4,6 +4,7 @@ render_mode ambient_light_disabled;
 
 uniform vec4 ground : source_color = vec4(0.16, 0.12, 0.14, 1.0);
 uniform vec4 edge : source_color = vec4(0.45, 0.32, 0.3, 1.0);
+global uniform float night;
 uniform vec4 shade : source_color = vec4(0.42, 0.40, 0.56, 1.0);
 uniform vec4 spark : source_color = vec4(0.0, 0.0, 0.0, 1.0); // Adern der Leere
 uniform float path = 5.0;      // halbe Breite des Wegs in m
@@ -71,7 +72,7 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = c * shade.rgb + glow;
+	EMISSION = c * shade.rgb * (1.0 - night * 0.93) + glow * (1.0 - night * 0.6);
 }
 
 void light() {

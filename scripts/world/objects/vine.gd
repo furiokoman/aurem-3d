@@ -62,8 +62,8 @@ func _physics_process(delta: float) -> void:
 		_speed *= 0.5
 	if not held:
 		_speed += sin(Time.get_ticks_msec() * 0.0011 + id) * 0.12 * delta
-		if _wait <= 0.0 and player.can_hang() and grip().distance_to(player.global_position + Vector2(0, -78)) < GRAB:
-			_speed = clampf(_speed + player.velocity.x / ObjectData.VINE_ROPE * 0.9, -2.7, 2.7)
+		if _wait <= 0.0 and player.can_hang() and Vector2(grip().distance_to(player.global_position + Vector2(0, -78)), 0.0 if Deep.flat else absf(player.depth - depth) * 0.45).length() < GRAB:
+			_speed = clampf(_speed + (player.velocity.x * (1.0 if Deep.flat else player.lane.x)) / ObjectData.VINE_ROPE * 0.9, -2.7, 2.7)
 			player.grab_rope(self)
 	_pump = 0.0
 	redraw()
@@ -74,28 +74,30 @@ func _draw() -> void:
 	var top := _top()
 	var end := grip() - global_position
 	var c := Color(0.27, 0.42, 0.2) if look == "vine" else Color(0.6, 0.48, 0.3)
-	# What it hangs from: a branch, or a beam between two posts far behind.
-	var wood := Color(0.27, 0.19, 0.14).lerp(ground, 0.3)
+	# Ein Ast vom Rand her, oder ein Balken auf zwei Masten neben dem Weg.
+	var wood := Color(0.36, 0.26, 0.19).lerp(ground, 0.2)
+	var w := Deep.HALF + 70.0
 	if look == "vine":
-		b.draw_colored_polygon(PackedVector2Array([top + Vector2(-190, -30), top + Vector2(-60, -14), top + Vector2(130, -6), top + Vector2(-60, 8), top + Vector2(-190, 14)]), wood)
-		for i in 7:
-			b.draw_circle(top + Vector2(-170 + i * 48, -18 - (i % 3) * 9), 30 - (i % 2) * 8, Color(0.12, 0.26, 0.17).lightened(0.04 * (i % 3)))
+		b.pole(Vector3(top.x, top.y - 60, -w - 60.0), Vector3(top.x, top.y - 4, 40), 16.0, wood)
+		b.pole(Vector3(top.x, 300, -w - 90.0), Vector3(top.x, top.y - 90, -w - 60.0), 30.0, wood.darkened(0.1))
+		for i in 9:
+			b.ball(Vector3(top.x + cos(i * 2.1) * 90, top.y - 66 - (i % 3) * 22, -w + 40.0 + i * 38.0), Vector3(70, 42, 62), Color(0.15, 0.36, 0.2).lightened(0.05 * (i % 3)))
 	else:
-		b.grad(Rect2(top.x - 130, top.y - 14, 260, 14), wood.lightened(0.1), wood.darkened(0.3))
 		for s: float in [-1.0, 1.0]:
-			b.draw_line(top + Vector2(s * 120, -8), top + Vector2(s * 60, -130), wood.darkened(0.35), 4.0)
-		b.draw_circle(top + Vector2(0, -4), 9, Color(0.3, 0.3, 0.33))
+			b.pole(Vector3(top.x, 300, s * w), Vector3(top.x, top.y - 20, s * w), 11.0, wood)
+			b.pole(Vector3(top.x, top.y + 70, s * w), Vector3(top.x, top.y - 8, s * (w - 80.0)), 6.0, wood.darkened(0.2))
+		b.pole(Vector3(top.x, top.y - 8, -w - 16.0), Vector3(top.x, top.y - 8, w + 16.0), 10.0, wood.lightened(0.1))
 	var prev := top
 	for i in range(1, 11):
 		var k := i / 10.0
 		# Hangs through a little against the swing.
 		var p := top.lerp(end, k) + Vector2(-_speed * 7.0 * sin(k * PI), 0)
-		b.draw_line(prev, p, c.darkened(0.2 * (i % 2)), 6.0)
+		b.pole(Vector3(prev.x, prev.y, 0), Vector3(p.x, p.y, 0), 4.0, c.lightened(0.1).darkened(0.2 * (i % 2)))
 		if look == "vine" and i % 2 == 0:
 			var s := 1.0 if i % 4 == 0 else -1.0
 			b.draw_colored_polygon(PackedVector2Array([p, p + Vector2(s * 9, -7), p + Vector2(s * 20, 1), p + Vector2(s * 9, 6)]), c.lightened(0.15))
 		prev = p
-	b.draw_circle(end, 9.0, c.lightened(0.2))
+	b.ball(Vector3(end.x, end.y, 0), Vector3.ONE * 11, c.lightened(0.2))
 	b.draw_line(end, end + Vector2(-_speed * 5.0, 22), c, 5.0)
 	if _wait <= 0.0:
 		b.glow(end, 34, 34, Color(1.0, 0.83, 0.4, 0.28))

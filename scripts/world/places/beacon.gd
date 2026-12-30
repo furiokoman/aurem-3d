@@ -27,16 +27,16 @@ func _process(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var m := (x0 + x1) * 0.5
-	var c := Color(0.36, 0.33, 0.4)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(m - 74, y), Vector2(m + 74, y), Vector2(m + 50, y - 34), Vector2(m - 50, y - 34)]), c.darkened(0.45))
-	b.grad(Rect2(m - 30, y - 250, 60, 220), c, c.darkened(0.4))
-	b.draw_rect(Rect2(m - 30, y - 250, 9, 220), c.lightened(0.2))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(m - 92, y - 306), Vector2(m + 92, y - 306), Vector2(m + 46, y - 246), Vector2(m - 46, y - 246)]), c.darkened(0.3))
-	b.draw_rect(Rect2(m - 96, y - 316, 192, 13), c.lightened(0.25))
+	var m := Vector3((x0 + x1) * 0.5, y, 0)
+	var c := Color(0.42, 0.39, 0.47)
+	b.lathe(m, [[52, -34], [76, 0]], c.darkened(0.3))
+	b.lathe(m, [[28, -250], [30, -140], [34, -30]], c, c.darkened(0.35))
+	b.lathe(m, [[98, -318], [98, -304], [48, -246], [28, -240]], c.lightened(0.2), c.darkened(0.35))
+	b.lathe(m + Vector3(0, -319, 0), [[84, 0], [84, 2]], Color(0.16, 0.12, 0.12))
 	var s: Color = MARKS[int(place.mark)]
-	b.glow(Vector2(m, y - 140), 60, 60, Color(s, 0.5))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(m, y - 170), Vector2(m + 18, y - 140), Vector2(m, y - 110), Vector2(m - 18, y - 140)]), s)
+	for q: Vector3 in [Vector3(-32, -140, 0), Vector3(0, -140, 32), Vector3(0, -140, -32), Vector3(32, -140, 0)]:
+		b.ball(m + q, Vector3(7 if q.x != 0.0 else 18, 30, 18 if q.x != 0.0 else 7), s)
+		b.glow_at(m + q * 1.2, 46, Color(s, 0.4))
 
 
 func _paint_fire(b: MeshBrush) -> void:
@@ -45,11 +45,12 @@ func _paint_fire(b: MeshBrush) -> void:
 	var m := Vector2((x0 + x1) * 0.5, y - 314)
 	var s: Color = MARKS[int(place.mark)]
 	b.glow(m + Vector2(0, -70), 420 * _glow, 340 * _glow, Color(1.0, 0.66, 0.3, 0.34 * _glow))
-	for i in 9:
-		var h := (150.0 + 60.0 * sin(_t * 6.0 + i * 1.9)) * _glow * (1.0 - absf(i - 4) * 0.13)
-		_flame(b, m + Vector2((i - 4) * 17.0, 0), 20.0, h, Color(1.0, 0.5, 0.15, 0.85), sin(_t * 4.0 + i) * 14.0)
-	for i in 5:
-		_flame(b, m + Vector2((i - 2) * 18.0, 0), 13.0, (80.0 + 26.0 * sin(_t * 8.0 + i * 2.3)) * _glow, Color(1.0, 0.92, 0.62, 0.95), 0.0)
-	for i in 8:
-		var k := fmod(_t * 0.45 + i * 0.125, 1.0)
-		b.draw_circle(m + Vector2(sin(_t * 1.5 + i * 2.1) * 60.0, -90.0 - k * 300.0), 4.0, Color(s.lightened(0.3), (1.0 - k) * _glow))
+	for i in 13:
+		var r := 58.0 * sqrt(_dice(i * 2.7))
+		var h := (170.0 + 60.0 * sin(_t * 6.0 + i * 1.9)) * _glow * (1.0 - r / 110.0)
+		_flame(b, m + Vector2(cos(i * 2.4) * r, 0), 25.0, h, Color(1.0, 0.5, 0.15, 0.85), sin(_t * 4.0 + i) * 14.0, sin(i * 2.4) * r)
+	for i in 6:
+		_flame(b, m + Vector2(cos(i * 1.05) * 26.0, 0), 16.0, (90.0 + 26.0 * sin(_t * 8.0 + i * 2.3)) * _glow, Color(1.0, 0.92, 0.62, 0.89), 0.0, sin(i * 1.05) * 26.0)
+	for i in 10:
+		var k := fmod(_t * 0.45 + i * 0.1, 1.0)
+		b.ball(Vector3(m.x + sin(_t * 1.5 + i * 2.1) * 60.0, m.y - 90.0 - k * 300.0, cos(_t * 1.2 + i * 1.7) * 60.0), Vector3.ONE * 4.0, Color(s.lightened(0.3), (1.0 - k) * _glow * 0.89))

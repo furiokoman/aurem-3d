@@ -3,6 +3,7 @@ shader_type spatial;
 // wie sehr die Stelle leuchtet (0 = ganz).
 render_mode ambient_light_disabled;
 
+global uniform float night;
 uniform vec4 shade : source_color = vec4(0.42, 0.42, 0.60, 1.0);
 uniform vec4 rim : source_color = vec4(0.55, 0.6, 1.0, 1.0);
 uniform float glow = 1.0;
@@ -30,7 +31,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float r = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = c * shade.rgb + rim.rgb * r * 0.28 * (0.35 + c) + c * base.a * glow + flash.rgb * flash.a * 1.2;
+	EMISSION = (c * shade.rgb + rim.rgb * r * 0.28 * (0.35 + c)) * (1.0 - night * 0.8) + c * base.a * glow + flash.rgb * flash.a * 1.2;
 }
 
 void light() {

@@ -16,7 +16,7 @@ var _things: Node2D
 
 func _build() -> void:
 	_depth = place.depth
-	_layer(0, _paint_shaft)
+	_layer(0, _paint_shaft, "walls")
 	_things = _layer(3, _paint_things)
 
 
@@ -38,16 +38,16 @@ func _physics_process(delta: float) -> void:
 	var c: Vector2 = p.global_position + Vector2(0, -42)
 	for r: Vector3 in place.rocks:
 		var d := c - Vector2(r.x, r.y)
-		if _bump_t <= 0.0 and d.length() < r.z + 24.0:
+		if _bump_t <= 0.0 and Vector2(d.length(), _off(p, _rock_z(r))).length() < r.z + 24.0:
 			_bump_t = 0.45
 			p.velocity = Vector2(signf(d.x if d.x != 0.0 else 1.0) * 460.0, -120.0)
 			_sting(p, BUMP)
 			Sfx.play("hurt", 1.1)
 			GameFeel.shake(5.0)
-			GameFeel.hit_spark(c, 0.0, Color(0.75, 0.5, 1.0), 1.4)
+			GameFeel.spark_at(p, c, 0.0, Color(0.75, 0.5, 1.0), 1.4)
 	var motes: Array = place.motes
 	for i in motes.size():
-		if not _taken.has(i) and c.distance_to(motes[i]) < 62.0:
+		if not _taken.has(i) and c.distance_to(motes[i]) < 62.0 and _off(p, 0.0) < 130.0:
 			_taken[i] = true
 			p.add_energy(4.0)
 			p.heal(p.stats.max_hp * 0.01)
@@ -56,13 +56,18 @@ func _physics_process(delta: float) -> void:
 		_out(p)
 
 
+## Die Brocken verteilen sich quer über den Schacht.
+func _rock_z(r: Vector3) -> float:
+	return 0.0 if Deep.flat else (_dice(r.x * 0.37 + r.y) - 0.5) * 2.0 * (Deep.HALF - r.z)
+
+
 func _out(p: Node2D) -> void:
 	_inside = false
 	p.global_position = Vector2(x1 + 80.0, y - 40.0)
-	p.throw_up(Vector2(240.0, -640.0))
+	p.throw_way(Vector2(240.0, -640.0))
 	Sfx.play("aura", 1.3)
 	GameFeel.shake(6.0)
-	GameFeel.hit_spark(p.global_position, 1.0, Color(0.8, 0.5, 1.0), 2.4)
+	GameFeel.spark_at(p, p.global_position, 1.0, Color(0.8, 0.5, 1.0), 2.4)
 	var cam := get_viewport().get_camera_2d()
 	if cam and cam.has_method("snap"):
 		cam.snap()
@@ -117,29 +122,33 @@ func _paint_things(b: MeshBrush) -> void:
 	var cam := get_viewport().get_camera_2d()
 	var mid := cam.get_screen_center_position().y if cam else y
 	for i in 7:
-		# At the edge: arrows of light that lead down.
+		# Am Rand: Pfeile aus Licht, die hinabführen.
 		var k := fposmod(_t * 0.8 + i / 7.0, 1.0)
-		var at := Vector2((x0 + x1) * 0.5, y + 20 + k * 260)
-		b.draw_polyline(PackedVector2Array([at + Vector2(-26, -14), at, at + Vector2(26, -14)]), Color(0.8, 0.65, 1.0, 0.6 * sin(k * PI)), 5.0)
+		var m := (x0 + x1) * 0.5
+		var c := Color(0.8, 0.65, 1.0, 0.8 * sin(k * PI))
+		for s: float in [-1.0, 1.0]:
+			b.pole(Vector3(m, y + 6 + k * 260, s * 34.0), Vector3(m, y + 20 + k * 260, 0), 4.0, c)
 	for r: Vector3 in place.rocks:
-		if absf(r.y - mid) > 620.0:
+		if absf(r.y - mid) > 900.0:
 			continue
-		var rng := RandomNumberGenerator.new()
-		rng.seed = int(r.x * 3.0 + r.y)
-		b.draw_set_transform(Vector2(r.x, r.y + sin(_t + r.x) * 6.0), _t * (0.25 if int(r.y) % 2 == 0 else -0.25))
-		b.glow(Vector2.ZERO, r.z * 1.6, r.z * 1.6, Color(0.6, 0.3, 0.95, 0.35))
-		b.rock(Vector2.ZERO, r.z, r.z * 0.9, ground.lightened(0.12), rng)
-		b.draw_line(Vector2(-r.z * 0.5, -r.z * 0.2), Vector2(r.z * 0.3, r.z * 0.4), Color(0.75, 0.45, 1.0, 0.8), 3.0)
-		b.draw_set_transform(Vector2.ZERO)
+		var at := Vector3(r.x, r.y + sin(_t + r.x) * 6.0, _rock_z(r))
+		var turn := _t * (0.25 if int(r.y) % 2 == 0 else -0.25) + r.x
+		b.glow_at(at, r.z * 1.7, Color(0.6, 0.3, 0.95, 0.35))
+		var c := ground.lightened(0.2)
+		b.ball(at, Vector3(r.z, r.z * 0.85, r.z * 0.92), c)
+		for k in 4:
+			var a := turn + k * 1.7
+			b.ball(at + Vector3(cos(a) * r.z * 0.55, sin(a * 1.3) * r.z * 0.4, sin(a) * r.z * 0.55), Vector3.ONE * r.z * 0.52, c.darkened(0.08 * k))
+			b.pole(at + Vector3(cos(a), -0.6, sin(a)) * r.z * 0.86, at + Vector3(cos(a + 0.8), 0.5, sin(a + 0.8)) * r.z * 0.9, 2.5, Color(0.8, 0.5, 1.0))
 	var motes: Array = place.motes
 	for i in motes.size():
 		var m: Vector2 = motes[i]
-		if _taken.has(i) or absf(m.y - mid) > 620.0:
+		if _taken.has(i) or absf(m.y - mid) > 1100.0:
 			continue
 		var s := 1.0 + 0.2 * sin(_t * 5.0 + i)
-		b.glow(m, 34 * s, 34 * s, Color(LIGHT, 0.6))
-		b.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -13), m + Vector2(8, 0), m + Vector2(0, 13), m + Vector2(-8, 0)]), Color(0.95, 0.99, 1.0))
+		b.glow(m, 40 * s, 40 * s, Color(LIGHT, 0.6))
+		b.ball(Vector3(m.x, m.y, 0), Vector3(8, 13, 8), Color(0.95, 0.99, 1.0))
 	if _inside:
-		for i in 26:
-			var at := Vector2(x0 + fposmod(i * 131.0, x1 - x0), mid - 480.0 + fposmod(i * 71.0 - _t * 1500.0, 960.0))
-			b.draw_line(at, at + Vector2(0, 70), Color(0.8, 0.75, 1.0, 0.22), 2.0)
+		for i in 46:
+			var at := Vector3(x0 + fposmod(i * 131.0, x1 - x0), mid - 700.0 + fposmod(i * 71.0 - _t * 1500.0, 1400.0), (_dice(i * 1.9) - 0.5) * Deep.HALF * 2.4)
+			b.pole(at, at + Vector3(0, 80, 0), 1.2, Color(0.8, 0.75, 1.0, 0.25))

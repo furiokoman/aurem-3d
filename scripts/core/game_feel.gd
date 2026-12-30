@@ -120,6 +120,13 @@ func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0
 	_add_capped(s, _sparks, MAX_SPARKS)
 
 
+## Funken bei jemandem, in seiner Tiefe.
+func spark_at(n: Node2D, pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
+	var was := Deep.enter_at(pos.x, Deep.z(n), Vector2.RIGHT)
+	hit_spark(pos, direction, color, size)
+	Deep.leave(was)
+
+
 ## Adds a short-lived effect; past `cap` the oldest one is removed, so heavy
 ## fights don't pile up hundreds of nodes that each redraw every frame.
 func _add_capped(node: Node, list: Array[Node], cap: int) -> void:

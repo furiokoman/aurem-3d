@@ -30,13 +30,13 @@ func _tick(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var gold := Color(0.86, 0.64, 0.28)
-	# A bracket: stands on what is below it, or hangs in its ring.
-	b.draw_line(Vector2(0, 24), Vector2(0, 60), gold.darkened(0.5), 7.0)
-	b.draw_line(Vector2(-22, 60), Vector2(22, 60), gold.darkened(0.45), 7.0)
-	b.draw_arc(Vector2.ZERO, 40, 0.0, TAU, 28, gold.darkened(0.35), 5.0)
-	b.draw_set_transform(Vector2.ZERO, _shown)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-12, -34), Vector2(4, -34), Vector2(4, 34), Vector2(-12, 34)]), gold.darkened(0.2))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(4, -32), Vector2(12, -24), Vector2(12, 24), Vector2(4, 32)]), Color(1.0, 0.95, 0.78))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(24, -9), Vector2(39, 0), Vector2(24, 9)]), gold.lightened(0.3))
-	b.draw_set_transform(Vector2.ZERO)
+	var gold := Color(0.93, 0.7, 0.32)
+	b.lathe(Vector3.ZERO, [[8, 40], [9, 54], [26, 60]], gold.darkened(0.35))
+	for i in 20:
+		var a := TAU * i / 20.0
+		var e := TAU * (i + 1) / 20.0
+		b.pole(Vector3(0, sin(a) * 44.0, cos(a) * 44.0), Vector3(0, sin(e) * 44.0, cos(e) * 44.0), 4.0, gold.darkened(0.2))
+	var d := Vector3(cos(_shown), sin(_shown), 0)
+	b.pole(-d * 8.0, d * 3.0, 38.0, gold)
+	b.pole(d * 3.0, d * 6.0, 33.0, Color(1.0, 0.96, 0.82))
+	b.pole(d * 20.0, d * 34.0, 4.0, gold.lightened(0.3))

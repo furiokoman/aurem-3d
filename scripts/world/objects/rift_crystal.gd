@@ -22,7 +22,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 	Sfx.play("aura", 1.5)
 	var at := global_position + Vector2(0, -60)
 	for e in foes():
-		if e.hurtbox_rect().get_center().distance_to(at) < ObjectData.CRYSTAL_RADIUS:
+		if far(e, at) < ObjectData.CRYSTAL_RADIUS:
 			_held.append(e)
 			stun(e, FLOATS + 0.5)
 
@@ -47,7 +47,7 @@ func _slam() -> void:
 	for e in _held:
 		if is_instance_valid(e) and e.ai != e.AI.DEAD:
 			hurt(e, ObjectData.SHARE.crystal, Vector2(0, 900))
-			GameFeel.hit_spark(e.global_position, 0.0, Color(0.75, 0.45, 1.0), 1.4)
+			GameFeel.spark_at(e, e.global_position, 0.0, Color(0.75, 0.45, 1.0), 1.4)
 	_held.clear()
 
 
@@ -55,21 +55,30 @@ func _paint(b: MeshBrush) -> void:
 	var on := 1.0 if _cool <= 0.0 or _lift > 0.0 else 0.35
 	var bob := sin(_t * 1.8) * 5.0 - (14.0 if _lift > 0.0 else 0.0)
 	var c := Color(0.66, 0.4, 1.0)
-	for s: float in [-1.0, 1.0]:
-		b.draw_colored_polygon(PackedVector2Array([Vector2(s * 34, 0), Vector2(s * 12, 0), Vector2(s * 28, -26)]), ground.lightened(0.1))
+	for i in 5:
+		var a := TAU * i / 5.0
+		b.pole(Vector3(cos(a) * 34, 0, sin(a) * 34), Vector3(cos(a) * 24, -24, sin(a) * 24), 7.0, ground.lightened(0.18))
 	b.glow(Vector2(0, -60 + bob), 70, 80, Color(c, 0.35 * on))
-	var at := Vector2(0, -60 + bob)
-	b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(20, -12), at + Vector2(0, 40)]), c.darkened(0.45).lerp(c, on * 0.4))
-	b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(-20, -12), at + Vector2(0, 40)]), c.lerp(Color.WHITE, 0.25 * on).darkened(0.35 * (1.0 - on)))
-	b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(6, -14), at + Vector2(-20, -12)]), Color(0.95, 0.85, 1.0, 0.4 + 0.5 * on))
-	for i in 4:
-		var a := _t * 1.3 + i * TAU / 4.0
-		b.draw_rect(Rect2(at + Vector2(cos(a) * 34 - 3, sin(a) * 9 + 6), Vector2(6, 6)), Color(ground.lightened(0.35), 0.5 + 0.5 * on))
+	var at := Vector3(0, -60 + bob, 0)
+	var turn := _t * 0.7
+	for i in 6:
+		var a := TAU * i / 6.0 + turn
+		var e := TAU * (i + 1) / 6.0 + turn
+		var p := at + Vector3(cos(a) * 22, -12, sin(a) * 22)
+		var q := at + Vector3(cos(e) * 22, -12, sin(e) * 22)
+		var col := c.lerp(Color.WHITE, 0.12 * (i % 3) * on).darkened(0.45 * (1.0 - on))
+		b.quad(at + Vector3(0, -46, 0), p, q, at + Vector3(0, -46, 0), col.lightened(0.2 * on))
+		b.quad(at + Vector3(0, 42, 0), p, q, at + Vector3(0, 42, 0), col.darkened(0.2))
+	for i in 5:
+		var a := _t * 1.3 + i * TAU / 5.0
+		b.ball(at + Vector3(cos(a) * 40, 8 + sin(a * 2.0) * 6, sin(a) * 40), Vector3(5, 4, 5), ground.lightened(0.35))
 	if _lift > 0.0:
 		var r := ObjectData.CRYSTAL_RADIUS
-		for i in 26:
-			var x := -r + r * 2.0 * i / 25.0
+		for i in 46:
+			var d := r * sqrt(fposmod(i * 0.381, 1.0))
 			var y := -fposmod(_t * 340.0 + i * 97.0, 300.0)
-			b.draw_line(Vector2(x, y), Vector2(x, y - 34), Color(c, 0.5), 2.5)
+			var q := Vector3(cos(i * 2.4) * d, y, sin(i * 2.4) * d)
+			b.pole(q, q - Vector3(0, 34, 0), 1.6, Color(c, 0.5))
+		ring(b, r, Color(c, 0.6), 6.0)
 	if _wave < 0.5:
-		b.draw_arc(at, ObjectData.CRYSTAL_RADIUS * _wave * 2.0, 0.0, TAU, 48, Color(c, 1.0 - _wave * 2.0), 6.0)
+		ring(b, ObjectData.CRYSTAL_RADIUS * _wave * 2.0, Color(c, 1.0 - _wave * 2.0), 9.0)

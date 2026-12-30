@@ -10,6 +10,7 @@ var _left := HITS
 var _shape: CollisionShape2D
 var _break_t := -1.0
 var _pieces: Node2D
+var _chest_art: Node2D
 var _opened := false
 var _open_t := 0.0
 
@@ -17,6 +18,7 @@ var _open_t := 0.0
 func _ready() -> void:
 	super()
 	z_index = -1
+	set_meta("relief", "walls")
 	var body := StaticBody2D.new()
 	body.collision_layer = Deep.SOLID
 	body.collision_mask = 0
@@ -30,6 +32,9 @@ func _ready() -> void:
 	# The slab lies over everything, also over someone in the room below.
 	_pieces = Paint.new()
 	_pieces.z_index = 3
+	_chest_art = Paint.new()
+	_chest_art.draw.connect(_paint_chest)
+	add_child(_chest_art)
 	_pieces.draw.connect(_paint_slab)
 	add_child(_pieces)
 
@@ -60,6 +65,7 @@ func trigger(_dir: float, heavy: bool) -> void:
 		GameFeel.shake(6.0)
 		GameFeel.hit_spark(global_position + Vector2(ObjectData.CELLAR_W * 0.5, 0), 0.0, edge, 2.4)
 		redraw()
+		_chest_art.redraw()
 	_pieces.redraw()
 
 
@@ -76,10 +82,10 @@ func _tick(delta: float) -> void:
 	if _opened:
 		if _open_t < 1.0:
 			_open_t += delta
-			redraw()
+			_chest_art.redraw()
 		return
 	var player = get_tree().get_first_node_in_group("player")
-	if player and player.is_alive() and player.global_position.distance_to(global_position + _chest()) < 46.0:
+	if player and player.is_alive() and player.global_position.distance_to(global_position + _chest()) < 60.0 and off(player) < 80.0:
 		_open(player)
 
 
@@ -112,38 +118,47 @@ func _paint(b: MeshBrush) -> void:
 	b.glow(Vector2(34, 58), 110, 90, Color(1.0, 0.65, 0.3, 0.4))
 	b.draw_line(Vector2(26, 74), Vector2(34, 56), Color(0.3, 0.2, 0.14), 5.0)
 	b.draw_colored_polygon(PackedVector2Array([Vector2(28, 58), Vector2(41, 58), Vector2(35, 38)]), Color(1.0, 0.75, 0.35))
-	# The step for the way out (its collision: ObjectData._cellar).
-	b.grad(Rect2(0, d * 0.5, 70, 13), wall.lightened(0.4), wall.lightened(0.12))
-	b.draw_line(Vector2(4, d * 0.5 + 34), Vector2(52, d * 0.5 + 12), wall.lightened(0.15), 6.0)
+
+
+## Stufe zum Hinausklettern (ihre Fläche: ObjectData._cellar) und die Truhe.
+func _paint_chest() -> void:
+	if _left > 0:
+		return
+	var b := MeshBrush.new()
+	var d := ObjectData.CELLAR_DEPTH
+	var wall := edge.darkened(0.3)
+	b.block(Rect2(0, d * 0.5, 70, 13), -Deep.PLANK, Deep.PLANK, wall.lightened(0.2), wall)
 	Treasure.paint(b, _chest(), _opened, _open_t)
+	b.commit(_chest_art)
 
 
 func _paint_slab() -> void:
 	var w := ObjectData.CELLAR_W
+	var half := Deep.HALF + 60.0
 	var b := MeshBrush.new()
-	var stone := edge.darkened(0.42)
+	var stone := edge.darkened(0.25)
 	if _left <= 0:
 		if _break_t >= 1.0:
 			return
-		# It falls in.
-		for i in 7:
+		# Sie stürzt hinab.
+		for i in 24:
 			var k := _break_t
-			var a := 1.0 - k
-			b.draw_set_transform(Vector2(18 + i * w / 7.0, 12 + k * k * 420.0 + (i % 3) * 20.0 * k), (i - 3) * k * 1.4)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-17, -10), Vector2(16, -12), Vector2(19, 9), Vector2(-14, 12)]), Color(stone.lightened(0.05 * (i % 3)), a))
+			var at := Vector3(18 + (i % 6) * w / 6.0, 12 + k * k * 420.0 + (i % 3) * 20.0 * k, -half + (i / 6 + 0.5) * half * 0.5)
+			b.ball(at, Vector3(w / 13.0, 12, half * 0.2) * (1.0 - k * 0.5), stone.lightened(0.05 * (i % 3)))
 		b.commit(_pieces)
 		return
-	b.grad(Rect2(0, 0, w, THICK + 4), stone.lightened(0.05), stone.darkened(0.35))
-	b.draw_rect(Rect2(0, 0, w, 4), edge.lightened(0.1))
-	# Hides the room below as if it were solid ground.
-	b.grad(Rect2(0, THICK + 4, w, ObjectData.CELLAR_DEPTH - THICK), ground.darkened(0.2), ground.darkened(0.6))
-	var crack := Color(0.03, 0.02, 0.04, 0.9)
+	var n := 4
+	for i in n:
+		for k in 5:
+			var z0 := -half + 2.0 * half * k / 5.0
+			b.block(Rect2(i * w / n + 1, (i + k) % 2, w / n - 2, THICK), z0 + 1.5, z0 + 2.0 * half / 5.0 - 1.5, stone.lightened(0.07 * ((i * 3 + k) % 3)), stone.darkened(0.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = id * 77 + 3
-	for i in 5 + (HITS - _left) * 4:
-		var p := Vector2(rng.randf_range(20, w - 20), 0)
-		for k in 4:
-			var q := p + Vector2(rng.randf_range(-20, 20), rng.randf_range(6, 14))
-			b.draw_line(p, q, crack, 3.5 - k * 0.6)
+	for i in 14 + (HITS - _left) * 12:
+		var p := Vector3(rng.randf_range(12, w - 12), -0.5, rng.randf_range(-Deep.HALF, Deep.HALF))
+		for k in 3:
+			var q := p + Vector3(rng.randf_range(-26, 26), 0, rng.randf_range(-26, 26))
+			q.x = clampf(q.x, 4.0, w - 4.0)
+			b.pole(p, q, 2.4 - k * 0.5, Color(0.05, 0.03, 0.06))
 			p = q
 	b.commit(_pieces)

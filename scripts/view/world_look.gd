@@ -40,6 +40,7 @@ var _sky := "roofs"
 var _warped := false
 var _layered := false
 var _theme := {}
+var _sun_full := 1.0
 var _wide := 60.0             # m, wie weit der Boden zu den Seiten reicht
 
 
@@ -77,7 +78,8 @@ func _ready() -> void:
 	add_child(_sun)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_dim(delta)
 	_see_through()
 	if _far == null or not is_instance_valid(View.cam):
 		return
@@ -102,6 +104,21 @@ func _process(_delta: float) -> void:
 
 
 ## Was der Kamera die Sicht auf die Figur nimmt, wird durchsichtig.
+## Wie dunkel es gerade ist (map_zone.gd, "dark").
+var night := 0.0
+var _night_now := -1.0
+
+
+func _dim(delta: float) -> void:
+	var k := move_toward(maxf(_night_now, 0.0), night, delta * 1.2)
+	if k == _night_now:
+		return
+	_night_now = k
+	RenderingServer.global_shader_parameter_set("night", k)
+	_sun.light_energy = _sun_full * (1.0 - k * 0.97)
+	_env.fog_light_energy = 1.0 - k * 0.95
+
+
 func _see_through() -> void:
 	if not is_instance_valid(View.player) or not is_instance_valid(View.cam):
 		return
@@ -183,7 +200,10 @@ func _weather() -> void:
 	var l: Array = LIGHT[_sky]
 	var day := StageData.prologue
 	_sun.light_color = l[0] if not _warped else Color(0.85, 0.6, 1.0)
-	_sun.light_energy = l[1] * (0.62 if day else 1.0)
+	_sun_full = l[1] * (0.62 if day else 1.0)
+	_sun.light_energy = _sun_full
+	night = 0.0
+	_night_now = -1.0
 	_sun.look_at_from_position(l[2], Vector3.ZERO)
 	var shade: Color = l[3]
 	if _warped:
@@ -218,7 +238,8 @@ func _ground_mat(theme: Dictionary, boards := false) -> ShaderMaterial:
 		var g: Color = theme.ground
 		var e: Color = theme.edge
 		if StageData.prologue:
-			g = Color(0.27, 0.46, 0.24)
+			g = Color(0.13, 0.22, 0.10)
+			e = Color(0.34, 0.33, 0.22)
 		m.set_shader_parameter("ground", g.lightened(0.10))
 		m.set_shader_parameter("edge", e if not boards else Color(0.50, 0.40, 0.32))
 		m.set_shader_parameter("shade", _shade())
@@ -894,9 +915,9 @@ func _room(r: Dictionary) -> void:
 	_land.add_child(walls(m))
 
 
-func walls(m: MeshBrush, out := 12.0) -> Node3D:
+func walls(m: MeshBrush, out := 12.0, sides := [-1.0, 1.0]) -> Node3D:
 	var b := SolidBrush.new()
-	for side: float in [-1.0, 1.0]:
+	for side: float in sides:
 		b.at = Transform3D(Basis.IDENTITY, Vector3(0, 0, side * (HALF + out + 30.0) * S))
 		b.most = 26.0
 		b.add(m)
@@ -904,17 +925,20 @@ func walls(m: MeshBrush, out := 12.0) -> Node3D:
 
 
 ## Was ein Knoten mit MeshBrush.commit() abgibt. `relief` am Knoten sagt, wie:
-## fehlt es, wird es ein Körper in der Mitte des Wegs.
+##   ""       ein Körper in der Mitte des Wegs
+##   "walls"  Wände zu beiden Seiten, "left": nur links
+##   "wide"   so breit wie der Weg
+## `half`: feste halbe Dicke, `most`: höchstens so dick.
 func relief(n: Node2D, brush: MeshBrush) -> void:
 	var how: String = n.get_meta("relief", "")
 	var out: Node3D
-	if how == "walls":
-		out = walls(brush)
+	if how == "walls" or how == "left":
+		out = walls(brush, 12.0, [-1.0, 1.0] if how == "walls" else [-1.0])
 	elif how == "none":
 		return
 	else:
 		var b := SolidBrush.new()
-		b.half = float(n.get_meta("half", 0.0))
+		b.half = float(n.get_meta("half", 0.0 if how != "wide" else HALF + 14.0))
 		b.most = float(n.get_meta("most", 60.0))
 		b.add(brush)
 		out = b.bake(solid, light, glow)

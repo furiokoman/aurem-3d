@@ -11,6 +11,7 @@ const R := 86.0
 var _v := 0.0
 var _hit := Vector2.ZERO
 var _at := -1.0
+var _z := 0.0
 var _wait := 5.0
 var _art: Node2D
 var _wind: Node2D
@@ -41,6 +42,7 @@ func _physics_process(delta: float) -> void:
 			_at = 0.0
 			_wait = EVERY
 			_hit = p.global_position + Vector2(p.velocity.x * 0.35, 0.0)
+			_z = clampf(p.depth + p.velocity.x * p.lane.y * 0.35, -Deep.HALF + 20.0, Deep.HALF - 20.0)
 			Sfx.play("warning", 1.2)
 		return
 	var before := _at
@@ -49,12 +51,12 @@ func _physics_process(delta: float) -> void:
 	if before < WARN and _at >= WARN:
 		Sfx.play("explosion", 1.1)
 		GameFeel.shake(5.0)
-		if p and p.global_position.distance_to(_hit) < R and not p.invulnerable:
+		if p and Vector2(p.global_position.distance_to(_hit), _off(p, _z)).length() < R and not p.invulnerable:
 			_sting(p, 0.05)
-			p.throw_up(Vector2(signf(p.global_position.x - _hit.x) * 260.0, -300.0))
+			p.throw_way(Vector2(signf(p.global_position.x - _hit.x) * 260.0, -300.0), clampf(p.depth - _z, -1.0, 1.0) * 120.0)
 			Sfx.play("hurt")
 		for e in get_tree().get_nodes_in_group("enemies"):
-			if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and e.global_position.distance_to(_hit) < R + 20.0:
+			if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and Vector2(e.global_position.distance_to(_hit), _off(e, _z)).length() < R + 20.0:
 				MapObject.hurt(e, 0.3, Vector2(signf(e.global_position.x - _hit.x) * 260.0, -280.0))
 	elif _at > WARN + 0.5:
 		_at = -1.0
@@ -67,30 +69,35 @@ func _paint_wind(b: MeshBrush) -> void:
 		return
 	var c := cam.get_screen_center_position()
 	var k := _v / SPEED
-	for i in 26:
+	for i in 60:
 		var f := 1.2 + 0.9 * fposmod(i * 0.377, 1.0)
-		var px := c.x + 1000.0 - fposmod(MapGen.drift * f + i * 331.0, 2000.0)
-		var py := c.y - 420.0 + fposmod(i * 197.0, 860.0)
+		var px := c.x + 2400.0 - fposmod(MapGen.drift * f + i * 331.0, 4000.0)
+		var py := c.y - 700.0 + fposmod(i * 197.0, 1400.0)
+		var pz := (1.0 if i % 2 == 0 else -1.0) * (Deep.HALF + 160.0 + 900.0 * _dice(i * 2.3))
 		if i % 4 == 0:
-			b.draw_colored_polygon(PackedVector2Array([Vector2(px, py), Vector2(px + 26, py - 14), Vector2(px + 44, py + 6), Vector2(px + 14, py + 20)]), Color(0.32, 0.2, 0.45, 0.8 * k))
+			var r := 24.0 + 30.0 * _dice(i * 5.1)
+			b.ball(Vector3(px, py, pz), Vector3(r, r * 0.7, r), Color(0.36, 0.24, 0.5).lightened(0.1 * (i % 3)))
 		else:
-			b.draw_rect(Rect2(px, py, 90.0 * f, 3), Color(0.8, 0.7, 1.0, 0.22 * k))
+			b.pole(Vector3(px, py, pz), Vector3(px + 200.0 * f * k, py, pz), 2.5, Color(0.8, 0.7, 1.0, 0.4 * k))
 
 
 func _paint(b: MeshBrush) -> void:
 	if _at < 0.0:
 		return
+	var foot := Vector3(_hit.x, _hit.y, _z)
 	if _at < WARN:
 		var k := _at / WARN
-		b.draw_rect(Rect2(_hit.x - R, _hit.y - 4, R * 2.0, 6), Color(0.85, 0.6, 1.0, 0.3 + 0.6 * k))
-		b.draw_arc(_hit, R * (1.6 - 0.6 * k), PI, TAU, 24, Color(0.85, 0.6, 1.0, 0.2 + 0.6 * k), 4.0)
+		var r := R * (1.6 - 0.6 * k)
+		b.lathe(foot, [[r - 4.0, -3], [r, -8], [r + 4.0, -3]], Color(0.85, 0.6, 1.0, 0.3 + 0.6 * k))
+		b.lathe(foot, [[2, -3], [R, -2]], Color(0.85, 0.6, 1.0, 0.1 + 0.3 * k))
 		if k > 0.7:
 			var u := (k - 0.7) / 0.3
-			var at := _hit + Vector2(620, -700) * (1.0 - u)
-			b.draw_line(at, at + Vector2(150, -170), Color(0.8, 0.5, 1.0, 0.5), 22.0)
-			b.draw_colored_polygon(PackedVector2Array([at + Vector2(-20, 20), at + Vector2(-10, -26), at + Vector2(32, -30), at + Vector2(24, 10)]), Color(0.95, 0.85, 1.0))
+			var at := foot + Vector3(620, -700, 160) * (1.0 - u)
+			b.pole(at, at + Vector3(150, -170, 40), 14.0, Color(0.8, 0.5, 1.0, 0.5))
+			b.ball(at, Vector3(26, 30, 24), Color(0.95, 0.85, 1.0))
 		return
 	var a := 1.0 - (_at - WARN) / 0.5
-	for i in 9:
-		var dir := Vector2.from_angle(-PI * (i + 0.5) / 9.0)
-		b.draw_line(_hit + dir * 30.0 * (2.0 - a), _hit + dir * R * (1.7 - a * 0.7), Color(0.92, 0.75, 1.0, a), 7.0)
+	for i in 14:
+		var t := TAU * i / 14.0
+		var dir := Vector3(cos(t) * 0.8, -0.35 - 0.6 * _dice(i * 3.1), sin(t) * 0.8)
+		b.pole(foot + dir * 30.0 * (2.0 - a), foot + dir * R * (1.7 - a * 0.7), 5.0, Color(0.92, 0.75, 1.0, a * 0.89))

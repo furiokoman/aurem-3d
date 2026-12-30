@@ -2,6 +2,7 @@ shader_type spatial;
 // Tuschelinie um die Formen aus dem Pinsel.
 render_mode unshaded, cull_front, shadows_disabled, skip_vertex_transform;
 
+instance uniform float fade = 1.0;
 uniform float width = 0.012;
 uniform vec3 hero = vec3(0.0, -9999.0, 0.0);
 varying float a;
@@ -16,7 +17,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (a < 0.98) {
+	if (a * fade < 0.98) {
 		discard;
 	}
 	if (hero.y > -9000.0) {

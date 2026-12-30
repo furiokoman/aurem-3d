@@ -46,8 +46,8 @@ func _build() -> void:
 		ws.position = Vector2(x, y - 610.0)
 		w.add_child(ws)
 		add_child(w)
-	_wall = _layer(-3, _paint_shaft)
-	_layer(-1, _paint_deck)
+	_wall = _layer(-3, _paint_shaft, "walls")
+	_layer(-1, _paint_deck, "", 0.0)
 	_front = _layer(4, _paint_beam)
 
 
@@ -59,8 +59,8 @@ func _physics_process(delta: float) -> void:
 	_v = move_toward(_v, FAST if riding else 0.0, 260.0 * delta)
 	_way += _v * delta
 	_t += delta
-	if _v > 0.0:
-		_wall.redraw()
+	# Das Muster wiederholt sich alle 300 px: die Wand wandert, statt neu zu entstehen.
+	_wall.position.y = fposmod(-_way, 300.0) - 300.0
 	if not riding:
 		if _beam >= 0.0:
 			_beam = -1.0
@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		_hit[p] = true
 		if not p.invulnerable:
 			_sting(p, DAMAGE)
-			p.throw_up(Vector2(-_side * 380.0, -300.0))
+			p.throw_way(Vector2(-_side * 380.0, -300.0))
 			GameFeel.shake(5.0)
 			Sfx.play("hurt")
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -109,12 +109,12 @@ func _beam_mid() -> float:
 
 func _paint_shaft(b: MeshBrush) -> void:
 	var top := y - 1300.0
-	b.grad(Rect2(x0, top, x1 - x0, 2100), Color(0.1, 0.15, 0.19), Color(0.05, 0.09, 0.13))
+	b.grad(Rect2(x0, top - 300.0, x1 - x0, 2700), Color(0.1, 0.15, 0.19), Color(0.05, 0.09, 0.13))
 	var row := 150.0
-	var o := fposmod(-_way, row * 2.0)
+	var o := 0.0
 	var yy := top - row * 2.0 + o
 	var i := 0
-	while yy < y + 800.0:
+	while yy < y + 1100.0:
 		b.draw_rect(Rect2(x0, yy, x1 - x0, 5), Color(0.03, 0.05, 0.07, 0.9))
 		var bx := x0 + (60.0 if i % 2 == 0 else 160.0)
 		while bx < x1:
@@ -131,39 +131,55 @@ func _paint_shaft(b: MeshBrush) -> void:
 		i += 1
 	for rx: float in [_deck.position.x + 40.0, _deck.end.x - 52.0]:
 		b.draw_rect(Rect2(rx, top, 12, 1300), Color(0.36, 0.3, 0.24))
-		var ry := top + fposmod(_way * 0.4, 40.0)
+		var ry := top + 0.0
 		while ry < y:
 			b.draw_line(Vector2(rx, ry), Vector2(rx + 12, ry + 14), Color(0.2, 0.16, 0.13), 3.0)
 			ry += 40.0
 
 
 func _paint_deck(b: MeshBrush) -> void:
-	var c := Color(0.36, 0.28, 0.22)
-	b.grad(Rect2(_deck.position.x - 30, y, _deck.size.x + 60, 44), c, c.darkened(0.45))
-	b.draw_rect(Rect2(_deck.position.x - 30, y, _deck.size.x + 60, 5), Color(0.75, 0.68, 0.55))
-	var x := _deck.position.x - 10.0
-	while x < _deck.end.x + 20.0:
-		b.draw_rect(Rect2(x, y + 5, 3, 24), c.darkened(0.5))
+	var c := Color(0.42, 0.33, 0.26)
+	var w := Deep.HALF + 26.0
+	var a := _deck.position.x - 30.0
+	var e := _deck.end.x + 30.0
+	var x := a
+	var i := 0
+	while x < e - 1.0:
+		var n := minf(52.0, e - x)
+		b.block(Rect2(x + 1, y, n - 2, 30), -w, w, c.lightened(0.08 + 0.05 * (i % 3)), c.darkened(0.3))
 		x += 52.0
+		i += 1
+	b.block(Rect2(a, y + 26, e - a, 20), -w + 10.0, w - 10.0, c.darkened(0.4))
+	var iron := Color(0.42, 0.45, 0.5)
 	for s: float in [-1.0, 1.0]:
-		var rx := _deck.get_center().x + s * (_deck.size.x * 0.5 + 14.0)
-		b.draw_rect(Rect2(rx - 5, y - 110, 10, 110), Color(0.4, 0.42, 0.45))
-		b.draw_rect(Rect2(rx - 5 - (30.0 if s > 0.0 else 0.0), y - 112, 40, 8), Color(0.55, 0.58, 0.6))
-	b.draw_line(Vector2(_deck.position.x, y + 44), Vector2(_deck.get_center().x, y + 130), Color(0.3, 0.32, 0.35), 12.0)
-	b.draw_line(Vector2(_deck.end.x, y + 44), Vector2(_deck.get_center().x, y + 130), Color(0.3, 0.32, 0.35), 12.0)
+		var z := s * (w - 8.0)
+		b.block(Rect2(a, y - 2, e - a, 8), z - 8.0, z + 8.0, Color(0.75, 0.68, 0.55))
+		for k in 7:
+			var px := lerpf(a + 8.0, e - 8.0, k / 6.0)
+			b.pole(Vector3(px, y, z), Vector3(px, y - 62.0, z), 5.0, iron)
+		b.pole(Vector3(a + 8.0, y - 62.0, z), Vector3(e - 8.0, y - 62.0, z), 5.0, iron.lightened(0.15))
+		var rx := a + 8.0 if s < 0.0 else e - 8.0
+		for h: float in [30.0, 62.0]:
+			b.pole(Vector3(rx, y - h, -w + 8.0), Vector3(rx, y - h, w - 8.0), 5.0, iron.lightened(0.15))
+		# Ketten nach oben.
+		for q: float in [a + 8.0, e - 8.0]:
+			b.pole(Vector3(q, y, z), Vector3(q, y - 1300.0, z), 6.0, iron.darkened(0.3))
 
 
 func _paint_beam(b: MeshBrush) -> void:
 	if _beam < 0.0:
 		return
 	var m := _beam_mid()
+	var w := Deep.HALF + 20.0
 	if _beam < WARN:
 		var a := 0.3 + 0.4 * absf(sin(_beam * 12.0))
-		b.grad(Rect2(m - 330, y - 420, 660, 420), Color(1.0, 0.6, 0.3, 0.0), Color(1.0, 0.6, 0.3, 0.2 * a + 0.05))
-		b.draw_rect(Rect2(m - 330, y - 4, 660, 5), Color(1.0, 0.7, 0.35, a))
+		b.block(Rect2(m - 330, y - 420, 660, 420), -w, w, Color(1.0, 0.6, 0.3, 0.01), Color(1.0, 0.6, 0.3, 0.16 * a + 0.04))
+		b.block(Rect2(m - 330, y - 4, 660, 4), -w, w, Color(1.0, 0.7, 0.35, a * 0.8))
 		return
 	var at := _beam_y()
-	var c := Color(0.34, 0.25, 0.2)
-	b.grad(Rect2(m - 330, at - 17, 660, 34), c.lightened(0.2), c.darkened(0.3))
-	b.draw_rect(Rect2(m - 330, at - 17, 660, 5), c.lightened(0.4))
-	b.grad(Rect2(m - 330, at + 17, 660, 120), Color(0.8, 0.85, 0.9, 0.16), Color(0.8, 0.85, 0.9, 0.0))
+	var c := Color(0.4, 0.3, 0.24)
+	for i in 4:
+		b.pole(Vector3(m - 330, at, -w + (i + 0.5) * w * 0.5), Vector3(m + 330, at, -w + (i + 0.5) * w * 0.5), 19.0, c.lightened(0.08 * (i % 2)))
+	for i in 3:
+		b.block(Rect2(m - 260 + i * 230, at - 24, 26, 48), -w, w, c.darkened(0.35))
+	b.block(Rect2(m - 330, at + 20, 660, 130), -w, w, Color(0.8, 0.85, 0.9, 0.16), Color(0.8, 0.85, 0.9, 0.0))

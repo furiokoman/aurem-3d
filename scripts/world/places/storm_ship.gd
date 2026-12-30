@@ -25,7 +25,7 @@ var _on_board := false
 
 func _build() -> void:
 	_layer(-2, _paint_rig)
-	_layer(-1, _paint_hull)
+	_layer(-1, _paint_hull, "wide")
 	_sea = _layer(5, _paint_sea)
 	_rain = _layer(31, _paint_rain)
 
@@ -97,7 +97,7 @@ func _breaker(p: Node2D) -> void:
 		_hit[p] = true
 		if not p.invulnerable:
 			_sting(p, DAMAGE)
-			p.throw_up(Vector2(_dir * 420.0, -330.0))
+			p.throw_way(Vector2(_dir * 420.0, -330.0))
 			p.env_push = _dir * 300.0
 			p.env_push_t = 0.45
 			Sfx.play("hurt")
@@ -110,43 +110,39 @@ func _breaker(p: Node2D) -> void:
 
 
 func _paint_rig(b: MeshBrush) -> void:
-	var wood := Color(0.27, 0.18, 0.13)
-	var sail := Color(0.62, 0.68, 0.7)
-	# Bowsprit and stern lantern
-	b.draw_line(Vector2(x1 - 60, y - 128), Vector2(x1 + 190, y - 270), wood, 14.0)
-	b.draw_line(Vector2(x0 + 40, y - 128), Vector2(x0 - 30, y - 230), wood, 8.0)
-	b.glow(Vector2(x0 - 30, y - 250), 120, 120, Color(1.0, 0.75, 0.35, 0.45))
-	b.draw_rect(Rect2(x0 - 42, y - 268, 24, 34), Color(1.0, 0.82, 0.45))
+	var wood := Color(0.36, 0.25, 0.18)
+	var sail := Color(0.66, 0.73, 0.76)
+	var w := Deep.HALF + 14.0
+	# Bugspriet, Heck mit Laterne.
+	b.pole(Vector3(x1 - 60, y - 20, 0), Vector3(x1 + 210, y - 190, 0), 11.0, wood)
+	b.pole(Vector3(x0 + 10, y - 20, 0), Vector3(x0 - 34, y - 220, 0), 7.0, wood)
+	b.block(Rect2(x0 - 48, y - 256, 28, 36), -14.0, 14.0, Color(1.0, 0.86, 0.5))
+	b.glow(Vector2(x0 - 34, y - 238), 130, 130, Color(1.0, 0.75, 0.35, 0.45))
 	var i := 0
 	for x: float in [x0 + 485.0, x0 + 700.0, x0 + 925.0]:
-		var top := y - (690.0 if i != 1 else 830.0)
-		b.grad(Rect2(x - 11, top, 22, y - top), wood.lightened(0.1), wood.darkened(0.2))
-		for lvl in 2:
-			var sy := top + 60.0 + lvl * 150.0
-			var w := 92.0 + lvl * 22.0
-			b.draw_rect(Rect2(x - w - 12, sy - 6, w * 2.0 + 24, 9), wood.darkened(0.2))
-			# Full of wind, one of them torn.
-			var pts := PackedVector2Array([Vector2(x - w, sy), Vector2(x + w, sy)])
-			for n in range(8, -1, -1):
-				var k := n / 8.0
-				pts.append(Vector2(x - w + w * 2.0 * k + 14.0, sy + 108.0 + sin(k * PI) * 20.0 - (26.0 if (i + lvl + n) % 5 == 0 else 0.0)))
-			b.draw_colored_polygon(pts, sail.darkened(0.12 * lvl + 0.08 * (i % 2)))
-			for n in 3:
-				b.draw_line(Vector2(x - w * 0.5 + n * w * 0.5, sy + 4), Vector2(x - w * 0.5 + n * w * 0.5 + 9, sy + 100), sail.darkened(0.3), 2.0)
-		b.draw_colored_polygon(PackedVector2Array([Vector2(x, top - 4), Vector2(x + 58, top + 8), Vector2(x, top + 22)]), Color(0.65, 0.16, 0.16))
-		for s: float in [-1.0, 1.0]:
-			b.draw_line(Vector2(x, top + 30), Vector2(x + s * 190.0, y - 30), Color(0.12, 0.1, 0.1), 2.0)
+		var h := 690.0 if i != 1 else 830.0
+		_mast(b, x, h, wood, sail.darkened(0.08 * (i % 2)))
+		b.quad(Vector3(x, y - h - 4, 0), Vector3(x + 60, y - h + 6, 10), Vector3(x + 56, y - h + 18, 8), Vector3(x, y - h + 24, 0), Color(0.75, 0.2, 0.2))
 		i += 1
-	# Cabins under the raised decks.
+	# Kajüten unter den erhöhten Decks: links und rechts, der Gang bleibt frei.
 	for a: float in [x0 + 20.0, x0 + 1050.0]:
-		b.grad(Rect2(a + 8, y - 110, 314, 110), Color(0.34, 0.22, 0.15), Color(0.2, 0.13, 0.1))
-		for n in 9:
-			b.draw_rect(Rect2(a + 20 + n * 35, y - 110, 3, 110), Color(0.13, 0.08, 0.07))
-		for n in 3:
-			var at := Vector2(a + 62 + n * 96, y - 62)
-			b.glow(at, 52, 46, Color(1.0, 0.7, 0.3, 0.35))
-			b.draw_circle(at, 15, Color(0.6, 0.42, 0.22))
-			b.draw_circle(at, 11, Color(1.0, 0.8, 0.45))
+		for s: float in [-1.0, 1.0]:
+			var z := s * (Deep.PLANK + 4.0)
+			var z2 := s * (w - 6.0)
+			b.block(Rect2(a + 8, y - 112, 314, 112), minf(z, z2), maxf(z, z2), Color(0.44, 0.3, 0.2), Color(0.38, 0.25, 0.17))
+			for n in 6:
+				b.block(Rect2(a + 20 + n * 56, y - 112, 6, 112), minf(z - s * 4.0, z), maxf(z - s * 4.0, z), Color(0.2, 0.13, 0.1))
+			for n in 3:
+				var at := Vector3(a + 78 + n * 96, y - 62, z - s * 4.0)
+				b.ball(at, Vector3(17, 17, 5), Color(0.66, 0.47, 0.25))
+				b.ball(at - Vector3(0, 0, s * 3.0), Vector3(12, 12, 4), Color(1.0, 0.84, 0.5))
+				b.glow_at(at - Vector3(0, 0, s * 12.0), 56, Color(1.0, 0.7, 0.3, 0.35))
+	for s: float in [-1.0, 1.0]:
+		var z := s * (w - 4.0)
+		for n in 12:
+			var px := lerpf(x0 + 6.0, x1 - 6.0, n / 11.0)
+			b.pole(Vector3(px, y, z), Vector3(px, y - 46, z), 5.0, wood)
+		b.pole(Vector3(x0, y - 46, z), Vector3(x1, y - 46, z), 6.0, wood.lightened(0.25))
 
 
 func _paint_hull(b: MeshBrush) -> void:
@@ -168,45 +164,47 @@ func _paint_hull(b: MeshBrush) -> void:
 
 
 func _paint_sea(b: MeshBrush) -> void:
-	var c := Color(0.08, 0.24, 0.32)
-	var a := x0 - 190.0
-	var e := x1 + 190.0
-	for row in 2:
-		var pts := []
-		var n := 44
-		for i in n + 1:
-			var x := lerpf(a, e, i / float(n))
-			pts.append(Vector2(x, y + 98.0 + row * 34.0 + sin(x * 0.012 + _t * (1.9 - row * 0.5) + row * 2.0) * 17.0 + sin(x * 0.031 - _t * 2.3) * 7.0))
-		var top := Color(c.lightened(0.12 - row * 0.06), 0.88)
-		for i in n:
-			b.draw_polygon(PackedVector2Array([pts[i], pts[i + 1], Vector2(pts[i + 1].x, y + 900.0), Vector2(pts[i].x, y + 900.0)]), PackedColorArray([top, top, c.darkened(0.6), c.darkened(0.6)]))
-			b.draw_line(pts[i], pts[i + 1], Color(0.75, 0.92, 0.97, 0.75 - row * 0.3), 4.0)
+	# Hohe See zu beiden Seiten: Wellenkämme, die am Rumpf entlangrollen.
+	var c := Color(0.12, 0.34, 0.44)
+	for i in 30:
+		var s := 1.0 if i % 2 == 0 else -1.0
+		var x := x0 - 260.0 + fposmod(i * 131.0 + _t * 60.0, x1 - x0 + 520.0)
+		var z := s * (Deep.HALF + 120.0 + 430.0 * _dice(i * 1.9))
+		var k := 0.5 + 0.5 * sin(_t * 1.6 + i * 2.3)
+		b.ball(Vector3(x, y + 118.0, z), Vector3(130, 18.0 + 52.0 * k, 58), c.lightened(0.05 * (i % 3)))
+		b.ball(Vector3(x + 10.0, y + 104.0 - 48.0 * k, z), Vector3(74, 9, 20), Color(0.86, 0.97, 1.0, 0.85 * k))
+	var w := Deep.HALF + 24.0
 	var k := fmod(MapClock.now(), CYCLE) - (CYCLE - SWEEP)
 	if k > -WARN and k < 0.0:
-		# Spray where it will come from.
+		# Gischt dort, wo er kommt.
 		var side := x0 if _dir > 0.0 else x1
 		var g := 1.0 + k / WARN
-		for i in 12:
-			b.draw_circle(Vector2(side + sin(i * 2.4) * 60.0, y + 20.0 - g * (40.0 + (i % 5) * 34.0)), 5.0 + (i % 3) * 4.0, Color(0.85, 0.96, 1.0, 0.75 * g))
+		for i in 26:
+			b.ball(Vector3(side + sin(i * 2.4) * 60.0, y + 20.0 - g * (40.0 + (i % 5) * 34.0), -w + 2.0 * w * i / 25.0), Vector3.ONE * (7.0 + (i % 3) * 5.0), Color(0.85, 0.96, 1.0, 0.75 * g))
 	if is_finite(_front):
-		var f := Vector2(_front, y)
-		var pts := PackedVector2Array([f + Vector2(-_dir * 330, 0), f + Vector2(-_dir * 210, -46), f + Vector2(-_dir * 90, -88), f + Vector2(-_dir * 10, -HEIGHT - 14),
-			f + Vector2(_dir * 42, -HEIGHT + 2), f + Vector2(_dir * 58, -HEIGHT + 30), f + Vector2(_dir * 26, -HEIGHT + 34), f + Vector2(_dir * 14, -40), f + Vector2(_dir * 34, 0)])
-		b.draw_colored_polygon(pts, Color(0.2, 0.5, 0.6, 0.86))
-		b.draw_polyline(pts.slice(0, 7), Color(0.92, 0.99, 1.0, 0.95), 7.0)
-		for i in 14:
-			b.draw_circle(f + Vector2(_dir * (30.0 + 18.0 * sin(i * 3.1 + _t * 20.0)) - _dir * i * 9.0, -HEIGHT + 24.0 - absf(sin(i * 1.7 + _t * 15.0)) * 44.0), 4.0 + (i % 3) * 3.0, Color(0.93, 0.99, 1.0, 0.8))
+		# Der Brecher, so breit wie das Schiff.
+		const N := 9
+		var shape := [Vector2(-330, 0), Vector2(-210, -46), Vector2(-90, -88), Vector2(-10, -HEIGHT - 14), Vector2(42, -HEIGHT + 2), Vector2(58, -HEIGHT + 30), Vector2(26, -HEIGHT + 34), Vector2(14, -40), Vector2(34, 0)]
+		var deep := Color(0.16, 0.45, 0.56, 0.88)
+		for i in shape.size() - 1:
+			var p: Vector2 = shape[i]
+			var q: Vector2 = shape[i + 1]
+			var col := deep.lightened(0.12 * (i % 2)) if i < 3 else Color(0.8, 0.95, 1.0, 0.88)
+			var at := func(v: Vector2, z: float) -> Vector3:
+				return Vector3(_front + _dir * v.x, y + v.y * (0.9 + 0.1 * sin(z * 0.03 + _t * 9.0)), z)
+			for n in N:
+				var z0 := -w + 2.0 * w * n / N
+				var z1 := -w + 2.0 * w * (n + 1) / N
+				b.tri(at.call(p, z0), at.call(q, z0), at.call(q, z1), col, col)
+				b.tri(at.call(p, z0), at.call(q, z1), at.call(p, z1), col, col)
+		for i in 34:
+			b.ball(Vector3(_front + _dir * (30.0 + 18.0 * sin(i * 3.1 + _t * 20.0) - (i % 7) * 9.0), y - HEIGHT + 20.0 - absf(sin(i * 1.7 + _t * 15.0)) * 40.0, -w + 2.0 * w * i / 33.0), Vector3.ONE * (7.0 + (i % 3) * 4.0), Color(0.93, 0.99, 1.0, 0.8))
 
 
 func _paint_rain(b: MeshBrush) -> void:
-	var cam := get_viewport().get_camera_2d()
-	if cam == null:
-		return
-	var view := get_viewport_rect().size / cam.zoom * 1.1
-	var o := cam.get_screen_center_position() - view * 0.5
-	for i in 70:
+	var mid := View.cam._focus / Sketch.S
+	for i in 130:
 		var sp := 1300.0 + (i % 5) * 160.0
-		var at := o + Vector2(fposmod(i * 191.0 - _t * 420.0, view.x), fposmod(i * 137.0 + _t * sp, view.y))
-		b.draw_line(at, at + Vector2(-11, 36), Color(0.78, 0.88, 0.96, 0.32), 2.0)
-	if _flash > 0.0 and not Settings.reduce_flashes:
-		b.draw_rect(Rect2(o, view), Color(0.8, 0.9, 1.0, 0.24 * _flash * _flash))
+		var at := Vector3(mid.x - 800.0 + fposmod(i * 191.0 - _t * 420.0, 1600.0), -mid.y - 560.0 + fposmod(i * 137.0 + _t * sp, 900.0), mid.z + (_dice(i * 1.37) - 0.5) * 1300.0)
+		b.pole(at, at + Vector3(-14, 46, 0), 1.2, Color(0.78, 0.88, 0.96, 0.4))
+	View.veil(self, Color(0.8, 0.9, 1.0, 0.24 * _flash * _flash if not Settings.reduce_flashes else 0.0))

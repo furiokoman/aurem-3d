@@ -965,6 +965,16 @@ func throw_up(v: Vector2) -> void:
 	_squash = Vector2(0.7, 1.35)
 
 
+## Wurf in der Welt: v.x den Weg entlang, side quer dazu.
+func throw_way(v: Vector2, side := 0.0) -> void:
+	var way := Vector2(v.x, side)
+	if Deep.flat or way.length_squared() < 1.0:
+		throw_up(v)
+		return
+	Deep.turn(self, Deep.lane_of(way))
+	throw_up(Vector2(way.length() * (1.0 if lane.dot(way) > 0.0 else -1.0), v.y))
+
+
 func _do_jump(strength: float) -> void:
 	flying = false
 	_thrown = false

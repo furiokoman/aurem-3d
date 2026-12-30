@@ -44,8 +44,5 @@ func _physics_process(delta: float) -> void:
 		_art.redraw()
 
 
-func _paint(b: MeshBrush) -> void:
-	if _flash <= 0.0:
-		return
-	var a := 0.3 * _flash if not Settings.reduce_flashes else 0.1 * _flash
-	b.draw_rect(Rect2(x0, y - 900, x1 - x0, 1000), Color(0.95, 0.85, 0.65, a))
+func _paint(_b: MeshBrush) -> void:
+	View.veil(self, Color(0.95, 0.85, 0.65, (0.3 if not Settings.reduce_flashes else 0.1) * _flash))

@@ -29,7 +29,7 @@ func _build() -> void:
 		_a.append(0.0)
 		_on.append(false)
 	add_child(body)
-	_art = _layer(-1, _paint)
+	_art = _layer(-1, _paint, "", Deep.PLANK)
 	if not place.trail.is_empty():
 		_flies = _layer(4, _paint_flies)
 
@@ -83,6 +83,6 @@ func _paint_flies(b: MeshBrush) -> void:
 	for i in place.trail.size():
 		var v: Vector2 = place.trail[i]
 		for j in 3:
-			var at := v + Vector2(sin(_t * 1.3 + i + j * 2.1) * 26.0, cos(_t * 1.7 + i * 2.0 + j) * 20.0)
-			b.glow(at, 26, 26, Color(0.8, 1.0, 0.5, 0.45))
-			b.draw_circle(at, 3.5, Color(1.0, 1.0, 0.75))
+			var at := Vector3(v.x + sin(_t * 1.3 + i + j * 2.1) * 26.0, v.y + cos(_t * 1.7 + i * 2.0 + j) * 20.0, sin(_t * 0.9 + i * 1.4 + j * 2.6) * 40.0)
+			b.glow_at(at, 26, Color(0.8, 1.0, 0.5, 0.45))
+			b.ball(at, Vector3.ONE * 3.5, Color(1.0, 1.0, 0.75))

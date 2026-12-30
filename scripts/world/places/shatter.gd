@@ -27,7 +27,7 @@ func _build() -> void:
 			_bodies.append(shape)
 	if MapGen.reached(place):
 		_drop(true)
-	_slab = _layer(0, _paint)
+	_slab = _layer(0, _paint, "wide")
 
 
 func _drop(quiet := false) -> void:

@@ -27,6 +27,9 @@ func _ready() -> void:
 	shape.position = rect.size * 0.5
 	shape.one_way_collision = true
 	add_child(shape)
+	var art := Paint.new()
+	art.draw.connect(_paint.bind(art))
+	add_child(art)
 	position = _pos()
 
 
@@ -47,45 +50,44 @@ func _physics_process(delta: float) -> void:
 	position = _pos()
 
 
-func _draw() -> void:
+func _paint(art: Node2D) -> void:
+	var b := MeshBrush.new()
 	var size := rect.size
-	if look == "island":
-		draw_colored_polygon(PackedVector2Array([Vector2(4, size.y), Vector2(size.x - 4, size.y),
-			Vector2(size.x * 0.6, size.y + 46), Vector2(size.x * 0.35, size.y + 34)]), body_color.darkened(0.35))
-		draw_rect(Rect2(Vector2.ZERO, size), body_color)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 5)), edge_color)
-		# A glow below: this one moves.
-		draw_circle(Vector2(size.x * 0.5, size.y + 30), 7.0, Color(0.7, 0.5, 1.0, 0.8))
-		draw_circle(Vector2(size.x * 0.5, size.y + 30), 14.0, Color(0.7, 0.5, 1.0, 0.25))
-		return
-	if look == "shade":
-		# A wide cloth held by two kites
-		for s: float in [0.16, 0.84]:
-			var at := Vector2(size.x * s, -150.0)
-			draw_line(Vector2(size.x * s, 0), at, Color(0.8, 0.7, 0.5), 2.0)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -52), at + Vector2(34, 0), at + Vector2(0, 40), at + Vector2(-34, 0)]), Color(0.8, 0.36, 0.28))
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -52), at + Vector2(34, 0), at + Vector2(0, 40)]), Color(0.93, 0.76, 0.5))
-		var n := 8
-		for k in n:
-			var c := Color(0.72, 0.3, 0.26) if k % 2 == 0 else Color(0.86, 0.7, 0.48)
-			draw_rect(Rect2(size.x * k / n, 0, size.x / n, 20), c)
-			draw_colored_polygon(PackedVector2Array([Vector2(size.x * k / n, 20), Vector2(size.x * (k + 1) / n, 20), Vector2(size.x * (k + 0.5) / n, 38)]), c.darkened(0.3))
-		draw_rect(Rect2(0, 0, size.x, 4), Color(1.0, 0.9, 0.7))
-		return
-	var wood := Color(0.36, 0.27, 0.18)
-	var iron := Color(0.45, 0.47, 0.5)
-	# Chains up to the crane arm (far above, out of sight)
-	for cx in [10.0, size.x - 10.0]:
-		var y := 0.0
-		while y > -900.0:
-			draw_line(Vector2(cx, y), Vector2(cx, y - 10.0), iron, 3.0)
-			y -= 16.0
-	draw_rect(Rect2(Vector2(0, 6), size + Vector2(0, 6)), wood.darkened(0.35))
-	draw_rect(Rect2(Vector2.ZERO, size), wood)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4)), wood.lightened(0.25))
-	draw_rect(Rect2(0, 0, 6, size.y), iron)
-	draw_rect(Rect2(size.x - 6, 0, 6, size.y), iron)
-	var x := 30.0
-	while x < size.x - 10.0:
-		draw_line(Vector2(x, 4), Vector2(x, size.y), wood.darkened(0.3), 2.0)
-		x += 30.0
+	var w := Deep.PLANK
+	match look:
+		"island":
+			for i in 5:
+				var r := 1.0 - i * 0.17
+				b.block(Rect2(size.x * 0.5 * (1.0 - r), size.y - 4.0 + i * 12.0, size.x * r, 13), -w * r, w * r, body_color.darkened(0.08 * i), body_color.darkened(0.12 + 0.07 * i))
+			b.block(Rect2(0, 0, size.x, size.y), -w, w, edge_color, body_color.lightened(0.05))
+			# Leuchtet von unten: diese hier bewegt sich.
+			b.ball(Vector3(size.x * 0.5, size.y + 66, 0), Vector3(12, 20, 12), Color(0.8, 0.62, 1.0))
+			b.glow(Vector2(size.x * 0.5, size.y + 66), 90, 90, Color(0.7, 0.5, 1.0, 0.5))
+		"shade":
+			# Ein breites Tuch, das vier Drachen tragen.
+			var n := 8
+			for k in n:
+				var c := Color(0.8, 0.34, 0.28) if k % 2 == 0 else Color(0.93, 0.78, 0.54)
+				b.block(Rect2(size.x * k / n, 0, size.x / n, 12), -w, w, c.lightened(0.06), c)
+				for z: float in [-w, w]:
+					b.tri(Vector3(size.x * (k + 0.5) / n, 34, z), Vector3(size.x * k / n, 12, z), Vector3(size.x * (k + 1) / n, 12, z), Color(c, 0.89), Color(c, 0.89))
+			for s: float in [0.12, 0.88]:
+				for z: float in [-w + 16.0, w - 16.0]:
+					var at := Vector3(size.x * s, -170.0, z)
+					b.pole(Vector3(size.x * s, 0, z), at, 1.6, Color(0.8, 0.7, 0.5))
+					b.quad(at + Vector3(0, -52, 0), at + Vector3(12, 0, -34), at + Vector3(0, 44, 0), at + Vector3(12, 0, 34), Color(0.93, 0.5, 0.34))
+					b.pole(at + Vector3(0, -52, 0), at + Vector3(0, 44, 0), 2.0, Color(0.5, 0.36, 0.22))
+		_:
+			var wood := Color(0.46, 0.35, 0.24)
+			var iron := Color(0.5, 0.52, 0.56)
+			var n := maxi(4, int(size.x / 28.0))
+			for i in n:
+				b.block(Rect2(i * size.x / n + 1.0, 0, size.x / n - 2.0, size.y), -w, w, wood.lightened(0.12 + 0.05 * (i % 3)), wood)
+			for z: float in [-w + 14.0, w - 14.0]:
+				b.block(Rect2(-4, size.y - 2, size.x + 8, 9), z - 7.0, z + 7.0, iron, iron.darkened(0.2))
+				for x: float in [8.0, size.x - 8.0]:
+					b.pole(Vector3(x, 0, z), Vector3(size.x * 0.5, -300, 0), 2.2, iron)
+			# Kette hinauf zum Kran, weit oben.
+			b.pole(Vector3(size.x * 0.5, -300, 0), Vector3(size.x * 0.5, -1300, 0), 3.6, iron)
+			b.ball(Vector3(size.x * 0.5, -300, 0), Vector3(9, 12, 9), iron.lightened(0.1))
+	b.commit(art)

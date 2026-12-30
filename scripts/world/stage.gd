@@ -209,7 +209,8 @@ func _ready() -> void:
 	var amb := Ambient.new()
 	amb.style = String(_theme.get("skyline", "roofs"))
 	add_child(amb)
-	add_child(Foreground.new())
+	if not View.on:
+		add_child(Foreground.new())   # nur im flachen Bild der Tests
 
 
 func _add_solid(r: Rect2, one_way := false) -> void:

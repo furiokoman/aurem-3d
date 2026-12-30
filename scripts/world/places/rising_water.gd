@@ -43,16 +43,17 @@ func _paint(b: MeshBrush) -> void:
 	if _top >= y - 2.0:
 		return
 	var t := MapClock.now()
-	b.grad(Rect2(x0, _top, x1 - x0, minf(420.0, y - _top)), Color(0.2, 0.55, 0.65, 0.34), Color(0.06, 0.24, 0.36, 0.55))
-	if y - _top > 420.0:
-		b.draw_rect(Rect2(x0, _top + 420.0, x1 - x0, y - _top - 420.0), Color(0.06, 0.24, 0.36, 0.55))
-	var x := x0
-	while x < x1 - 1.0:
-		var e := minf(x + 30.0, x1)
-		b.draw_line(Vector2(x, _top + sin(t * 2.2 + x * 0.03) * 4.0), Vector2(e, _top + sin(t * 2.2 + e * 0.03) * 4.0), Color(0.8, 0.96, 1.0, 0.85), 4.0)
-		x += 30.0
+	var w := Deep.HALF + 44.0
+	b.block(Rect2(x0, _top, x1 - x0, y - _top), -w, w, Color(0.2, 0.55, 0.65, 0.5), Color(0.06, 0.24, 0.36, 0.55))
+	var n := int((x1 - x0) / 74.0)
+	for i in n:
+		for k in 3:
+			var x := x0 + (i + 0.5 + 0.3 * sin(k * 2.0 + i)) * 74.0
+			var z := -w + (k + 0.5) * w * 0.66 + 16.0 * sin(t * 1.1 + i * 1.7 + k)
+			var l := 22.0 + 10.0 * sin(t * 1.6 + i + k * 2.0)
+			b.pole(Vector3(x, _top - 1.0, z - l), Vector3(x + 9.0, _top - 1.0, z + l), 2.2, Color(0.85, 0.98, 1.0, 0.75))
 	for i in 26:
 		var bx := x0 + fmod(i * 223.0, x1 - x0)
 		var k := fmod(t * 0.16 + i * 0.137, 1.0)
 		var by := _top + (1.0 - k) * minf(y - _top, 900.0)
-		b.draw_arc(Vector2(bx + sin(t * 2.0 + i) * 9.0, by), 3.0 + i % 4, 0, TAU, 9, Color(0.8, 0.95, 1.0, 0.45), 1.6)
+		b.ball(Vector3(bx + sin(t * 2.0 + i) * 9.0, by, (_dice(i * 3.3) - 0.5) * w * 1.8), Vector3.ONE * (3.0 + i % 4), Color(0.8, 0.95, 1.0, 0.45))

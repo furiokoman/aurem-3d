@@ -17,7 +17,7 @@ var _beam: Node2D
 
 
 func _build() -> void:
-	_layer(-2, _paint_hall)
+	_layer(-2, _paint_hall, "walls")
 	_beam = _layer(4, _paint_beam)
 	_find.call_deferred()
 
@@ -81,9 +81,9 @@ func _physics_process(delta: float) -> void:
 	if _tick >= EVERY:
 		_tick = 0.0
 		for e in get_tree().get_nodes_in_group("enemies"):
-			if e.has_method("shove") and e.ai != e.AI.DEAD and _lit(e.hurtbox_rect()):
+			if e.has_method("shove") and e.ai != e.AI.DEAD and _off(e, 0.0) < 100.0 and _lit(e.hurtbox_rect()):
 				MapObject.hurt(e, SHARE, Vector2(0, -20))
-				GameFeel.hit_spark(e.hurtbox_rect().get_center(), 0.0, LIGHT, 0.7)
+				GameFeel.spark_at(e, e.hurtbox_rect().get_center(), 0.0, LIGHT, 0.7)
 	_beam.redraw()
 
 
@@ -146,5 +146,3 @@ func _paint_hall(b: MeshBrush) -> void:
 	b.draw_rect(Rect2(m + 90, top - 40, x1 + 30 - m - 90, 50), stone.darkened(0.1))
 	b.draw_rect(Rect2(x0 - 40, top - 52, m - 80 - x0 + 40, 14), stone.lightened(0.25))
 	b.draw_rect(Rect2(m + 80, top - 52, x1 + 40 - m - 80, 14), stone.lightened(0.25))
-	b.draw_polygon(PackedVector2Array([Vector2(m - 90, top), Vector2(m + 90, top), Vector2(m + 210, y), Vector2(m - 70, y)]),
-		PackedColorArray([Color(1.0, 0.8, 0.45, 0.4), Color(1.0, 0.8, 0.45, 0.4), Color(1.0, 0.8, 0.45, 0.0), Color(1.0, 0.8, 0.45, 0.0)]))

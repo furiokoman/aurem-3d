@@ -93,9 +93,10 @@ func _draw() -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam == null:
 		return
-	var half := get_viewport_rect().size.x / cam.zoom.x * 0.5 + 80.0
+	var half := 1700.0
 	var cx := cam.get_screen_center_position().x
 	var t := MapClock.now()
+	var m := MeshBrush.new()
 	for g: Dictionary in MapGen.current.get("ground", []):
 		var a := maxf(float(g.x0), cx - half)
 		var b := minf(float(g.x1), cx + half)
@@ -108,18 +109,20 @@ func _draw() -> void:
 		if b <= a or g.has("look"):
 			continue
 		var gy: float = g.get("lid", g.y)
+		var w := Deep.HALF + 60.0
+		var n := int((b - a) / 60.0)
 		if _level <= 0.0:
-			# Warning: thin ripples creep over the ground.
-			var wx := ceilf(a / 60.0) * 60.0
-			while wx < b - 24.0:
-				pen_line(Vector2(wx + sin(t * 3.0 + wx) * 6.0, gy - 3), Vector2(wx + 24.0 + sin(t * 3.0 + wx) * 6.0, gy - 3), Color(0.7, 0.9, 1.0, 0.6), 2.0)
-				wx += 60.0
+			# Warnung: dünne Wellen kriechen über den Boden.
+			for i in n * 3:
+				var x := a + (i / 3 + 0.5) * 60.0 + sin(t * 3.0 + i) * 10.0
+				var z := -w + (i % 3 + 0.5) * w * 0.66 + sin(i * 2.1) * 40.0
+				m.pole(Vector3(x, gy - 3, z - 26), Vector3(x + 8, gy - 3, z + 26), 2.0, Color(0.75, 0.93, 1.0, 0.7))
 			continue
 		var top := gy - DEPTH * _level
-		pen_rect(Rect2(a, top, b - a, gy - top), Color(0.15, 0.4, 0.55, 0.42))
-		pen_rect(Rect2(a, top, b - a, 4), Color(0.75, 0.92, 1.0, 0.7))
-		var wx2 := ceilf(a / 54.0) * 54.0
-		while wx2 < b - 20.0:
-			var bob := sin(t * 2.4 + wx2 * 0.05) * 3.0
-			pen_line(Vector2(wx2, top + 12 + bob), Vector2(wx2 + 22, top + 12 + bob), Color(0.8, 0.95, 1.0, 0.35), 2.0)
-			wx2 += 54.0
+		m.block(Rect2(a, top, b - a, gy - top), -w, w, Color(0.2, 0.52, 0.66, 0.55), Color(0.1, 0.32, 0.46, 0.5))
+		for i in n * 3:
+			var x := a + (i / 3 + 0.5) * 60.0 + sin(i * 1.7) * 20.0
+			var z := -w + (i % 3 + 0.5) * w * 0.66 + 14.0 * sin(t * 1.4 + i)
+			var l := 18.0 + 10.0 * sin(t * 2.0 + i * 1.3)
+			m.pole(Vector3(x, top - 1, z - l), Vector3(x + 7, top - 1, z + l), 2.2, Color(0.88, 0.98, 1.0, 0.75))
+	m.commit(self)

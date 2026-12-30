@@ -42,10 +42,8 @@ func _process(delta: float) -> void:
 	_veil.redraw()
 
 
-func _paint(b: MeshBrush) -> void:
-	if _a <= 0.0 and _flash <= 0.0:
-		return
-	var box := Rect2(x0, y - 2400, x1 - x0, 3600)
-	b.draw_rect(box, Color(0.12, 0.02, 0.3, 0.3 * _a))
+func _paint(_b: MeshBrush) -> void:
+	var c := Color(0.12, 0.02, 0.3, 0.3 * _a)
 	if _flash > 0.0 and not Settings.reduce_flashes:
-		b.draw_rect(box, Color(0.85, 0.7, 1.0, 0.28 * _flash))
+		c = c.lerp(Color(0.85, 0.7, 1.0, 0.35), _flash)
+	View.veil(self, c)

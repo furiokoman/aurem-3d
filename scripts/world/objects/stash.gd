@@ -44,7 +44,7 @@ func _tick(delta: float) -> void:
 			redraw()
 		return
 	var player = get_tree().get_first_node_in_group("player")
-	if player and player.is_alive() and player.global_position.distance_to(global_position) < 55.0:
+	if player and player.is_alive() and Deep.dist(player, self) < 62.0:
 		_opened = true
 		Treasure.give(player, global_position, id, true)
 
@@ -53,11 +53,15 @@ func _paint(b: MeshBrush) -> void:
 	if _left <= 0:
 		Treasure.paint(b, Vector2.ZERO, _opened, _open_t)
 		return
-	var rng := RandomNumberGenerator.new()
-	rng.seed = id + 5
-	var c := ground.lightened(0.2)
-	for p: Vector2 in [Vector2(-26, -20), Vector2(24, -22), Vector2(-4, -52), Vector2(2, -18)]:
-		b.rock(p, 32, 27, c.darkened(rng.randf() * 0.2), rng)
-	for i in (HITS - _left) * 2 + 2:
-		var at := Vector2(rng.randf_range(-28, 24), rng.randf_range(-62, -26))
-		b.draw_polyline(PackedVector2Array([at, at + Vector2(9, 12), at + Vector2(2, 24)]), c.darkened(0.7), 2.5)
+	var c := ground.lightened(0.28)
+	for i in 9:
+		var a := i * 2.4 + id
+		var low := i < 6
+		var r := 34.0 if low else 15.0
+		b.ball(Vector3(cos(a) * r, -18.0 if low else -48.0, sin(a) * r), Vector3(27, 23, 26), c.darkened(0.07 * (i % 4)))
+	# Risse: je öfter getroffen, desto mehr.
+	for i in (HITS - _left) * 4 + 5:
+		var a := i * 1.7 + id
+		var p := Vector3(cos(a) * 46.0, -44.0, sin(a) * 46.0)
+		b.pole(p, p + Vector3(cos(a + 1.0) * 7.0, 14, sin(a + 1.0) * 7.0), 2.0, c.darkened(0.7))
+		b.glow_at(p, 16, Color(1.0, 0.8, 0.4, 0.4))

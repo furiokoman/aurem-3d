@@ -23,6 +23,7 @@ func _ready() -> void:
 	shape.position = Vector2(0, -1500)
 	_body.add_child(shape)
 	add_child(_body)
+	redraw()
 
 
 func open(burst := false, at_once := false) -> void:
@@ -45,27 +46,36 @@ func open(burst := false, at_once := false) -> void:
 func _process(delta: float) -> void:
 	if _opening and _open < 1.0:
 		_open = minf(1.0, _open + delta * (4.0 if _burst else 1.4))
-	redraw()
+		redraw()
 
 
+## Das Tor steht quer über dem Weg: zwei Pfosten, zwei Dächer übereinander,
+## dazwischen die Schiebetür.
 func _draw() -> void:
-	var red := Color(0.62, 0.2, 0.15)
-	var wood := Color(0.36, 0.25, 0.17)
-	# Door: slides up under the roof, or lies in pieces on the ground.
+	var b := MeshBrush.new()
+	var red := Color(0.72, 0.24, 0.18)
+	var wood := Color(0.44, 0.31, 0.21)
+	var w := Deep.HALF + 20.0
 	if _burst and _open > 0.0:
-		for i in 4:
-			var at := Vector2(30.0 + i * 34.0, -6.0) * _open + Vector2(0, -60.0 * sin(_open * PI))
-			pen_set_transform(at, 0.5 * i + _open * 2.0)
-			pen_rect(Rect2(-22, -5, 44, 9), wood)
-		pen_set_transform(Vector2.ZERO)
+		for i in 9:
+			var k := _open
+			var z := -w * 0.8 + i * w * 0.2
+			var at := Vector3(30.0 + (i * 47) % 110 * k, -7.0 - 60.0 * sin(k * PI) - (1.0 - k) * (20.0 + (i * 53) % 150), z)
+			var turn := Vector3(cos(i * 1.9 + k * 2.0), 0.0, sin(i * 1.9 + k * 2.0)) * 42.0
+			b.pole(at - turn, at + turn, 7.0, wood.darkened(0.08 * (i % 3)))
 	elif _open < 1.0:
 		var top := -H + 26.0
 		var h := (H - 26.0) * (1.0 - _open)
-		pen_rect(Rect2(-13, top, 26, h), wood)
-		for i in int(h / 30.0):
-			pen_rect(Rect2(-13, top + 22.0 + i * 30.0, 26, 3), wood.darkened(0.35))
-	for x in [-HALF, HALF]:
-		pen_rect(Rect2(x - 7, -H, 14, H), red)
-		pen_rect(Rect2(x - 9, -12, 18, 12), red.darkened(0.45))
-	pen_rect(Rect2(-HALF - 14, -H + 22, HALF * 2 + 28, 9), red.darkened(0.15))
-	pen_colored_polygon(PackedVector2Array([Vector2(-HALF - 40, -H - 12), Vector2(HALF + 40, -H - 12), Vector2(HALF + 26, -H + 4), Vector2(-HALF - 26, -H + 4)]), red.darkened(0.3))
+		var n := 12
+		for i in n:
+			var z0 := -w + 2.0 * w * i / n
+			b.block(Rect2(-9, top, 18, h), z0 + 1.5, z0 + 2.0 * w / n - 1.5, wood.darkened(0.07 * (i % 3)))
+		for y: float in [0.22, 0.75]:
+			b.block(Rect2(-13, top + h * y - 7.0, 26, 14), -w, w, wood.darkened(0.45))
+	for s: float in [-1.0, 1.0]:
+		b.pole(Vector3(0, 0, s * w), Vector3(0, -H - 14.0, s * w), 17.0, red)
+		b.pole(Vector3(0, 0, s * w), Vector3(0, -16, s * w), 23.0, Color(0.42, 0.4, 0.42))
+	b.block(Rect2(-9, -H + 20.0, 18, 14), -w - 30.0, w + 30.0, red.darkened(0.12))
+	b.block(Rect2(-17, -H - 16.0, 34, 18), -w - 60.0, w + 60.0, red)
+	b.block(Rect2(-26, -H - 27.0, 52, 11), -w - 78.0, w + 78.0, Color(0.22, 0.2, 0.26))
+	b.commit(self)

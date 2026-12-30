@@ -33,14 +33,29 @@ static func give(player: Node, at: Vector2, id: int, rich: bool) -> void:
 
 
 static func paint(b: MeshBrush, c: Vector2, opened: bool, open_t: float) -> void:
-	var wood := Color(0.45, 0.26, 0.15)
+	var wood := Color(0.55, 0.33, 0.19)
+	var gold := GOLD.darkened(0.12)
 	b.glow(c + Vector2(0, -20), 74, 60, Color(GOLD, 0.35 + 0.25 * float(opened)))
-	b.grad(Rect2(c.x - 27, c.y - 27, 54, 27), wood, wood.darkened(0.35))
-	var lift := minf(open_t * 5.0, 1.0) * 17.0
+	# Offen zum Weg zurück, von wo man kommt.
+	b.block(Rect2(c.x - 20, c.y - 28, 40, 28), -32.0, 32.0, wood, wood.darkened(0.12))
+	for z: float in [-26.0, 0.0, 26.0]:
+		b.block(Rect2(c.x - 21.5, c.y - 28.5, 43, 29), z - 3.0, z + 3.0, gold)
+	var lift := minf(open_t * 5.0, 1.0) if opened else 0.0
+	var hinge := Vector3(c.x + 19.0, c.y - 28.0, 0)
+	const N := 6
+	for i in N:
+		# Gewölbter Deckel, dreht sich um die hintere Kante.
+		var a0 := PI * i / N
+		var a1 := PI * (i + 1) / N
+		var on := func(a: float, z: float) -> Vector3:
+			var p := Vector2(-19.5 - cos(a) * 20.5, -sin(a) * 15.0).rotated(lift * 1.75)
+			return hinge + Vector3(p.x, p.y, z)
+		b.quad(on.call(a0, -32), on.call(a1, -32), on.call(a1, 32), on.call(a0, 32), wood.lightened(0.14 - 0.02 * i))
+		for z: float in [-26.0, 0.0, 26.0]:
+			b.pole(on.call(a0, z), on.call(a1, z), 2.6, gold)
+		for z: float in [-32.0, 32.0]:
+			b.quad(on.call(a0, z), on.call(a1, z), on.call(PI * 0.5, z).lerp(on.call(0.0, z), 0.5), on.call(a0, z), wood)
+	b.block(Rect2(c.x - 24, c.y - 34, 5, 13), -6.0, 6.0, GOLD.lightened(0.2))
 	if opened:
-		b.draw_rect(Rect2(c.x - 24, c.y - 27 - lift, 48, lift), Color(0.12, 0.07, 0.05))
-		b.glow(c + Vector2(0, -30), 60, 46, Color(1, 0.9, 0.5, 0.8 * (1.0 - minf(open_t, 0.8))))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(c.x - 29, c.y - 27 - lift), Vector2(c.x - 22, c.y - 40 - lift), Vector2(c.x + 22, c.y - 40 - lift), Vector2(c.x + 29, c.y - 27 - lift)]), wood.lightened(0.12))
-	for s: float in [-20.0, 14.0]:
-		b.draw_rect(Rect2(c.x + s, c.y - 27, 6, 27), GOLD.darkened(0.3))
-	b.draw_rect(Rect2(c.x - 5, c.y - 30, 10, 12), GOLD)
+		b.block(Rect2(c.x - 17, c.y - 30, 34, 4), -28.0, 28.0, GOLD.lightened(0.15))
+		b.glow(c + Vector2(0, -34), 70, 56, Color(1, 0.9, 0.5, 0.8 * (1.0 - minf(open_t, 0.8))))

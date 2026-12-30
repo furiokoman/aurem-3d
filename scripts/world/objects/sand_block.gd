@@ -64,17 +64,15 @@ func _process(_delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var c := Color(0.82, 0.65, 0.38)
+	var c := Color(0.88, 0.7, 0.42)
+	var w := Deep.HALF + 34.0
 	if _gone >= 0.0:
 		var k := clampf(_gone / 0.7, 0.0, 1.0)
-		for i in 9:
-			var at := Vector2(-30.0 + (i * 29) % 62, -S + (i * 23) % 70 + 90.0 * k * k)
-			b.draw_circle(at, 9.0 * (1.0 - k), Color(c, 1.0 - k))
+		for i in 40:
+			b.ball(Vector3(-30.0 + (i * 29) % 62, minf(-S + (i * 23) % 70 + 90.0 * k * k, -3.0), -w + 2.0 * w * i / 39.0), Vector3.ONE * 13.0 * (1.0 - k), c)
 		return
-	b.grad(Rect2(-S * 0.5, -S, S, S), c, c.darkened(0.28))
-	for i in 5:
-		var y := -S + 9.0 + i * 15.0
-		b.draw_line(Vector2(-S * 0.5 + 5, y + (i * 7) % 5), Vector2(S * 0.5 - 5, y - (i * 5) % 6), c.darkened(0.16), 2.5)
-	b.draw_rect(Rect2(-S * 0.5, -S, S, 4), c.lightened(0.25))
-	b.draw_rect(Rect2(-S * 0.5, -S, 3, S), c.lightened(0.12))
-	b.draw_rect(Rect2(S * 0.5 - 3, -S, 3, S), c.darkened(0.35))
+	for i in 7:
+		var z0 := -w + 2.0 * w * i / 7.0
+		b.block(Rect2(-S * 0.5 + (i * 3) % 4, -S, S - (i * 5) % 6, S), z0 + 1.0, z0 + 2.0 * w / 7.0 - 1.0, c.lightened(0.15), c.darkened(0.05 * (i % 3)))
+	for y: float in [-S * 0.68, -S * 0.34]:
+		b.block(Rect2(-S * 0.5 - 2, y, S + 4, 3), -w, w, c.darkened(0.3))

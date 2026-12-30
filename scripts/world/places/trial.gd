@@ -19,12 +19,13 @@ var _time := 0.0
 var _art: Node2D
 var _bolt := Vector2.ZERO
 var _bolt_t := -1.0
+var _bolt_z := 0.0
 var _bolt_n := -1
 
 
 func _build() -> void:
 	_rule = place.rule
-	_layer(-2, _paint_sign)
+	_layer(-2, _paint_sign, "walls")
 	_art = _layer(3, _paint)
 
 
@@ -35,6 +36,11 @@ func _exit_tree() -> void:
 
 func circle_x() -> float:
 	return lerpf(x0 + 330.0, x1 - 330.0, 0.5 - 0.5 * cos(MapClock.now() * 0.55))
+
+
+## Wo der Kreis aus Licht quer zum Weg steht.
+func circle_z() -> float:
+	return 0.0 if Deep.flat else sin(MapClock.now() * 0.8) * 110.0
 
 
 func _physics_process(delta: float) -> void:
@@ -74,18 +80,19 @@ func _thunder(_delta: float) -> void:
 		_bolt_n = k
 		_bolt_t = 0.0
 		_bolt = Vector2(lerpf(x0 + 220.0, x1 - 220.0, fposmod(sin(k * 78.233 + x0) * 43758.5, 1.0)), y)
+		_bolt_z = 0.0 if Deep.flat else (_dice(k * 31.7 + x1) - 0.5) * 2.0 * (Deep.HALF - 80.0)
 	var before := _bolt_t
 	_bolt_t = t
 	if before < 1.2 and t >= 1.2:
 		Sfx.play("explosion", 1.3)
 		GameFeel.shake(6.0)
 		var p := _me()
-		if p and absf(p.global_position.x - _bolt.x) < 74.0 and not p.invulnerable:
+		if p and Vector2(p.global_position.x - _bolt.x, _off(p, _bolt_z)).length() < 80.0 and not p.invulnerable:
 			_sting(p, 0.06)
-			p.throw_up(Vector2(signf(p.global_position.x - _bolt.x) * 240.0, -320.0))
+			p.throw_way(Vector2(signf(p.global_position.x - _bolt.x) * 240.0, -320.0))
 			Sfx.play("hurt")
 		for e in get_tree().get_nodes_in_group("enemies"):
-			if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and absf(e.global_position.x - _bolt.x) < 84.0 and absf(e.global_position.y - y) < 700.0:
+			if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and Vector2(e.global_position.x - _bolt.x, _off(e, _bolt_z)).length() < 92.0 and absf(e.global_position.y - y) < 700.0:
 				MapObject.hurt(e, 0.34, Vector2(signf(e.global_position.x - _bolt.x) * 200.0, -260.0))
 
 
@@ -95,7 +102,7 @@ func worth(p: Node2D) -> float:
 		"air":
 			return 0.85 if p.is_on_floor() else 1.6
 		"circle":
-			return 1.5 if absf(p.global_position.x - circle_x()) < RADIUS else 0.8
+			return 1.5 if Vector2(p.global_position.x - circle_x(), _off(p, circle_z())).length() < RADIUS else 0.8
 		"combo":
 			var hud: Object = get_tree().current_scene.get("hud")
 			return clampf(0.8 + 0.07 * float(hud.hits() if hud else 0), 0.8, 2.0)
@@ -135,34 +142,45 @@ func _paint_sign(b: MeshBrush) -> void:
 func _paint(b: MeshBrush) -> void:
 	match _rule:
 		"circle":
-			var cx := circle_x()
-			b.draw_polygon(PackedVector2Array([Vector2(cx - 60, y - float(place.h)), Vector2(cx + 60, y - float(place.h)), Vector2(cx + RADIUS, y), Vector2(cx - RADIUS, y)]),
-				PackedColorArray([Color(1, 0.92, 0.6, 0.02), Color(1, 0.92, 0.6, 0.02), Color(1, 0.9, 0.5, 0.24), Color(1, 0.9, 0.5, 0.24)]))
-			b.draw_rect(Rect2(cx - RADIUS, y - 4, RADIUS * 2.0, 5), Color(1.0, 0.94, 0.65, 0.9))
+			var c := Vector3(circle_x(), y, circle_z())
+			b.lathe(c, [[60, -float(place.h)], [RADIUS, 0]], Color(1, 0.92, 0.6, 0.02), Color(1, 0.9, 0.5, 0.2))
+			b.lathe(c, [[RADIUS - 5.0, -3], [RADIUS, -7], [RADIUS + 5.0, -3]], Color(1.0, 0.94, 0.65))
 		"calm":
 			var p := _me()
 			if p:
 				var k: float = clampf(p.get_meta("still", 0.0) / 0.45, 0.0, 1.0)
-				b.draw_arc(p.global_position + Vector2(0, -44), 62.0 - 14.0 * k, -PI * 0.5, -PI * 0.5 + TAU * k, 30, Color(1.0, 0.9, 0.6, 0.35 + 0.5 * floorf(k)), 4.0)
+				var c := Vector3(p.global_position.x, p.global_position.y - 4.0, p.depth)
+				var n := int(28 * k)
+				for i in n:
+					var a := TAU * i / 28.0
+					var e := TAU * (i + 1) / 28.0
+					var r := 70.0 - 18.0 * k
+					b.pole(c + Vector3(cos(a), 0, sin(a)) * r, c + Vector3(cos(e), 0, sin(e)) * r, 3.0, Color(1.0, 0.9, 0.6, 0.35 + 0.5 * floorf(k)))
 		"thunder":
 			if _bolt_t < 0.0 or _bolt_t > 1.6:
 				return
+			var foot := Vector3(_bolt.x, y, _bolt_z)
 			if _bolt_t < 1.2:
 				var k := _bolt_t / 1.2
-				b.draw_rect(Rect2(_bolt.x - 74.0, y - 5, 148, 6), Color(0.7, 0.85, 1.0, 0.25 + 0.6 * k))
-				b.grad(Rect2(_bolt.x - 74.0, y - 230, 148, 230), Color(0.6, 0.8, 1.0, 0.0), Color(0.6, 0.8, 1.0, 0.22 * k))
+				b.lathe(foot, [[76, -3], [80, -7], [84, -3]], Color(0.7, 0.85, 1.0, 0.25 + 0.6 * k))
+				b.lathe(foot, [[80, -250], [80, 0]], Color(0.6, 0.8, 1.0, 0.0), Color(0.6, 0.8, 1.0, 0.24 * k))
 				return
 			var a := 1.0 - (_bolt_t - 1.2) / 0.4
-			var at := Vector2(_bolt.x + 30, y - float(place.h))
+			var at := foot + Vector3(30, -float(place.h), 0)
 			for i in 8:
-				var to := Vector2(_bolt.x + sin(i * 5.1 + _bolt_n) * 34.0 * (1.0 - i / 8.0), y - float(place.h) * (1.0 - (i + 1) / 8.0))
-				b.draw_line(at, to, Color(0.75, 0.88, 1.0, a), 13.0)
-				b.draw_line(at, to, Color(1, 1, 1, a), 5.0)
+				var q := 1.0 - i / 8.0
+				var to := Vector3(_bolt.x + sin(i * 5.1 + _bolt_n) * 34.0 * q, y - float(place.h) * (1.0 - (i + 1) / 8.0), _bolt_z + cos(i * 3.7 + _bolt_n) * 34.0 * q)
+				b.pole(at, to, 8.0, Color(0.75, 0.88, 1.0, a * 0.6))
+				b.pole(at, to, 3.0, Color(1, 1, 1, a))
 				at = to
 			if not Settings.reduce_flashes:
-				b.glow(Vector2(_bolt.x, y - 60), 260, 200, Color(0.7, 0.85, 1.0, 0.5 * a))
+				b.glow_at(foot + Vector3(0, -60, 0), 260, Color(0.7, 0.85, 1.0, 0.5 * a))
 		"swift":
-			# Sand that runs down along the wall.
+			# Sand, der an der Wand hinabrinnt.
 			var k := clampf(1.0 - _time * 0.012 / 0.45, 0.0, 1.0)
-			b.draw_rect(Rect2(x0 + 60, y - 330, 16, 290), Color(0.1, 0.06, 0.05, 0.8))
-			b.draw_rect(Rect2(x0 + 62, y - 42 - 286 * k, 12, 286 * k), Color(1.0, 0.82, 0.45))
+			for s: float in [-1.0, 1.0]:
+				var at := Vector3(x0 + 90, y, s * (Deep.HALF + 10.0))
+				b.lathe(at, [[20, -340], [20, -330]], Color(0.85, 0.64, 0.3))
+				b.lathe(at, [[20, -46], [20, -34]], Color(0.85, 0.64, 0.3))
+				b.lathe(at, [[13, -46 - 282 * k], [13, -46]], Color(1.0, 0.82, 0.45))
+				b.lathe(at, [[17, -330], [17, -46]], Color(0.8, 0.9, 1.0, 0.25))

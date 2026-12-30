@@ -30,11 +30,21 @@ func _tick(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var gold := Color(0.86, 0.64, 0.28)
-	b.grad(Rect2(-7, -60, 14, 60), gold.darkened(0.2), gold.darkened(0.55))
-	b.draw_rect(Rect2(-24, -9, 48, 9), gold.darkened(0.4))
+	var gold := Color(0.93, 0.7, 0.32)
+	b.lathe(Vector3.ZERO, [[14, -12], [28, 0]], gold.darkened(0.35))
+	b.lathe(Vector3.ZERO, [[6, -58], [8, -10]], gold.darkened(0.1), gold.darkened(0.4))
+	for s: float in [-1.0, 1.0]:
+		b.pole(Vector3(0, -56, 0), Vector3(0, -90, s * 32), 3.5, gold)
 	b.glow(Vector2(0, -90), 80, 80, Color(0.7, 0.9, 1.0, 0.4))
-	b.draw_set_transform(Vector2(0, -90), _shown * 0.7)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(26, 0), Vector2(0, 36), Vector2(-26, 0)]), Color(0.75, 0.9, 1.0, 0.95))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(26, 0), Vector2(0, 8)]), Color(1, 1, 1, 0.9))
-	b.draw_set_transform(Vector2.ZERO)
+	var c := Vector3(0, -90, 0)
+	var turn := _shown * 0.7
+	for i in 4:
+		var a := TAU * i / 4.0
+		var e := TAU * (i + 1) / 4.0
+		var on := func(t: float) -> Vector3:
+			var v := Vector2(cos(t) * 27.0, 0).rotated(turn)
+			return c + Vector3(v.x, v.y, sin(t) * 27.0)
+		var up := Vector2(0, -38).rotated(turn)
+		var col := Color(0.78, 0.92, 1.0).lightened(0.12 * i)
+		b.quad(c + Vector3(up.x, up.y, 0), on.call(a), on.call(e), c + Vector3(up.x, up.y, 0), col)
+		b.quad(c - Vector3(up.x, up.y, 0), on.call(a), on.call(e), c - Vector3(up.x, up.y, 0), col.darkened(0.18))

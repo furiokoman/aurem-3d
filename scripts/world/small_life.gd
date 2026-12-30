@@ -67,7 +67,15 @@ func _ready() -> void:
 	_still.draw.connect(_draw_still)
 	add_child(_still)
 	_place(m, rng)
-	_grow_grass(m, rng)
+	if not View.on:   # das Gras der 3D-Welt kommt aus view/world_look.gd
+		_grow_grass(m, rng)
+	for l: Dictionary in lanterns:
+		l["z"] = (Deep.PLANK - 14.0) * (1.0 if int(l.at.x) % 2 == 0 else -1.0)
+	for j: Dictionary in jugs:
+		var high: bool = j.at.y < MapGen.floor_at(j.at.x) - 40.0
+		j["z"] = _across(j.at.x) * (Deep.PLANK - 30.0 if high else Deep.HALF - 40.0)
+	for b: Dictionary in birds:
+		b["z"] = _across(b.at.x * 1.3) * (Deep.PLANK - 24.0)
 
 
 func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -95,6 +103,11 @@ func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
 		if pc.kind in ["walk", "tower", "start"] and rng.randf() < 0.45:
 			var x := rng.randf_range(float(pc.x0) + 80.0, float(pc.x1) - 60.0)
 			_flock(Vector2(x, MapGen.floor_at(x, float(pc.y) - 10.0)), 60.0, rng)
+
+
+## Quer zum Weg, -1 bis 1, für jede Stelle fest.
+static func _across(x: float) -> float:
+	return 0.0 if Deep.flat else fposmod(x * 0.7317, 2.0) - 1.0
 
 
 func _flock(at: Vector2, spread: float, rng: RandomNumberGenerator) -> void:
@@ -152,13 +165,15 @@ func _grow_grass(m: Dictionary, rng: RandomNumberGenerator) -> void:
 func struck(touches: Callable, player: Node, reach: Rect2) -> void:
 	for j: Dictionary in _close_jugs:
 		var box := Rect2(j.at + Vector2(-15, -34), Vector2(30, 34))
+		box = Deep.box(box, j.z, 26.0)
 		if j.t < 0.0 and reach.intersects(box) and touches.call(box):
 			_break(j)
 			player.add_energy(JUG_ENERGY)
 	for l: Dictionary in _close_lanterns:
 		var box := Rect2(l.at + Vector2(-14, 0), Vector2(28, 48))
+		box = Deep.box(box, l.z, 26.0)
 		if reach.intersects(box) and touches.call(box):
-			l.v += player.facing * 6.0
+			l.v += player.facing * (1.0 if player.lane.x >= 0.0 else -1.0) * 6.0
 
 
 ## A piece of the map breaks away with everything on it.
@@ -253,7 +268,8 @@ func _process(delta: float) -> void:
 					walkers.append(n)
 	while feet.size() < 10:
 		feet.append(Vector2(-99999, -99999))
-	_grass_mat.set_shader_parameter("feet", feet)
+	if _grass_mat:
+		_grass_mat.set_shader_parameter("feet", feet)
 	for l: Dictionary in _close_lanterns:
 		for n in walkers:
 			var p: Vector2 = n.global_position
@@ -271,6 +287,7 @@ func _process(delta: float) -> void:
 			if b.t > b.d:
 				var k: float = b.t - b.d
 				b.at += Vector2(b.dir * (150.0 + 60.0 * sin(b.home.x)), -170.0 - 60.0 * minf(k, 2.0)) * delta
+				b.z += signf(b.z + 0.01) * 90.0 * delta
 	redraw()
 
 
@@ -304,65 +321,63 @@ func _draw_mark(b: MeshBrush, k: Dictionary) -> void:
 	var a := clampf((MARK_TIME - k.t) / 4.0, 0.0, 1.0)
 	var r: float = k.r * 0.6
 	var c := Color(0.02, 0.01, 0.02, 0.6 * a)
-	b.draw_polygon(PackedVector2Array([k.at + Vector2(-r, 0), k.at + Vector2(r, 0), k.at + Vector2(r * 0.5, 13), k.at + Vector2(-r * 0.5, 13)]),
-		PackedColorArray([Color(c, 0.0), Color(c, 0.0), c, c]))
-	b.draw_polygon(PackedVector2Array([k.at + Vector2(-r * 0.55, 0), k.at + Vector2(r * 0.55, 0), k.at + Vector2(r * 0.3, 9), k.at + Vector2(-r * 0.3, 9)]), PackedColorArray([c, c, c, c]))
-	for i in 5:
-		var x := (i - 2) * r * 0.3 + sin(k.at.x + i * 7.0) * 8.0
-		b.draw_line(k.at + Vector2(x, 0), k.at + Vector2(x * 1.25, 12 + (i % 2) * 7), c, 2.5)
+	var at := Vector3(k.at.x, k.at.y - 1.2, 0)
+	b.lathe(at, [[2, -0.4], [r * 0.55, -0.2], [r, 0]], c, Color(c, 0.0))
+	for i in 9:
+		var t: float = TAU * i / 9.0 + k.at.x
+		b.pole(at + Vector3(cos(t), 0, sin(t)) * r * 0.2, at + Vector3(cos(t + 0.2), 0, sin(t + 0.2)) * r * (0.7 + 0.3 * (i % 2)), 2.0, c)
 	if k.t < 2.5:
-		b.glow(k.at, r, 12.0, Color(1.0, 0.45, 0.15, 0.4 * (1.0 - k.t / 2.5)))
+		b.glow_at(at, r, Color(1.0, 0.45, 0.15, 0.4 * (1.0 - k.t / 2.5)))
 
 
 func _draw_lantern(b: MeshBrush, l: Dictionary) -> void:
 	var c: Color = LIGHTS[_region]
+	var o := Vector3(0, 0, l.z)
 	b.draw_set_transform(l.at, -l.a)
-	b.draw_line(Vector2.ZERO, Vector2(0, 17), Color(0.1, 0.08, 0.08), 2.0)
-	b.glow(Vector2(0, 29), 46, 46, Color(c, 0.4))
+	b.lathe(o, [[1.2, 0], [1.2, 17]], Color(0.2, 0.16, 0.16))
+	var low: Vector2 = Vector2(0, 30).rotated(-l.a) + l.at
+	b.glow_at(Vector3(low.x, low.y, l.z), 52, Color(c, 0.45))
 	if _region == 4:
-		b.draw_colored_polygon(PackedVector2Array([Vector2(0, 14), Vector2(8, 28), Vector2(0, 46), Vector2(-8, 28)]), c)
-		b.draw_colored_polygon(PackedVector2Array([Vector2(0, 14), Vector2(2, 28), Vector2(-8, 28)]), c.lightened(0.5))
+		b.lathe(o, [[1, 12], [9, 28], [1, 48]], c.lightened(0.25), c)
 	else:
-		b.draw_rect(Rect2(-9, 16, 18, 4), Color(0.12, 0.09, 0.09))
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-7, 20), Vector2(7, 20), Vector2(11, 30), Vector2(-11, 30)]), c)
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-11, 30), Vector2(11, 30), Vector2(7, 40), Vector2(-7, 40)]), c.darkened(0.12))
-		b.draw_rect(Rect2(-4, 22, 8, 16), c.lightened(0.5))
-		b.draw_rect(Rect2(-8, 40, 16, 3), Color(0.12, 0.09, 0.09))
+		b.lathe(o, [[8, 15], [10, 19]], Color(0.2, 0.15, 0.15))
+		b.lathe(o, [[7, 19], [12, 25], [13, 31], [11, 37], [7, 42]], c.lightened(0.3), c.darkened(0.08))
+		b.lathe(o, [[8, 42], [7, 45]], Color(0.2, 0.15, 0.15))
+		b.lathe(o, [[2.5, 45], [2.5, 58]], c.darkened(0.3))
 	b.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_jug(b: MeshBrush, j: Dictionary) -> void:
-	var clay := Color(0.62, 0.4, 0.27) if _region != 4 else Color(0.5, 0.42, 0.66)
+	var clay := Color(0.74, 0.48, 0.32) if _region != 4 else Color(0.6, 0.5, 0.78)
+	var o := Vector3(j.at.x, j.at.y, j.z)
 	if j.t >= 0.0:
-		for i in 6:
-			var v := Vector2((i - 2.5) * 62.0, -150.0 - (i % 3) * 50.0)
-			var p: Vector2 = j.at + Vector2(0, -16) + v * j.t + Vector2(0, 620.0 * j.t * j.t)
+		for i in 10:
+			var t := i * 0.63
+			var p := o + Vector3(cos(t * 2.0) * 150.0 * j.t, -16.0 - (150.0 + (i % 3) * 50.0) * j.t + 620.0 * j.t * j.t, sin(t * 2.0) * 150.0 * j.t)
 			p.y = minf(p.y, j.at.y - 2.0)
-			b.draw_set_transform(p, j.t * (i - 2.5) * 5.0)
-			b.draw_colored_polygon(PackedVector2Array([Vector2(-6, -3), Vector2(5, -5), Vector2(3, 5)]), Color(clay.darkened(0.08 * (i % 3)), 1.0 - j.t))
-		b.draw_set_transform(Vector2.ZERO)
-		b.glow(j.at + Vector2(0, -20 - 60 * j.t), 26, 26, Color(0.45, 0.8, 1.0, 0.7 * (1.0 - j.t)))
+			b.ball(p, Vector3(7, 4, 6) * maxf(0.05, 1.0 - j.t), clay.darkened(0.08 * (i % 3)))
+		b.glow_at(o + Vector3(0, -20 - 60 * j.t, 0), 26, Color(0.45, 0.8, 1.0, 0.7 * (1.0 - j.t)))
 		return
-	var o: Vector2 = j.at
-	b.draw_colored_polygon(PackedVector2Array([o + Vector2(-7, 0), o + Vector2(-13, -11), o + Vector2(-9, -23), o + Vector2(9, -23), o + Vector2(13, -11), o + Vector2(7, 0)]), clay)
-	b.draw_colored_polygon(PackedVector2Array([o + Vector2(-7, 0), o + Vector2(-13, -11), o + Vector2(-9, -23), o + Vector2(-4, -23), o + Vector2(-6, -11), o + Vector2(-2, 0)]), clay.lightened(0.16))
-	b.draw_rect(Rect2(o + Vector2(-6, -29), Vector2(12, 6)), clay.darkened(0.15))
-	b.draw_rect(Rect2(o + Vector2(-8, -32), Vector2(16, 4)), clay.lightened(0.05))
-	b.draw_line(o + Vector2(-11, -14), o + Vector2(11, -14), Color(0.35, 0.65, 0.85), 3.0)
+	b.lathe(o, [[8, -33], [8, -29], [6, -26], [11, -21], [14.5, -12], [12, -4], [8, 0]], clay.lightened(0.1), clay.darkened(0.22))
+	b.lathe(o, [[13.4, -17], [14.8, -14], [14.6, -11]], Color(0.4, 0.72, 0.92))
 
 
 func _draw_bird(b: MeshBrush, d: Dictionary) -> void:
-	var c: Color = BIRDS[_region]
-	var o: Vector2 = d.at
+	var c: Color = BIRDS[_region].lightened(0.08)
+	var o := Vector3(d.at.x, d.at.y, d.z)
 	var f: float = d.dir
 	if d.t > d.d:
-		var wing := sin((d.t + d.d) * 26.0) * 11.0
-		b.draw_colored_polygon(PackedVector2Array([o + Vector2(f * 9, -6), o + Vector2(0, -10), o + Vector2(-f * 11, -5), o + Vector2(0, -3)]), c)
-		b.draw_colored_polygon(PackedVector2Array([o + Vector2(f * 4, -7), o + Vector2(-f * 5, -7), o + Vector2(-f * 4, -7 - wing)]), c.lightened(0.18))
+		var wing := sin((d.t + d.d) * 26.0) * 12.0
+		b.ball(o + Vector3(0, -7, 0), Vector3(9, 4, 4), c)
+		b.ball(o + Vector3(f * 9, -9, 0), Vector3.ONE * 3.4, c)
+		for s: float in [-1.0, 1.0]:
+			b.quad(o + Vector3(f * 5, -8, 0), o + Vector3(-f * 5, -8, 0), o + Vector3(-f * 6, -8 - wing, s * 17), o + Vector3(f * 1, -8 - wing, s * 17), c.lightened(0.18))
 		return
-	# Sitting: pecks now and then.
+	# Sitzt und pickt hin und wieder.
 	var peck := 4.0 if fmod(_t + absf(o.x) * 0.37, 3.1) < 0.35 else 0.0
-	b.draw_colored_polygon(PackedVector2Array([o + Vector2(f * 6, -10), o + Vector2(-f * 3, -11), o + Vector2(-f * 13, -4), o + Vector2(f * 1, -3)]), c)
-	b.draw_circle(o + Vector2(f * 7, -12 + peck), 3.6, c.lightened(0.06))
-	b.draw_line(o + Vector2(f * 10, -12 + peck), o + Vector2(f * 14, -11 + peck), Color(0.9, 0.6, 0.2), 2.0)
-	b.draw_line(o + Vector2(0, -4), o + Vector2(0, 0), Color(0.6, 0.4, 0.2), 1.5)
+	b.ball(o + Vector3(-f * 1, -8, 0), Vector3(8, 5, 5), c)
+	b.pole(o + Vector3(-f * 6, -7, 0), o + Vector3(-f * 14, -4, 0), 2.4, c.darkened(0.15))
+	b.ball(o + Vector3(f * 7, -13 + peck, 0), Vector3.ONE * 4, c.lightened(0.06))
+	b.pole(o + Vector3(f * 10, -13 + peck, 0), o + Vector3(f * 15, -12 + peck, 0), 1.2, Color(0.95, 0.65, 0.25))
+	for s: float in [-2.0, 2.0]:
+		b.pole(o + Vector3(0, -4, s), o + Vector3(0, 0, s), 0.8, Color(0.7, 0.5, 0.3))

@@ -13,12 +13,14 @@ var _body: AnimatableBody2D
 var _piece := {}
 var _hull: Node2D
 var _sea: Node2D
+var _rig: Node2D
 var _was := false
 
 
 func _build() -> void:
 	var own: bool = place.style in ["cog", "raft"]
-	_hull = _layer(-1 if own else -4, _paint_hull)
+	_hull = _layer(-1 if own else -4, _paint_hull, "wide" if own else "walls")
+	_rig = _layer(-1, _paint_rig)
 	_sea = _layer(3, _paint_sea)
 	if not own:
 		return
@@ -61,6 +63,7 @@ func _physics_process(delta: float) -> void:
 		_body.position.y = dip
 		_piece.y = y + dip
 		_hull.position.y = dip
+		_rig.position.y = dip
 	var p := _me()
 	if p and _down > 0.35 and p.is_on_floor():
 		var wet := y + 66.0 - 10.0 if _body else y + float(place.h) - 110.0 * _down
@@ -97,9 +100,6 @@ func _paint_hull(b: MeshBrush) -> void:
 				b.draw_circle(Vector2(bx, y + 44), 27, d.lightened(0.1))
 				b.draw_circle(Vector2(bx, y + 44), 20, c)
 			b.draw_rect(Rect2(x0, y, w, 4), Color(0.72, 0.64, 0.5))
-			for r: Rect2 in place.decks:
-				for lx: float in [r.position.x + 12.0, r.end.x - 22.0]:
-					b.grad(Rect2(lx, r.position.y, 10, y - r.position.y), c, d)
 		"cog":
 			b.draw_polygon(PackedVector2Array([Vector2(x0 - 50, y + 4), Vector2(x1 + 80, y + 4), Vector2(x1 - 10, y + 210), Vector2(x0 + 40, y + 210)]), PackedColorArray([c, c, d, d]))
 			for k in 6:
@@ -110,53 +110,75 @@ func _paint_hull(b: MeshBrush) -> void:
 				b.draw_circle(Vector2(x0 + 60 + k * 110, y + 62), 9, Color(1.0, 0.76, 0.4) if k % 3 else Color(0.1, 0.16, 0.2))
 			b.grad(Rect2(x0, y, w, 14), c.lightened(0.25), c)
 			b.draw_rect(Rect2(x0, y, w, 4), Color(0.76, 0.68, 0.54))
-			# Mast with a torn sail, castles under the side decks
-			b.grad(Rect2(m + 86, y - 560, 20, 560), c.lightened(0.1), c)
-			var sail := Color(0.62, 0.66, 0.66)
-			b.draw_polygon(PackedVector2Array([Vector2(m - 130, y - 530), Vector2(m + 320, y - 530), Vector2(m + 300, y - 300), Vector2(m + 180, y - 330), Vector2(m + 90, y - 262), Vector2(m - 20, y - 330), Vector2(m - 110, y - 296)]),
-				PackedColorArray([sail.darkened(0.3), sail.darkened(0.3), sail.darkened(0.45), sail.darkened(0.4), sail.darkened(0.5), sail.darkened(0.4), sail.darkened(0.45)]))
-			b.draw_rect(Rect2(m - 146, y - 540, 484, 11), c.lightened(0.05))
-			for i in 2:
-				var r: Rect2 = place.decks[i]
-				b.grad(Rect2(r.position.x + 8, r.end.y, r.size.x - 16, y - r.end.y), c.lightened(0.05), d)
-				for k in 3:
-					var wx := r.position.x + 40 + k * 84
-					b.glow(Vector2(wx + 17, y - 60), 50, 50, Color(1.0, 0.65, 0.3, 0.3))
-					b.draw_rect(Rect2(wx, y - 78, 34, 36), Color(1.0, 0.76, 0.42))
-					b.draw_rect(Rect2(wx + 15, y - 78, 4, 36), d)
 		_:
 			# Hull of a galley or a wreck, below the floors of the map.
 			var low := y + float(place.h)
 			b.draw_polygon(PackedVector2Array([Vector2(x0 - 60, y + 8), Vector2(x1 + 90, y + 8), Vector2(x1 + 4, low + 130), Vector2(x0 + 20, low + 130)]), PackedColorArray([c, c, d, d]) )
 			for k in 7:
 				b.draw_line(Vector2(x0 - 44 + k * 10, y + 30 + k * (low + 90 - y) / 7.0), Vector2(x1 + 74 - k * 11, y + 30 + k * (low + 90 - y) / 7.0), d, 3.0)
-			if place.style == "wreck":
-				b.draw_line(Vector2(m - 60, y - 40), Vector2(m - 330, y - 520), c.lightened(0.1), 22.0)
-				b.draw_line(Vector2(m - 330, y - 520), Vector2(m - 420, y - 430), c, 10.0)
-				b.draw_colored_polygon(PackedVector2Array([Vector2(m - 230, y - 340), Vector2(m - 340, y - 505), Vector2(m - 470, y - 250), Vector2(m - 400, y - 300), Vector2(m - 330, y - 210)]), Color(0.42, 0.46, 0.46))
+
+
+## Was auf dem Schiff steht: Aufbauten, Mast, Reling.
+func _paint_rig(b: MeshBrush) -> void:
+	var c := _wood().lightened(0.06)
+	var d := c.darkened(0.35)
+	var pale := Color(0.76, 0.68, 0.54)
+	var m := (x0 + x1) * 0.5
+	var own := _body != null
 	for r: Rect2 in place.decks:
-		b.grad(Rect2(r.position.x - 6, r.position.y, r.size.x + 12, 14), c.lightened(0.22), c)
-		b.draw_rect(Rect2(r.position.x - 6, r.position.y, r.size.x + 12, 4), Color(0.76, 0.68, 0.54))
+		b.block(Rect2(r.position.x - 6, r.position.y, r.size.x + 12, 14), -Deep.PLANK, Deep.PLANK, c.lightened(0.25), c)
+		b.block(Rect2(r.position.x - 10, r.position.y - 1, r.size.x + 20, 5), -Deep.PLANK - 4.0, Deep.PLANK + 4.0, pale)
+		if own:
+			for lx: float in [r.position.x + 12.0, r.end.x - 12.0]:
+				for z: float in [-Deep.PLANK + 12.0, Deep.PLANK - 12.0]:
+					b.pole(Vector3(lx, r.position.y + 10, z), Vector3(lx, y, z), 8.0, d)
+	match String(place.style):
+		"cog":
+			_mast(b, m + 96.0, 560.0, c, Color(0.62, 0.68, 0.7))
+			for i in 2:
+				# Die Kajüten stehen links und rechts, dazwischen bleibt der Weg frei.
+				var r: Rect2 = place.decks[i]
+				for s: float in [-1.0, 1.0]:
+					var z := s * (Deep.PLANK - 4.0)
+					b.block(Rect2(r.position.x + 8, r.end.y, r.size.x - 16, y - r.end.y), minf(z, z + s * 60.0), maxf(z, z + s * 60.0), c.lightened(0.08), c)
+					for k in 3:
+						var wx := r.position.x + 40 + k * 84
+						b.block(Rect2(wx, y - 84, 34, 38), minf(z - s * 5.0, z), maxf(z - s * 5.0, z), Color(1.0, 0.8, 0.46), Color(1.0, 0.74, 0.4))
+						b.glow_at(Vector3(wx + 17, y - 60, z - s * 10.0), 60, Color(1.0, 0.65, 0.3, 0.3))
+		"wreck":
+			b.pole(Vector3(m - 60, y - 40, -120), Vector3(m - 330, y - 520, 60), 13.0, c)
+			b.pole(Vector3(m - 330, y - 520, 60), Vector3(m - 420, y - 430, 110), 7.0, c)
+			var rag := Color(0.5, 0.55, 0.55)
+			b.quad(Vector3(m - 230, y - 340, 0), Vector3(m - 330, y - 505, 60), Vector3(m - 450, y - 250, 190), Vector3(m - 300, y - 210, 90), rag)
+	if own:
+		var w := Deep.HALF + 14.0
+		for s: float in [-1.0, 1.0]:
+			var z := s * (w - 6.0)
+			for i in 7:
+				var px := lerpf(x0 + 10.0, x1 - 10.0, i / 6.0)
+				b.pole(Vector3(px, y, z), Vector3(px, y - 40, z), 5.0, c)
+			b.pole(Vector3(x0 + 4, y - 40, z), Vector3(x1 - 4, y - 40, z), 4.0, pale.darkened(0.2))
 
 
 ## The sea in front of the hull, and the water that comes in.
 func _paint_sea(b: MeshBrush) -> void:
-	var top := y + 74.0
 	var t := MapClock.now()
 	if _body:
-		var x := x0 - 90.0
-		while x < x1 + 100.0:
-			var a := top + sin(t * 1.6 + x * 0.02) * 5.0
-			var e := top + sin(t * 1.6 + (x + 40.0) * 0.02) * 5.0
-			b.draw_polygon(PackedVector2Array([Vector2(x, a), Vector2(x + 40, e), Vector2(x + 40, top + 190), Vector2(x, top + 190)]),
-				PackedColorArray([Color(0.13, 0.35, 0.43, 0.75), Color(0.13, 0.35, 0.43, 0.75), Color(0.04, 0.12, 0.18, 0.95), Color(0.04, 0.12, 0.18, 0.95)]))
-			b.draw_line(Vector2(x, a), Vector2(x + 40, e), Color(0.75, 0.93, 0.98, 0.8), 3.0)
-			x += 40.0
+		# Gischt am Rumpf; das Meer selbst liegt schon da.
+		var top := y + 95.0
+		for i in 34:
+			var s := 1.0 if i % 2 == 0 else -1.0
+			var u := i / 33.0
+			var x := lerpf(x0 - 40.0, x1 + 60.0, u)
+			var k := 0.6 + 0.4 * sin(t * 2.6 + i * 1.7)
+			b.ball(Vector3(x, top, s * (Deep.HALF + 30.0 + 12.0 * k)), Vector3(26, 9 * k + 2.0, 13), Color(0.86, 0.97, 1.0, 0.75))
 	elif place.style == "galley" and _down > 0.0:
 		var low := y + float(place.h)
 		var rise := 130.0 * _down
-		b.grad(Rect2(x0 + 60, low - rise, x1 - x0 - 120, rise), Color(0.2, 0.5, 0.6, 0.45), Color(0.08, 0.25, 0.35, 0.7))
-		var x := x0 + 60.0
-		while x < x1 - 90.0:
-			b.draw_line(Vector2(x, low - rise + sin(t * 3.0 + x * 0.04) * 3.0), Vector2(x + 30, low - rise + sin(t * 3.0 + (x + 30) * 0.04) * 3.0), Color(0.8, 0.95, 1.0, 0.7), 3.0)
-			x += 30.0
+		var w := Deep.HALF + 40.0
+		b.block(Rect2(x0 + 60, low - rise, x1 - x0 - 120, rise), -w, w, Color(0.2, 0.5, 0.6, 0.5), Color(0.08, 0.25, 0.35, 0.7))
+		for i in int((x1 - x0) / 70.0):
+			var x := x0 + 90.0 + i * 70.0
+			if x < x1 - 80.0:
+				var z := (_dice(i * 2.9) - 0.5) * 400.0 + sin(t + i) * 12.0
+				b.pole(Vector3(x, low - rise - 1.0, z - 26.0), Vector3(x + 8.0, low - rise - 1.0, z + 26.0), 2.4, Color(0.85, 0.97, 1.0, 0.75))

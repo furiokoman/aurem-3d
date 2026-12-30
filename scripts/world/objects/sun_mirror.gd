@@ -37,42 +37,36 @@ func _tick(delta: float) -> void:
 		var x := global_position.x + (0.0 if _dir > 0.0 else -ObjectData.MIRROR_LENGTH)
 		var r := Rect2(x, global_position.y - HEIGHT - THICK * 0.5, ObjectData.MIRROR_LENGTH, THICK)
 		for e in foes():
-			if r.intersects(e.hurtbox_rect()):
+			if off(e) < 75.0 and r.intersects(e.hurtbox_rect()):
 				hurt(e, ObjectData.SHARE.mirror, Vector2(_dir * 90.0, -40.0))
 	redraw()
 
 
 func _paint(b: MeshBrush) -> void:
-	var gold := Color(0.86, 0.64, 0.28)
-	var stone := ground.lightened(0.12)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-30, 0), Vector2(-20, -16), Vector2(20, -16), Vector2(30, 0)]), stone.darkened(0.25))
-	b.draw_rect(Rect2(-22, -20, 44, 6), stone.lightened(0.1))
-	b.draw_line(Vector2(0, -18), Vector2(0, -44), gold.darkened(0.45), 8.0)
-	# The disc: narrower the more it is turned to the side.
-	var w := lerpf(34.0, 13.0, absf(_turn))
-	var c := Vector2(0, -HEIGHT - 6.0)
-	for ring: Array in [[1.0, gold.darkened(0.3)], [0.86, gold], [0.7, Color(1.0, 0.93, 0.7)]]:
-		var k: float = ring[0]
-		var pts := PackedVector2Array()
-		for i in 20:
-			var a := TAU * i / 20.0
-			pts.append(c + Vector2(cos(a) * w * k + _turn * 5.0 * (1.0 - k), sin(a) * 40.0 * k))
-		b.draw_colored_polygon(pts, ring[1])
-	b.draw_line(c + Vector2(-w * 0.35, 12), c + Vector2(w * 0.3, -20), Color(1, 1, 1, 0.8), 4.0)
-	for i in 8:
-		var a := TAU * i / 8.0
-		var o := c + Vector2(cos(a) * (w + 3.0), sin(a) * 43.0)
-		b.draw_line(o, o + Vector2(cos(a) * 7.0, sin(a) * 7.0), gold, 4.0)
+	var gold := Color(0.93, 0.7, 0.32)
+	var stone := ground.lightened(0.3)
+	b.lathe(Vector3.ZERO, [[24, -14], [34, 0]], stone)
+	b.lathe(Vector3.ZERO, [[9, -40], [15, -12]], stone.darkened(0.1))
+	for s: float in [-1.0, 1.0]:
+		b.pole(Vector3(0, -30, 0), Vector3(0, -68, s * 48), 4.5, gold.darkened(0.3))
+	# Die Scheibe dreht sich um die senkrechte Achse in Richtung des Schlags.
+	var c := Vector3(0, -68, 0)
+	var a := PI * 0.5 * (1.0 - _turn)
+	var n := Vector3(cos(a), 0, sin(a))       # wohin sie schaut
+	var side := Vector3(-n.z, 0, n.x)
+	b.pole(c - n * 5.0, c + n * 3.0, 46.0, gold)
+	b.pole(c + n * 3.0, c + n * 5.0, 38.0, Color(1.0, 0.96, 0.82))
+	b.pole(c - n * 7.0, c - n * 5.0, 34.0, gold.darkened(0.25))
+	for i in 12:
+		var t := TAU * i / 12.0
+		var d := side * cos(t) + Vector3(0, sin(t), 0)
+		b.pole(c + d * 45.0, c + d * 58.0, 3.0, gold.lightened(0.1))
 	if _beam > 0.0:
-		var a := minf(1.0, _beam * 4.0) * minf(1.0, (LASTS - _beam) * 9.0) * (0.55 if Settings.reduce_flashes else 1.0)
-		var far := _dir * ObjectData.MIRROR_LENGTH
-		# In from the sky, out along the ground.
-		b.draw_polygon(PackedVector2Array([Vector2(-_dir * 150 - 60, -900), Vector2(-_dir * 150 + 60, -900), c + Vector2(16, 0), c + Vector2(-16, 0)]),
-			PackedColorArray([Color(1, 0.9, 0.5, 0.0), Color(1, 0.9, 0.5, 0.0), Color(1, 0.92, 0.6, 0.4 * a), Color(1, 0.92, 0.6, 0.4 * a)]))
-		for band: Array in [[1.0, Color(1.0, 0.72, 0.25, 0.4)], [0.62, Color(1.0, 0.86, 0.45, 0.7)], [0.26, Color(1, 1, 0.92, 0.95)]]:
+		var k := minf(1.0, _beam * 4.0) * minf(1.0, (LASTS - _beam) * 9.0) * (0.55 if Settings.reduce_flashes else 1.0)
+		var far_x := _dir * ObjectData.MIRROR_LENGTH
+		b.pole(Vector3(-_dir * 150, -900, -160), c, 20.0, Color(1, 0.92, 0.6, 0.3 * k))
+		for band: Array in [[1.0, Color(1.0, 0.72, 0.25, 0.35)], [0.62, Color(1.0, 0.86, 0.45, 0.6)], [0.26, Color(1, 1, 0.92, 0.89)]]:
 			var h: float = THICK * 0.5 * float(band[0])
 			var col: Color = band[1]
-			col.a *= a
-			b.draw_polygon(PackedVector2Array([Vector2(0, -HEIGHT - h * 0.7), Vector2(far, -HEIGHT - h), Vector2(far, -HEIGHT + h), Vector2(0, -HEIGHT + h * 0.7)]),
-				PackedColorArray([col, Color(col, 0.0), Color(col, 0.0), col]))
-		b.glow(c, 80, 80, Color(1, 0.95, 0.7, 0.8 * a))
+			b.pole(Vector3(0, -HEIGHT, 0), Vector3(far_x, -HEIGHT, 0), h, Color(col, col.a * k))
+		b.glow(Vector2(0, -68), 90, 90, Color(1, 0.95, 0.7, 0.8 * k))

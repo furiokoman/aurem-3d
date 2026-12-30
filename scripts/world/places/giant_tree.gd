@@ -16,9 +16,9 @@ func _build() -> void:
 	for v in place.bounce:
 		_caps.append(9.0)
 	_layer(-3, _paint_crown)
-	_layer(-2, _paint_inside)
+	_layer(-2, _paint_inside, "walls")
 	_shrooms = _layer(1, _paint_shrooms)
-	_layer(2, _paint_bark)
+	_layer(2, _paint_bark, "wide")
 	_air = _layer(3, _paint_air)
 
 
@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 			continue
 		var at: Vector2 = place.bounce[i]
 		var d: Vector2 = p.global_position - at
-		if absf(d.x) < 50.0 and d.y > -40.0 and d.y < 8.0:
+		if absf(d.x) < 50.0 and _off(p, 0.0) < 80.0 and d.y > -40.0 and d.y < 8.0:
 			_caps[i] = 0.0
 			p.throw_up(Vector2(p.velocity.x * 0.6, THROW))
 			Sfx.play("jump", 0.7)
@@ -47,20 +47,21 @@ func _paint_crown(b: MeshBrush) -> void:
 	rng.seed = int(x0)
 	var c := (x0 + x1) * 0.5
 	var top := y - _h
-	# Roots and trunk, wider than the shaft.
-	var bark := RegionArt.BARK.darkened(0.25)
-	b.draw_polygon(PackedVector2Array([Vector2(x0 - 30, top - 60), Vector2(x1 + 30, top + 60), Vector2(x1 + 46, y - 90), Vector2(x0 - 46, y - 150)]), PackedColorArray([bark, bark, bark, bark]))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(x1 - 20, y - 120), Vector2(x1 + 46, y - 120), Vector2(x1 + 58, y - 40), Vector2(x1 + 120, y), Vector2(x1 - 20, y)]), bark)
-	for i in 9:
-		b.draw_line(Vector2(x1 + 8 + i * 4, top + 120 + i * 60), Vector2(x1 + 12 + i * 5, top + 240 + i * 62), bark.darkened(0.3), 3.0)
-	for i in 34:
-		var a := TAU * i / 34.0
-		var at := Vector2(c + cos(a) * rng.randf_range(280, 560), top - 190.0 + sin(a) * rng.randf_range(90, 210))
-		var r := rng.randf_range(80, 150)
-		b.draw_circle(at, r, Color(0.07, 0.2, 0.13).lightened(rng.randf() * 0.07))
-	for i in 26:
-		var at := Vector2(c + rng.randf_range(-520, 520), top - 190.0 + rng.randf_range(-190, 60))
-		b.draw_circle(at, rng.randf_range(34, 80), Color(0.12, 0.32, 0.18).lightened(rng.randf() * 0.1))
+	var bark := RegionArt.BARK.darkened(0.12)
+	# Wurzeln zu beiden Seiten, Äste, Krone.
+	for i in 12:
+		var s := -1.0 if i % 2 == 0 else 1.0
+		var x := x0 + 30.0 + (x1 - x0 - 60.0) * _dice(i * 2.3)
+		b.pole(Vector3(x, y - 190.0, s * (Deep.HALF + 50.0)), Vector3(x + rng.randf_range(-70, 70), y + 6.0, s * (Deep.HALF + rng.randf_range(170, 330))), 34.0, bark)
+	for i in 10:
+		var a := TAU * i / 10.0
+		b.pole(Vector3(c + cos(a) * 180.0, top - 70.0, sin(a) * 180.0), Vector3(c + cos(a) * 480.0, top - 250.0, sin(a) * 460.0), 26.0, bark)
+	for i in 60:
+		var a := TAU * _dice(i * 1.7)
+		var r := rng.randf_range(280, 620)
+		var k := rng.randf_range(90, 170)
+		var low := i < 40
+		b.ball(Vector3(c + cos(a) * r, top - 250.0 + rng.randf_range(-190, 40), sin(a) * r), Vector3(k, k * 0.72, k), (Color(0.10, 0.28, 0.17) if low else Color(0.17, 0.42, 0.23)).lightened(rng.randf() * 0.09))
 
 
 func _paint_inside(b: MeshBrush) -> void:
@@ -75,10 +76,6 @@ func _paint_inside(b: MeshBrush) -> void:
 			var q := Vector2(clampf(p.x + rng.randf_range(-12, 12), x0 + 30, x1 - 30), p.y - rng.randf_range(60, 120))
 			b.draw_line(p, Vector2(q.x, maxf(q.y, top)), Color(0.08, 0.05, 0.04, 0.8), rng.randf_range(3, 8))
 			p = q
-	# Light falls in from above.
-	for s: float in [150.0, 330.0, 480.0]:
-		b.draw_polygon(PackedVector2Array([Vector2(x0 + s - 26, top), Vector2(x0 + s + 26, top), Vector2(x0 + s - 20, y - 60), Vector2(x0 + s - 150, y - 60)]),
-			PackedColorArray([Color(0.85, 1.0, 0.65, 0.34), Color(0.85, 1.0, 0.65, 0.34), Color(0.85, 1.0, 0.65, 0.0), Color(0.85, 1.0, 0.65, 0.0)]))
 	for i in 26:
 		var at := Vector2(x0 + (50.0 if i % 2 == 0 else x1 - x0 - 50.0) + rng.randf_range(-10, 10), y - rng.randf_range(60, _h))
 		b.glow(at, 30, 26, Color(GLOW, 0.4))
@@ -104,22 +101,26 @@ func _paint_shrooms(b: MeshBrush) -> void:
 	for i in _caps.size():
 		var at: Vector2 = place.bounce[i]
 		var k: float = _caps[i]
-		var squash := 1.0 + (sin(k * 26.0) * 0.35 * maxf(0.0, 1.0 - k * 1.8) if k < 0.6 else 0.04 * sin(_t * 2.0 + i))
+		var q := 1.0 + (sin(k * 26.0) * 0.35 * maxf(0.0, 1.0 - k * 1.8) if k < 0.6 else 0.04 * sin(_t * 2.0 + i))
+		var mid := Vector3(at.x, at.y, 0)
 		b.glow(at + Vector2(0, -26), 92, 66, Color(GLOW, 0.36))
-		b.draw_colored_polygon(PackedVector2Array([at + Vector2(-13, 0), at + Vector2(-9, -24 * squash), at + Vector2(9, -24 * squash), at + Vector2(13, 0)]), Color(0.86, 0.94, 0.8))
-		var cap := PackedVector2Array()
-		for n in 13:
-			var a := PI + PI * n / 12.0
-			cap.append(at + Vector2(cos(a) * 50.0 / squash, -20.0 * squash + sin(a) * 25.0 * squash))
-		b.draw_colored_polygon(cap, Color(0.2, 0.62, 0.52))
-		b.draw_rect(Rect2(at.x - 46 / squash, at.y - 22 * squash, 92 / squash, 5), GLOW)
-		for d: Vector2 in [Vector2(-24, -30), Vector2(3, -37), Vector2(26, -28)]:
-			b.draw_circle(at + Vector2(d.x / squash, d.y * squash), 5.0, Color(0.85, 1.0, 0.9))
+		b.lathe(mid, [[9, -24 * q], [10, -12 * q], [15, 0]], Color(0.9, 0.97, 0.84), Color(0.7, 0.8, 0.68))
+		var w := 56.0 / q
+		b.lathe(mid, [[2, -47 * q], [w * 0.5, -43 * q], [w * 0.82, -34 * q], [w, -21 * q], [w * 0.9, -17 * q]], Color(0.26, 0.74, 0.62), Color(0.16, 0.5, 0.44))
+		b.lathe(mid, [[w * 1.02, -23 * q], [w * 1.03, -20 * q], [w * 0.95, -17 * q]], GLOW)
+		for n in 7:
+			var a := n * 0.9 + 0.4
+			var r := w * (0.36 if n % 2 == 0 else 0.68)
+			b.ball(mid + Vector3(cos(a) * r, (-43.0 if n % 2 == 0 else -37.0) * q, sin(a) * r), Vector3(7, 4, 7), Color(0.9, 1.0, 0.94))
 
 
 func _paint_air(b: MeshBrush) -> void:
-	for i in 26:
+	for i in 30:
 		var k := fposmod(_t * 0.05 * (1.0 + (i % 4) * 0.4) + i * 0.137, 1.0)
 		var at := Vector2(x0 + 60 + fposmod(i * 97.0, x1 - x0 - 120.0) + sin(_t * 1.2 + i) * 18.0, y - k * _h)
 		var a := sin(k * PI) * (0.5 + 0.5 * sin(_t * 3.0 + i))
-		b.glow(at, 13, 13, Color(0.8, 1.0, 0.5, 0.75 * a))
+		b.glow_at(Vector3(at.x, at.y, (_dice(i * 4.1) - 0.5) * Deep.HALF * 1.8), 13, Color(0.8, 1.0, 0.5, 0.75 * a))
+	# Von oben fällt Licht herein.
+	for i in 3:
+		var x: float = x0 + [150.0, 330.0, 480.0][i]
+		b.pole(Vector3(x, y - _h - 90.0, (i - 1) * 90.0), Vector3(x - 90.0, y - 60.0, (i - 1) * 130.0), 34.0, Color(0.85, 1.0, 0.65, 0.1))

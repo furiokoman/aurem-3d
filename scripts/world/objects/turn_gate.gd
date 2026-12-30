@@ -16,17 +16,23 @@ func _tick(_delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var c := Color(0.72, 0.2, 0.2)
-	# Two gates grown together, one of them on its head.
+	var c := Color(0.8, 0.24, 0.22)
+	var w := Deep.HALF - 40.0
+	# Zwei Tore, zusammengewachsen, eins steht auf dem Kopf.
 	for s: float in [-1.0, 1.0]:
-		b.grad(Rect2(s * 74.0 - 9.0, -250, 18, 250), c.lightened(0.1), c.darkened(0.45))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-116, -262), Vector2(116, -262), Vector2(98, -240), Vector2(-98, -240)]), c.lightened(0.15))
-	b.draw_rect(Rect2(-92, -212, 184, 11), c)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-100, -8), Vector2(100, -8), Vector2(116, 6), Vector2(-116, 6)]), c.darkened(0.1))
-	b.draw_rect(Rect2(-92, -46, 184, 9), c.darkened(0.25))
-	b.glow(Vector2(0, -126), 120, 130, Color(0.75, 0.5, 1.0, 0.3))
+		b.pole(Vector3(0, 0, s * w), Vector3(0, -290, s * w), 15.0, c)
+	b.block(Rect2(-18, -306, 36, 20), -w - 54.0, w + 54.0, c.lightened(0.1), c)
+	b.block(Rect2(-10, -258, 20, 14), -w - 24.0, w + 24.0, c.darkened(0.12))
+	b.block(Rect2(-18, -6, 36, 8), -w - 40.0, w + 40.0, c.darkened(0.2))
+	b.glow(Vector2(0, -136), 220, 200, Color(0.75, 0.5, 1.0, 0.3))
+	var m := Vector3(0, -136, 0)
 	for i in 2:
 		var a := _t * 1.6 + PI * i
-		b.draw_arc(Vector2(0, -126), 42, a, a + 2.2, 16, Color(1.0, 0.86, 0.6, 0.9), 6.0)
-		var tip := Vector2(0, -126) + Vector2.from_angle(a + 2.2) * 42.0
-		b.draw_circle(tip, 9, Color(1.0, 0.92, 0.7))
+		var last := Vector3.ZERO
+		for k in 12:
+			var t := a + 2.2 * k / 11.0
+			var q := m + Vector3(0, sin(t), cos(t)) * 74.0
+			if k > 0:
+				b.pole(last, q, 7.0, Color(1.0, 0.86, 0.6))
+			last = q
+		b.ball(last, Vector3.ONE * 14, Color(1.0, 0.92, 0.7))

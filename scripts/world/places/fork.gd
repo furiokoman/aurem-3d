@@ -33,7 +33,7 @@ var _things: Node2D
 func _build() -> void:
 	_region = MapGen.region(GameState.stage)
 	_floor = y + MapGen.DEEP
-	_layer(-2, _paint_tunnel)
+	_layer(-2, _paint_tunnel, "walls")
 	_layer(-1, _paint_signs)
 	_things = _layer(3, _paint_things)
 
@@ -51,13 +51,13 @@ func _physics_process(delta: float) -> void:
 	var c: Vector2 = p.global_position + Vector2(0, -42)
 	_rush_t = maxf(0.0, _rush_t - delta)
 	for g: Vector2 in place.gates:
-		if absf(c.x - g.x) < 34.0 and absf(c.y - g.y) < 70.0 and absf(p.velocity.x) > 60.0:
+		if absf(c.x - g.x) < 34.0 and absf(c.y - g.y) < 70.0 and absf(_along(p)) > 60.0:
 			if _rush_t < RUSH_TIME - 0.3:
 				Sfx.play("dash", 1.3)
-				GameFeel.hit_spark(g, signf(p.velocity.x), LIGHT, 1.4)
+				GameFeel.hit_spark(g, signf(_along(p)), LIGHT, 1.4)
 			_rush_t = RUSH_TIME
-			_rush_dir = signf(p.velocity.x)
-	if _rush_t > 0.0 and p.velocity.x * _rush_dir > 0.0:
+			_rush_dir = signf(_along(p))
+	if _rush_t > 0.0 and _along(p) * _rush_dir > 0.0:
 		p.env_push = _rush_dir * RUSH
 		p.env_push_t = maxf(p.env_push_t, 0.1)
 	_collect(p, c, place.high, _taken)
@@ -67,14 +67,20 @@ func _physics_process(delta: float) -> void:
 			if _jet(i) > 0.5 and absf(p.global_position.x - float(place.vents[i])) < JET_W + 12.0:
 				_sting_t = 1.0
 				_sting(p, STING)
+				Deep.turn(p, Vector2.RIGHT)
 				p.velocity = Vector2((-1.0 if p.global_position.x < float(place.vents[i]) else 1.0) * 320.0, -220.0)
 				Sfx.play("hurt", 1.1)
-				GameFeel.hit_spark(c, 0.0, JETS[_region], 1.4)
+				GameFeel.spark_at(p, c, 0.0, JETS[_region], 1.4)
+
+
+## Tempo den Weg entlang.
+func _along(p: Node) -> float:
+	return p.velocity.x if Deep.flat else p.velocity.x * p.lane.x
 
 
 func _collect(p: Node, c: Vector2, motes: Array, taken: Dictionary) -> void:
 	for i in motes.size():
-		if taken.has(i) or c.distance_to(motes[i]) > 66.0:
+		if taken.has(i) or c.distance_to(motes[i]) > 66.0 or _off(p, 0.0) > 140.0:
 			continue
 		taken[i] = true
 		p.add_energy(4.0)
@@ -165,55 +171,63 @@ func _paint_tunnel(b: MeshBrush) -> void:
 
 
 ## Signposts: one board up, one board down.
+## Wegweiser am Rand: ein Brett hinauf, eins hinab.
 func _paint_signs(b: MeshBrush) -> void:
-	var wood := Color(0.42, 0.3, 0.2)
+	var wood := Color(0.46, 0.33, 0.22)
+	var light := Color(1, 0.93, 0.72)
 	for s: Array in [[x0 + 22.0, -1.0], [float(place.hole) - 26.0, 1.0]]:
-		var at := Vector2(s[0], y)
-		b.draw_rect(Rect2(at.x - 4, at.y - 74, 8, 76), wood.darkened(0.4))
-		b.grad(Rect2(at.x - 21, at.y - 92, 42, 38), wood.lightened(0.15), wood.darkened(0.15))
+		var x: float = s[0]
 		var d: float = s[1]
-		var m := at + Vector2(0, -73)
-		b.draw_rect(Rect2(m.x - 3, m.y - 11, 6, 20), Color(1, 0.93, 0.72))
-		b.draw_colored_polygon(PackedVector2Array([m + Vector2(-11, d * 2), m + Vector2(11, d * 2), m + Vector2(0, d * 14)]), Color(1, 0.93, 0.72))
+		var z := 150.0 * d
+		b.pole(Vector3(x, y, z), Vector3(x, y - 96, z), 6.0, wood.darkened(0.4))
+		b.block(Rect2(x - 9, y - 104, 7, 50), z - 32.0, z + 32.0, wood.lightened(0.15), wood)
+		var m := Vector3(x - 11, y - 79, z)
+		b.pole(m - Vector3(0, d * 14, 0), m + Vector3(0, d * 14, 0), 3.0, light)
+		for q: float in [-1.0, 1.0]:
+			b.pole(m + Vector3(0, d * 2, q * 13), m + Vector3(0, d * 15, 0), 3.0, light)
 
 
 func _paint_things(b: MeshBrush) -> void:
 	var calm := Settings.reduce_flashes
 	for g: Vector2 in place.gates:
+		# Ein Reif aus Licht quer über dem Weg.
 		var pulse := 0.5 if calm else 0.5 + 0.5 * sin(_t * 4.0 + g.x)
-		b.glow(g, 46, 88, Color(LIGHT, 0.22 + 0.1 * pulse))
-		var last := Vector2.ZERO
-		for k in 19:
-			var a := TAU * k / 18.0
-			var q := g + Vector2(cos(a) * 17.0, sin(a) * 60.0)
+		b.glow(g, 120, 120, Color(LIGHT, 0.16 + 0.08 * pulse))
+		var last := Vector3.ZERO
+		for k in 25:
+			var a := TAU * k / 24.0
+			var q := Vector3(g.x, g.y + sin(a) * 66.0, cos(a) * 130.0)
 			if k > 0:
-				b.draw_line(last, q, Color(LIGHT.lightened(0.35), 0.75 + 0.25 * pulse), 4.0)
+				b.pole(last, q, 5.0, LIGHT.lightened(0.35 + 0.2 * pulse))
 			last = q
 		for k in 3:
 			var u := fmod(_t * 1.6 + k / 3.0, 1.0)
-			var tip := g + Vector2(-26.0 + 70.0 * u, 0)
+			var tip := Vector3(g.x - 40.0 + 110.0 * u, g.y, 0)
 			var c := Color(1, 0.95, 0.7, sin(u * PI) * 0.8)
-			b.draw_line(tip + Vector2(-12, -14), tip, c, 4.0)
-			b.draw_line(tip + Vector2(-12, 14), tip, c, 4.0)
+			for s: float in [-1.0, 1.0]:
+				b.pole(tip + Vector3(-22, 0, s * 26), tip, 4.0, c)
 	_motes(b, place.high, _taken, LIGHT)
 	_motes(b, place.low, _low_taken, LAMPS[_region].lightened(0.3))
 	var col: Color = JETS[_region]
 	for i in place.vents.size():
 		var v := Vector2(place.vents[i], _floor)
+		b.block(Rect2(v.x - JET_W - 6, _floor - 4, JET_W * 2 + 12, 5), -Deep.HALF, Deep.HALF, ground.darkened(0.6))
+		for k in 13:
+			b.block(Rect2(v.x - JET_W - 6, _floor - 7, JET_W * 2 + 12, 5), -Deep.HALF + k * 40.0, -Deep.HALF + k * 40.0 + 12.0, ground.lightened(0.15))
 		var j := _jet(i)
 		if j <= 0.0:
 			continue
-		if j < 0.5:
-			for k in 5:
-				var u := fmod(_t * 2.0 + k * 0.2, 1.0)
-				b.draw_circle(v + Vector2(sin(k * 5.0 + _t * 3.0) * 20.0, -8.0 - u * 46.0), 4.0 * (1.0 - u) + 1.0, Color(col, 0.7 * (1.0 - u)))
-			continue
-		var h := MapGen.DEEP - MapGen.SLAB - 10.0
-		b.glow(v + Vector2(0, -h * 0.4), 90, h * 0.7, Color(col, 0.35))
-		for k in 7:
-			var sway := 0.0 if calm else sin(_t * 17.0 + k * 1.9) * 9.0
-			_flame(b, v + Vector2(-24.0 + k * 8.0, 0), 13.0, h * (0.7 + 0.3 * absf(sin(k * 2.3 + _t * 9.0))), Color(col.lightened(0.12 * (k % 3)), 0.8), sway)
-		_flame(b, v, 11.0, h * 0.8, Color(col.lightened(0.7), 0.9), 0.0)
+		for r in 7:
+			var z := -Deep.HALF + 36.0 + r * 71.0
+			if j < 0.5:
+				for k in 2:
+					var u := fmod(_t * 2.0 + k * 0.5 + r * 0.17, 1.0)
+					b.ball(Vector3(v.x + sin(k * 5.0 + r + _t * 3.0) * 20.0, v.y - 8.0 - u * 46.0, z), Vector3.ONE * (6.0 * (1.0 - u) + 1.0), Color(col, 0.7 * (1.0 - u)))
+				continue
+			var h := MapGen.DEEP - MapGen.SLAB - 10.0
+			var sway := 0.0 if calm else sin(_t * 17.0 + r * 1.9) * 9.0
+			_flame(b, v, 36.0, h * (0.75 + 0.25 * absf(sin(r * 2.3 + _t * 9.0))), Color(col.lightened(0.1 * (r % 3)), 0.75), sway, z)
+			_flame(b, v, 16.0, h * 0.8, Color(col.lightened(0.7), 0.85), 0.0, z)
 
 
 func _motes(b: MeshBrush, motes: Array, taken: Dictionary, c: Color) -> void:

@@ -18,6 +18,7 @@ var player: Node2D
 var main: Node
 
 var _items: Array[Node2D] = []
+var _veils: CanvasLayer
 
 
 func _init() -> void:
@@ -94,7 +95,12 @@ func _process(delta: float) -> void:
 		var rot := n.rotation
 		var sc := n.scale
 		if par is Paint or par is PaintBody:
-			sk.transform = Transform3D(Basis(Vector3.BACK, -rot).scaled_local(Vector3(sc.x, sc.y, 1.0)), Vector3(p.x * S, -p.y * S, n.depth * S))
+			var turn := Basis(Vector3.BACK, -rot)
+			if n.lane != Vector2.RIGHT:   # quer gestellt
+				turn = Basis(Vector3(n.lane.x, 0, n.lane.y), Vector3.UP, Vector3(-n.lane.y, 0, n.lane.x)) * turn
+			elif n.face == Sketch.CAM:
+				turn = cam_basis * turn
+			sk.transform = Transform3D(turn.scaled_local(Vector3(sc.x, sc.y, 1.0)), Vector3(p.x * S, -p.y * S, n.depth * S))
 		else:
 			var g := n.global_position
 			var lane: Vector2 = n.lane
@@ -167,6 +173,28 @@ func figure(n: Node2D, rig: Rig) -> Rig:
 ## Ein ganzes Stück Landschaft aus dem MeshBrush.
 func relief(n: Node2D, brush: MeshBrush) -> void:
 	place.relief(n, brush)
+
+
+## Schleier über dem ganzen Bild (Blitz, andere Welt); jeder hat seinen eigenen.
+func veil(who: Node, c: Color) -> void:
+	if not on:
+		return
+	if _veils == null:
+		_veils = CanvasLayer.new()
+		_veils.layer = 0
+		add_child(_veils)
+	var r: ColorRect = _veils.get_node_or_null(NodePath(str(who.get_instance_id())))
+	if r == null:
+		if c.a <= 0.0:
+			return
+		r = ColorRect.new()
+		r.name = str(who.get_instance_id())
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_veils.add_child(r)
+		who.tree_exiting.connect(r.queue_free)
+	r.color = c
+	r.visible = c.a > 0.0
 
 
 ## Wo ein Punkt der Karte auf dem Bildschirm liegt. Hinter der Kamera: außerhalb.

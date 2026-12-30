@@ -17,7 +17,7 @@ func trigger(_dir: float, _heavy: bool) -> void:
 	Sfx.play("levelup", 0.5)
 	get_tree().call_group("two_worlds", "turn")
 	for e in foes():
-		if e.global_position.distance_to(global_position) < RADIUS:
+		if Deep.dist(e, self) < RADIUS:
 			stun(e, 1.3)
 
 
@@ -29,10 +29,17 @@ func _tick(delta: float) -> void:
 
 func _paint(b: MeshBrush) -> void:
 	var bob := sin(_t * 2.0 + id) * 5.0
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-30, 0), Vector2(30, 0), Vector2(18, -16), Vector2(-18, -16)]), ground.lightened(0.25))
+	b.lathe(Vector3.ZERO, [[18, -16], [32, 0]], ground.lightened(0.3))
 	b.glow(Vector2(0, -66 + bob), 110, 120, Color(0.7, 0.45, 1.0, 0.4))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(0, -112 + bob), Vector2(0, -22 + bob), Vector2(-23, -64 + bob)]), Color(1.0, 0.85, 0.5))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(0, -112 + bob), Vector2(23, -64 + bob), Vector2(0, -22 + bob)]), Color(0.45, 0.2, 0.85))
-	b.draw_line(Vector2(0, -112 + bob), Vector2(0, -22 + bob), Color(1, 1, 1, 0.9), 2.5)
+	# Halb Licht, halb Schatten.
+	var c := Vector3(0, -66 + bob, 0)
+	for i in 6:
+		var a := TAU * i / 6.0 + _t * 0.5
+		var e := TAU * (i + 1) / 6.0 + _t * 0.5
+		var p := c + Vector3(cos(a), 0.05, sin(a)) * 25.0
+		var q := c + Vector3(cos(e), 0.05, sin(e)) * 25.0
+		var col := (Color(1.0, 0.87, 0.52) if i < 3 else Color(0.5, 0.24, 0.92)).lightened(0.08 * (i % 3))
+		b.quad(c + Vector3(0, -47, 0), p, q, c + Vector3(0, -47, 0), col)
+		b.quad(c + Vector3(0, 45, 0), p, q, c + Vector3(0, 45, 0), col.darkened(0.14))
 	if _ring < 0.7:
-		b.draw_arc(Vector2(0, -60), 60.0 + _ring * 520.0, 0, TAU, 40, Color(0.85, 0.65, 1.0, 0.8 * (1.0 - _ring / 0.7)), 6.0)
+		ring(b, 60.0 + _ring * 520.0, Color(0.85, 0.65, 1.0, 0.8 * (1.0 - _ring / 0.7)), 8.0)

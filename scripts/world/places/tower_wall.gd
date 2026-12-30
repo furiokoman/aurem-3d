@@ -4,7 +4,7 @@ extends "res://scripts/world/places/place.gd"
 
 
 func _build() -> void:
-	_layer(-3, _paint)
+	_layer(-3, _paint, "left")
 
 
 func _paint(b: MeshBrush) -> void:

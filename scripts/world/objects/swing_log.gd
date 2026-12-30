@@ -20,7 +20,9 @@ func _at() -> Vector2:
 
 
 func hit_rect() -> Rect2:
-	return Rect2(global_position + _at() - SIZE * 0.5, SIZE).grow(6.0)
+	# In 3D hängt der Stamm quer zum Weg.
+	var size := SIZE if Deep.flat else Vector2(84, 40)
+	return Rect2(global_position + _at() - size * 0.5, size).grow(6.0)
 
 
 func trigger(dir: float, heavy: bool) -> void:
@@ -40,7 +42,7 @@ func _tick(delta: float) -> void:
 	if absf(_speed) > 0.8:
 		var r := hit_rect()
 		for e in foes():
-			if _clock - float(_hit.get(e, -9.0)) > AGAIN and r.intersects(e.hurtbox_rect()):
+			if _clock - float(_hit.get(e, -9.0)) > AGAIN and off(e) < 95.0 and r.intersects(e.hurtbox_rect()):
 				_hit[e] = _clock
 				hurt(e, ObjectData.SHARE.log * clampf(absf(_speed) / 3.0, 0.4, 1.1), Vector2(signf(_speed) * 720.0, -260.0))
 				GameFeel.hitstop(0.05)
@@ -52,24 +54,19 @@ func _tick(delta: float) -> void:
 
 func _paint(b: MeshBrush) -> void:
 	var l := ObjectData.LOG_ROPE
-	var wood := Color(0.36, 0.25, 0.16).lerp(ground, 0.25)
-	var dark := wood.darkened(0.45)
+	var wood := Color(0.44, 0.31, 0.2).lerp(ground, 0.2)
 	var top := -REST - l
-	# The frame it hangs from.
+	# Das Gestell; der Stamm hängt quer darin und fegt den Weg entlang.
 	for s: float in [-1.0, 1.0]:
-		b.draw_line(Vector2(s * 128, 0), Vector2(s * 92, top - 6), dark, 13.0)
-		b.draw_line(Vector2(s * 128 - 4, 0), Vector2(s * 92 - 4, top - 6), wood.darkened(0.2), 3.0)
-		b.draw_line(Vector2(s * 98, top + 70), Vector2(s * 48, top + 2), dark, 8.0)
-	b.grad(Rect2(-122, top - 16, 244, 16), wood, dark)
+		for q: float in [-1.0, 1.0]:
+			b.pole(Vector3(q * 66, 0, s * 122), Vector3(0, top - 6, s * 100), 8.0, wood.darkened(0.2))
+		b.pole(Vector3(-34, top * 0.5, s * 111), Vector3(34, top * 0.5, s * 111), 5.0, wood.darkened(0.3))
+	b.pole(Vector3(0, top - 6, -132), Vector3(0, top - 6, 132), 9.0, wood)
 	var at := _at()
 	for s: float in [-1.0, 1.0]:
-		b.draw_line(Vector2(s * 54, top), at + Vector2(s * 54, -SIZE.y * 0.5), Color(0.62, 0.5, 0.32), 4.0)
-	var r := Rect2(at - SIZE * 0.5, SIZE)
-	b.grad(r, wood.lightened(0.22), dark)
-	for k in 4:
-		b.draw_line(r.position + Vector2(10, 7 + k * 7), r.position + Vector2(SIZE.x - 12, 8 + k * 7), Color(dark, 0.55), 1.5)
+		b.pole(Vector3(0, top - 4, s * 54), Vector3(at.x, at.y - 12, s * 54), 2.4, Color(0.7, 0.57, 0.37))
+	b.pole(Vector3(at.x, at.y, -84), Vector3(at.x, at.y, 84), 18.0, wood.lightened(0.2))
 	for s: float in [-1.0, 1.0]:
-		b.draw_rect(Rect2(at.x + s * 54 - 6, r.position.y - 2, 12, SIZE.y + 4), Color(0.62, 0.5, 0.32))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.5, wood.lightened(0.3))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.3, wood.lightened(0.05))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.12, wood.lightened(0.3))
+		b.pole(Vector3(at.x, at.y, s * 54 - 7.0), Vector3(at.x, at.y, s * 54 + 7.0), 20.0, Color(0.7, 0.57, 0.37))
+		b.pole(Vector3(at.x, at.y, s * 84), Vector3(at.x, at.y, s * 86), 15.0, wood.lightened(0.42))
+		b.pole(Vector3(at.x, at.y, s * 86), Vector3(at.x, at.y, s * 87.5), 8.0, wood.lightened(0.15))

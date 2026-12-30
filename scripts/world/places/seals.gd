@@ -7,7 +7,7 @@ var _art: Node2D
 
 
 func _build() -> void:
-	_art = _layer(-2, _paint)
+	_art = _layer(-2, _paint, "walls")
 
 
 func _process(_delta: float) -> void:

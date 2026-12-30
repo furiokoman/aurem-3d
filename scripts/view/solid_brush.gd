@@ -24,6 +24,7 @@ var _under: Array = []
 
 
 func add(b: MeshBrush) -> void:
+	_solids(b)
 	_under.clear()
 	var k := 0.0
 	for sh in b.shapes:
@@ -58,6 +59,140 @@ func add(b: MeshBrush) -> void:
 			_fan(b, base, n, c, c2, h, minf(hx, hy) / maxf(hx, hy) > 0.4)
 		else:
 			_face(b, base, n, h)
+
+
+## Körper aus dem MeshBrush: Blöcke, Stäbe, Kugeln, Drehkörper.
+func _solids(b: MeshBrush) -> void:
+	for q: Array in b.blocks:
+		var c := _toned(q[2])
+		var d := _toned(q[3])
+		var lo: Vector3 = q[0]
+		var hi: Vector3 = q[1]
+		var l3 := Vector3((lo.x - origin.x) * S, (origin.y - hi.y) * S, lo.z * S)
+		var h3 := Vector3((hi.x - origin.x) * S, (origin.y - lo.y) * S, hi.z * S)
+		if c.a < 0.9:
+			_pane(l3, h3, c, d)
+		else:
+			block(l3, h3, c, d)
+	for q: Array in b.poles:
+		_pole(_p3(q[0]), _p3(q[1]), q[2] * S, q[3] * S, _toned(q[4]), _toned(q[5]))
+	for q: Array in b.balls:
+		_ball(q[0], q[1], _toned(q[2]))
+	for q: Array in b.tris:
+		var c := _toned(q[3])
+		var d := _toned(q[4])
+		_any(_p3(q[0]), _p3(q[1]), _p3(q[2]), c, d, d, true)
+	for q: Array in b.quads:
+		var c := _toned(q[4])
+		var a := _p3(q[0])
+		var e := _p3(q[1])
+		var f := _p3(q[2])
+		var g := _p3(q[3])
+		_t(a, e, f, c, c, c)
+		_t(a, f, g, c, c, c)
+		_t(a, f, e, c, c, c)
+		_t(a, g, f, c, c, c)
+	for q: Array in b.lamps:
+		glows.append([_p3(q[0]), q[1] * S, _toned(q[2])])
+	for q: Array in b.lathes:
+		_lathe(q[0], q[1], _toned(q[2]), _toned(q[3]), q[4])
+
+
+func _toned(c: Color) -> Color:
+	return tone.call(c) if tone.is_valid() else c
+
+
+func _p3(p: Vector3) -> Vector3:
+	return at * Vector3((p.x - origin.x) * S, (origin.y - p.y) * S, p.z * S)
+
+
+## Dreieck: durchscheinend oder fest.
+func _any(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color, thin: bool) -> void:
+	if thin:
+		_lv.append(a); _lv.append(b); _lv.append(c)
+		_lc.append(ca); _lc.append(cb); _lc.append(cc)
+	else:
+		_t(a, b, c, ca, cb, cc)
+
+
+func _pole(a: Vector3, e: Vector3, r0: float, r1: float, c0: Color, c1: Color) -> void:
+	var way := e - a
+	if way.length() < 0.001:
+		return
+	var thin := c0.a < 0.9 or c1.a < 0.9
+	var n1 := (Vector3.UP if absf(way.normalized().y) < 0.9 else Vector3.RIGHT).cross(way).normalized()
+	var n2 := way.normalized().cross(n1)
+	const N := 8
+	for i in N:
+		var u := n1 * cos(TAU * i / N) + n2 * sin(TAU * i / N)
+		var v := n1 * cos(TAU * (i + 1) / N) + n2 * sin(TAU * (i + 1) / N)
+		var k0 := c0 if thin else c0.darkened(0.06 * (i % 2))
+		var k1 := c1 if thin else c1.darkened(0.06 * (i % 2))
+		if r1 > 0.0:
+			_any(a + u * r0, e + v * r1, e + u * r1, k0, k1, k1, thin)
+		_any(a + u * r0, a + v * r0, e + v * r1, k0, k0, k1, thin)
+		if not thin:
+			_t(e, e + u * r1, e + v * r1, k1, k1, k1)
+			_t(a, a + v * r0, a + u * r0, k0, k0, k0)
+
+
+func _ball(mid: Vector3, r: Vector3, c: Color) -> void:
+	const N := 10
+	const M := 6
+	var thin := c.a < 0.9
+	var on := func(i: int, k: int) -> Vector3:
+		var up := PI * k / M
+		var a := TAU * i / N
+		return _p3(mid + Vector3(cos(a) * sin(up) * r.x, -cos(up) * r.y, sin(a) * sin(up) * r.z))
+	for k in M:
+		for i in N:
+			var p0: Vector3 = on.call(i, k)
+			var p1: Vector3 = on.call(i + 1, k)
+			var q0: Vector3 = on.call(i, k + 1)
+			var q1: Vector3 = on.call(i + 1, k + 1)
+			if k > 0:
+				_any(p0, p1, q1, c, c, c, thin)
+			if k < M - 1:
+				_any(p0, q1, q0, c, c, c, thin)
+
+
+func _lathe(mid: Vector3, rings: Array, top: Color, low: Color, xf: Transform2D) -> void:
+	const N := 14
+	var thin := top.a < 0.9
+	var on := func(i: int, k: int) -> Vector3:
+		var a := TAU * i / N
+		var q := xf * Vector2(mid.x + cos(a) * float(rings[k][0]), mid.y + float(rings[k][1]))
+		return _p3(Vector3(q.x, q.y, mid.z + sin(a) * float(rings[k][0])))
+	var n := rings.size()
+	for k in n - 1:
+		var c0 := top.lerp(low, k / float(n - 1))
+		var c1 := top.lerp(low, (k + 1) / float(n - 1))
+		for i in N:
+			var p0: Vector3 = on.call(i, k)
+			var p1: Vector3 = on.call(i + 1, k)
+			var q0: Vector3 = on.call(i, k + 1)
+			var q1: Vector3 = on.call(i + 1, k + 1)
+			_any(p0, p1, q1, c0, c0, c1, thin)
+			_any(p0, q1, q0, c0, c1, c1, thin)
+	if thin:
+		return
+	for i in range(1, N - 1):
+		_t(on.call(0, 0), on.call(i + 1, 0), on.call(i, 0), top, top, top)
+		_t(on.call(0, n - 1), on.call(i, n - 1), on.call(i + 1, n - 1), low, low, low)
+
+
+## Durchscheinender Quader (Wasser, Licht): oben c, unten d.
+func _pane(lo: Vector3, hi: Vector3, c: Color, d: Color) -> void:
+	var t := [Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]
+	_any(at * t[0], at * t[1], at * t[2], c, c, c, true)
+	_any(at * t[0], at * t[2], at * t[3], c, c, c, true)
+	for i in 4:
+		var p: Vector3 = t[i]
+		var q: Vector3 = t[(i + 1) % 4]
+		var p2 := Vector3(p.x, lo.y, p.z)
+		var q2 := Vector3(q.x, lo.y, q.z)
+		_any(at * p, at * q2, at * q, c, d, c, true)
+		_any(at * p, at * p2, at * q2, c, d, d, true)
 
 
 func _thick(lo: Vector2, hi: Vector2, hx: float, hy: float) -> float:

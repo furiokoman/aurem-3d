@@ -60,10 +60,13 @@ func _paint_frame(b: MeshBrush) -> void:
 	if _look == "light":
 		return
 	var c := ground.lightened(0.16)
-	for x: float in [x0 - 16.0, x1]:
-		b.grad(Rect2(x, y - _h, 16, _h), c, c.darkened(0.45))
-	b.grad(Rect2(x0 - 24, y - _h - 26, x1 - x0 + 48, 30), c.lightened(0.1), c.darkened(0.2))
-	b.draw_rect(Rect2(x0 - 24, y - _h - 26, x1 - x0 + 48, 4), edge)
+	var w := Deep.HALF
+	for s: float in [-1.0, 1.0]:
+		var z := s * (w + 26.0)
+		b.block(Rect2(x0 - 16, y - _h, x1 - x0 + 32, _h), z - 34.0, z + 34.0, c.lightened(0.1), c)
+		b.block(Rect2(x0 - 22, y - 16, x1 - x0 + 44, 16), z - 40.0, z + 40.0, c.darkened(0.2), c.darkened(0.3))
+	b.block(Rect2(x0 - 24, y - _h - 40, x1 - x0 + 48, 44), -w - 66.0, w + 66.0, edge, c.lightened(0.06))
+	b.block(Rect2(x0 - 30, y - _h - 50, x1 - x0 + 60, 12), -w - 74.0, w + 74.0, edge.lightened(0.1), edge.darkened(0.15))
 
 
 func _paint_bars(b: MeshBrush) -> void:
@@ -71,30 +74,41 @@ func _paint_bars(b: MeshBrush) -> void:
 	if k >= 1.0:
 		return
 	var w := x1 - x0
+	var m := (x0 + x1) * 0.5
+	var half := Deep.HALF - 6.0
 	match _look:
 		"wood":
-			var a := 1.0 - k
 			for i in int(_h / 26.0):
-				var py := y - 26.0 * (i + 1)
-				var fall := k * k * (180.0 + (i * 53) % 90)
-				var tilt := sin(i * 2.4) * (6.0 + 60.0 * k)
-				var c := Color(0.36, 0.25, 0.17).darkened(0.12 * (i % 3))
-				b.draw_line(Vector2(x0 - 12, py + 12 + tilt * 0.3 + fall), Vector2(x1 + 12, py + 12 - tilt * 0.3 + fall), Color(c, a), 18.0)
-				b.draw_circle(Vector2(x0 + 4, py + 12 + fall), 3.0, Color(0.7, 0.6, 0.5, a))
+				var py := y - 26.0 * (i + 1) + 12.0
+				var fall := minf(k * k * (180.0 + (i * 53) % 90), y - py - 9.0)
+				var tilt := sin(i * 2.4) * (5.0 + 40.0 * k)
+				var c := Color(0.44, 0.31, 0.21).darkened(0.12 * (i % 3))
+				b.pole(Vector3(m + 40.0 * k * sin(i * 3.1), py + fall - tilt, -half), Vector3(m - 40.0 * k * sin(i * 1.7), py + fall + minf(tilt, y - py - fall - 8.0), half), 11.0 * (1.0 - k * 0.6), c)
+			for s: float in [-0.55, 0.0, 0.55]:
+				b.pole(Vector3(m - 10.0, y - 4.0, s * half), Vector3(m - 10.0, y - _h * (1.0 - k) + 6.0, s * half), 9.0 * (1.0 - k), Color(0.32, 0.22, 0.15))
 			if k > 0.0:
-				b.glow(Vector2((x0 + x1) * 0.5, y - _h * 0.5), 110, _h * 0.7, Color(1.0, 0.5, 0.2, 0.6 * (1.0 - k)))
+				for i in 9:
+					b.flame(Vector3(m, y, -half + i * half * 0.25), 26.0, _h * (0.5 + 0.3 * sin(i * 2.1)) * sin(k * PI), Color(1.0, 0.5, 0.15, 0.8), 10.0 * sin(i * 1.3))
 		"light":
-			var c := Color(0.75, 0.45, 1.0, 0.75 * (1.0 - k))
-			b.glow(Vector2((x0 + x1) * 0.5, y - _h * 0.5), 90, _h * 0.62, Color(c, 0.4 * (1.0 - k)))
-			for i in 4:
-				b.grad(Rect2(x0 + i * w / 4.0 + 2.0, y - _h, w / 4.0 - 4.0, _h), Color(c.lightened(0.3), 0.15 * (1.0 - k)), c)
+			var c := Color(0.75, 0.45, 1.0, 0.7 * (1.0 - k))
+			for i in 3:
+				b.block(Rect2(m - 14.0 + i * 11.0, y - _h, 5, _h), -Deep.HALF - 30.0, Deep.HALF + 30.0, Color(c, c.a * 0.25), c)
+			for i in 7:
+				b.glow(Vector2(m, y - _h * (i + 0.5) / 7.0), 90, 60, Color(c, 0.16 * (1.0 - k)))
 		_:
 			var up := k * _h
-			var c := Color(0.36, 0.36, 0.42) if _look == "iron" else ground.lightened(0.3)
-			var n := 4
+			var c := Color(0.42, 0.42, 0.48) if _look == "iron" else ground.lightened(0.3)
+			if up >= _h - 4.0:
+				return
+			var n := 11 if _look == "iron" else 6
 			for i in n:
-				b.grad(Rect2(x0 + (i + 0.2) * w / n, y - _h, w / n * 0.62, _h - up), c.lightened(0.2), c.darkened(0.3))
+				var z := -half + half * 2.0 * (i + 0.5) / n
+				if _look == "iron":
+					b.pole(Vector3(m, y - _h, z), Vector3(m, y - up, z), 7.0, c)
+					b.pole(Vector3(m, y - up, z), Vector3(m, minf(y - up + 14.0, y), z), 5.0, c.lightened(0.15))
+				else:
+					b.block(Rect2(x0, y - _h, w, _h - up), z - half / n + 2.0, z + half / n - 2.0, c.lightened(0.2), c.darkened(0.06 * (i % 2)))
 			var by := y - _h + 26.0
-			while by < y - up:
-				b.draw_rect(Rect2(x0, by, w, 7), c.darkened(0.15))
+			while by < y - up - 8.0:
+				b.block(Rect2(m - 10.0, by, 20, 8), -half, half, c.darkened(0.1), c.darkened(0.2))
 				by += 52.0

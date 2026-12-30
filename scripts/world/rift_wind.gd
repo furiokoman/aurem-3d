@@ -61,19 +61,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _force == 0.0:
+	if _force == 0.0 or View.drawing != self:
 		return
-	var cam := get_viewport().get_camera_2d()
-	if cam == null:
-		return
-	var size := get_viewport_rect().size / cam.zoom
-	var c := cam.get_screen_center_position()
+	var c: Vector3 = View.cam._focus
 	var t := MapClock.now()
 	var strength := clampf(absf(_force), 0.25, 1.0)
 	var dir := signf(_force)
-	for i in 26:
+	for i in 60:
 		var sp := 900.0 + (i % 5) * 160.0
-		var lx := fposmod(i * 173.0 + t * sp * dir, size.x + 300.0) - 150.0
-		var ly := fposmod(i * 97.0, size.y)
-		var a := Vector2(c.x - size.x * 0.5 + lx, c.y - size.y * 0.5 + ly)
-		pen_line(a, a - Vector2(dir * (60.0 + (i % 4) * 30.0) * strength, 0), Color(0.85, 0.75, 1.0, 0.28 * strength), 2.0)
+		var x := c.x + (fposmod(i * 173.0 + t * sp * dir - c.x / Sketch.S, 2200.0) - 1100.0) * Sketch.S
+		var at := Vector3(x, c.y - 2.0 + fposmod(i * 0.618, 1.0) * 9.0, c.z + (fposmod(i * 0.377, 1.0) - 0.5) * 22.0)
+		sketch._rod(4 + Sketch.ROD, at, at - Vector3(dir * (90.0 + (i % 4) * 40.0) * strength, 0, 0) * Sketch.S, 0.022, Color(0.85, 0.75, 1.0, 0.4 * strength))
