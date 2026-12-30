@@ -1,0 +1,228 @@
+extends Node3D
+## Autoload "View": das Bild der Welt. Das Spiel rechnet in 2D-Knoten mit einer
+## Tiefe (deep/deep.gd); hier bekommt jeder davon seinen Platz in 3D, und die
+## Verfolgerkamera schaut zu. Ohne Fenster (Tests) bleibt alles aus.
+
+const S := Sketch.S
+
+## Gibt es ein Bild? (Tests laufen ohne.)
+var on := false
+## Tests ohne Bild: rechts heißt den Weg entlang, wie von der Seite gesehen.
+var side_on := false
+## Wer gerade zeichnet, siehe Paint._pen.
+var drawing: Node
+var nowhere := Sketch.new()
+var cam: FollowCamera
+var place: WorldLook
+var player: Node2D
+var main: Node
+
+var _items: Array[Node2D] = []
+
+
+func _init() -> void:
+	nowhere.begin()
+
+
+func _ready() -> void:
+	process_priority = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not on:
+		on = DisplayServer.get_name() != "headless" and not Deep.flat
+	cam = FollowCamera.new()
+	add_child(cam)
+	if on:
+		place = WorldLook.new()
+		add_child(place)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(nowhere):
+		nowhere.free()
+
+
+## Eine Szene mit Welt geht auf (main.gd): welche Knoten Teil der Welt sind.
+func open(scene: Node, layers: Array, who: Node2D) -> void:
+	main = scene
+	player = who
+	for l: Node in layers:
+		if l != who:
+			l.set_meta("layer", true)
+		if on and l is CanvasItem:
+			l.visibility_layer = 2
+	if on:
+		scene.get_viewport().canvas_cull_mask = 0xffffffff & ~2
+	cam.start(who)
+
+
+func add(n: Node2D) -> void:
+	if not on or n.sketch:
+		return
+	n.sketch = Sketch.new()
+	var p := n.get_parent()
+	if p and "sketch" in p and p.sketch:
+		p.sketch.add_child(n.sketch)
+	else:
+		add_child(n.sketch)
+	_items.append(n)
+	n.tree_exiting.connect(_gone.bind(n))
+
+
+func _gone(n: Node2D) -> void:
+	if is_instance_valid(n.sketch):
+		n.sketch.queue_free()
+	n.sketch = null
+	_items.erase(n)
+
+
+func _process(delta: float) -> void:
+	if not on:
+		return
+	cam.follow(delta)
+	var cam_basis := cam.cam.global_basis
+	for n in _items:
+		if not is_instance_valid(n) or n.sketch == null:
+			continue
+		var sk: Sketch = n.sketch
+		var show := n.is_visible_in_tree()
+		sk.visible = show
+		if not show:
+			continue
+		var p := n.position
+		var par := n.get_parent()
+		var rot := n.rotation
+		var sc := n.scale
+		if par is Paint or par is PaintBody:
+			sk.transform = Transform3D(Basis(Vector3.BACK, -rot).scaled_local(Vector3(sc.x, sc.y, 1.0)), Vector3(p.x * S, -p.y * S, n.depth * S))
+		else:
+			var g := n.global_position
+			var lane: Vector2 = n.lane
+			var b := Basis(Vector3(lane.x, 0, lane.y), Vector3.UP, Vector3(-lane.y, 0, lane.x))
+			if n.face == Sketch.CAM:
+				b = cam_basis
+			elif n.face == Sketch.ROLL:
+				b = b * Basis(Vector3.BACK, -rot) * Basis(Vector3.RIGHT, sk.roll)
+				rot = 0.0
+			if rot != 0.0:
+				b = b * Basis(Vector3.BACK, -rot)
+			if sc != Vector2.ONE:
+				b = b.scaled_local(Vector3(sc.x, sc.y, maxf(absf(sc.x), absf(sc.y))))
+			sk.transform = Transform3D(b, Vector3(g.x * S, -g.y * S, n.depth * S))
+		var tint := _tint(n)
+		if tint != sk.tint:
+			sk.tint = tint
+			n._stale = true
+		if n.has_method("look"):
+			n.look(delta)
+		if n._stale:
+			paint(n)
+
+
+func _tint(n: CanvasItem) -> Color:
+	var c := n.modulate * n.self_modulate
+	var p := n.get_parent()
+	while p is CanvasItem and not p.has_meta("layer"):
+		c *= p.modulate
+		p = p.get_parent()
+	return c
+
+
+func paint(n: Node2D) -> void:
+	n._stale = false
+	drawing = n
+	n.sketch.begin()
+	if n.has_method("_draw"):
+		n._draw()
+	n.draw.emit()
+	n.sketch.finish()
+	drawing = null
+
+
+## Ein ganzes Stück Landschaft aus dem MeshBrush.
+func relief(n: Node2D, brush: MeshBrush) -> void:
+	place.relief(n, brush)
+
+
+## Ist die Stelle nah genug, um sie zu zeichnen?
+func sees(at: Vector2, reach: float) -> bool:
+	return cam == null or absf(at.x - cam.focus_x()) < 2600.0 + reach
+
+
+# ---------------------------------------------------------------------------
+# Laufen und Zielen
+# ---------------------------------------------------------------------------
+
+## Laufrichtung in der Welt (x, Tiefe), Länge 0 bis 1.
+func walk_dir() -> Vector2:
+	return cam.stick() if side_on else cam.walk_dir()
+
+
+## Anvisierter Gegner, wenn es den noch gibt.
+func lock_on(_who: Node2D) -> Node2D:
+	return cam.lock_target()
+
+
+func foes(who: Node2D) -> Array:
+	return who.foes().filter(func(e: Node) -> bool:
+		return is_instance_valid(e) and e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and not (e.has_method("is_buried") and e.is_buried()))
+
+
+## Der nächste Gegner; wohin man läuft oder schaut, zählt mit.
+func nearest_foe(who: Node2D, reach: float) -> Node2D:
+	var way := walk_dir()
+	if way == Vector2.ZERO:
+		way = Deep.heading(who)
+	var best: Node2D
+	var best_s := INF
+	for e: Node2D in foes(who):
+		var d := Vector2(e.global_position.x - who.global_position.x, Deep.z(e) - who.depth)
+		var l := d.length()
+		if l > reach + 20.0 or absf(e.global_position.y - who.global_position.y) > 170.0:
+			continue
+		var s := l * (1.5 - 0.5 * d.normalized().dot(way.normalized()))
+		if s < best_s:
+			best_s = s
+			best = e
+	return best
+
+
+## Worauf Skills gehen: anvisiert, sonst was die Kamera in der Mitte hat.
+func aim_target(who: Node2D) -> Node2D:
+	var t := lock_on(who)
+	if t:
+		return t
+	var way := Deep.heading(who) if side_on else cam.forward()
+	var best: Node2D
+	var best_s := INF
+	for e: Node2D in foes(who):
+		var d := Vector2(e.global_position.x - who.global_position.x, Deep.z(e) - who.depth)
+		var l := d.length()
+		if l > 1100.0 or l < 1.0:
+			continue
+		var off := absf(way.angle_to(d))
+		if off > 0.55 and not (l < 160.0 and off < 1.4):
+			continue
+		var s := l * (1.0 + off * 3.0)
+		if s < best_s:
+			best_s = s
+			best = e
+	return best
+
+
+func aim_dir(who: Node2D) -> Vector2:
+	var t := aim_target(who)
+	if t:
+		var d := Vector2(t.global_position.x - who.global_position.x, Deep.z(t) - who.depth)
+		if d.length_squared() > 1.0:
+			return d.normalized()
+	return Deep.heading(who) if side_on else cam.forward()
+
+
+## Höhenwinkel eines gezielten Schusses.
+func aim_height(who: Node2D) -> float:
+	var t := aim_target(who)
+	if t:
+		var far := maxf(Vector2(t.global_position.x - who.global_position.x, Deep.z(t) - who.depth).length(), 30.0)
+		var goal := clampf(who.global_position.y - 48.0, t.global_position.y - float(t.data.size.y) * 0.85, t.global_position.y - float(t.data.size.y) * 0.25)
+		return atan2(who.global_position.y - 48.0 - goal, far)
+	return cam.aim_up(who)

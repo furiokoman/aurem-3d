@@ -1,0 +1,7742 @@
+# Key = German text in the code. Rules: scripts/core/lang.gd.
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "按 %s / %s / 点击开始"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
+msgstr "技能 %s %s %s %s %s  ·  进化 %s  ·  技能树 %s  ·  暂停 Esc"
+
+#: options
+msgid "Optionen"
+msgstr "选项"
+
+#: options
+msgid "OPTIONEN"
+msgstr "选项"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "使用技能时按住，加 %s / %s 为斜向"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "更改按键"
+
+#: options
+msgid "Maus & Tastatur"
+msgstr "鼠标和键盘"
+
+msgid "Gamepad"
+msgstr "手柄"
+
+msgid "Touch"
+msgstr "触屏"
+
+msgid "Steam schickt gerade Tasten statt Gamepad-Knöpfe."
+msgstr "Steam 正在发送键盘按键，而不是手柄按键。"
+
+msgid "STEAM-Taste, Controller-Einstellungen, Vorlage „Gamepad“ wählen."
+msgstr "按 STEAM 键，打开控制器设置，选择“Gamepad”模板。"
+
+msgid "Tasten ändern"
+msgstr "更改键位"
+
+#: options
+msgid "Nach links"
+msgstr "向左"
+
+#: options
+msgid "Nach rechts"
+msgstr "向右"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "向上 / 瞄准"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "向下 / 落下"
+
+#: options
+msgid "Ton an / aus"
+msgstr "声音开关"
+
+#: options
+msgid "Allgemein"
+msgstr "常规"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "辅助功能"
+
+#: options
+msgid "Aus"
+msgstr "关"
+
+#: options
+msgid "An"
+msgstr "开"
+
+#: options
+msgid "Vollbild"
+msgstr "全屏"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "也可按 F11 或 Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "网页版：按 Esc 退出全屏"
+
+#: options
+msgid "Automatisch"
+msgstr "自动"
+
+#: options
+msgid "Auflösung"
+msgstr "分辨率"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "越低，在低配电脑上越流畅"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "窗口大小"
+
+#: options
+msgid "VSync"
+msgstr "垂直同步"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "防止画面撕裂"
+
+#: options
+msgid "Gesamt"
+msgstr "总音量"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "所有声音的音量"
+
+#: options
+msgid "Musik"
+msgstr "音乐"
+
+#: options
+msgid "Effekte"
+msgstr "音效"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "攻击、技能、菜单"
+
+#: options
+msgid "Stumm"
+msgstr "静音"
+
+#: options
+msgid "Alles aus"
+msgstr "关闭所有声音"
+
+#: options
+msgid "Größe"
+msgstr "大小"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "按钮的大小"
+
+#: options
+msgid "Klein"
+msgstr "小"
+
+#: options
+msgid "Normal"
+msgstr "普通"
+
+#: options
+msgid "Groß"
+msgstr "大"
+
+#: options
+msgid "Sehr groß"
+msgstr "特大"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "可见度"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "按钮显示的清晰程度"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "左右互换"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "右侧移动，左侧攻击"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "色盲模式"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "调整难以区分的颜色"
+
+#: options
+msgid "Rotschwäche"
+msgstr "红色弱"
+
+#: options
+msgid "Grünschwäche"
+msgstr "绿色弱"
+
+#: options
+msgid "Blauschwäche"
+msgstr "蓝色弱"
+
+#: options
+msgid "Schriftgröße"
+msgstr "文字大小"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "文字、菜单和状态栏"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "屏幕震动"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "受到重击和爆炸时"
+
+#: options
+msgid "Wenig"
+msgstr "轻微"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "减少闪光"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "命中时不再闪烁"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "深色背景"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "角色和弹幕更醒目"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "按住连击"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "按住攻击，无需反复点按"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "延长文字显示"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "剧情和提示停留近两倍时间"
+
+#: options
+msgid "Vibration"
+msgstr "振动"
+
+#: options
+msgid "Handy und Controller"
+msgstr "手机和手柄"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "尚未知晓"
+
+#: options
+msgid "Skill %s"
+msgstr "技能 %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "已恢复默认设置"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "此键不可用，请换一个"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s 现在是 %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr "，%s 是 %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "选择后按下新按键。%s 和 %s 固定不变。"
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "点击后按下新键。Esc 始终为暂停。"
+
+#: options
+msgid "Standard"
+msgstr "默认"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "请按下新按键"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "请按下新键"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = 取消"
+
+#: data/boss_data.gd
+msgid "Vael"
+msgstr "维尔"
+
+#: data/boss_data.gd
+msgid "Die Klinge der Leere"
+msgstr "虚空之刃"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende eine Maske.“"
+msgstr "“每个守望者，最终都会戴上面具。”"
+
+#: data/boss_data.gd
+msgid "DIE KLINGE SINGT"
+msgstr "刀刃鸣唱"
+
+#: data/boss_data.gd
+msgid "Vaels Klinge beginnt zu singen!"
+msgstr "维尔的刀刃开始鸣唱！"
+
+#: data/boss_data.gd
+msgid "Korrag"
+msgstr "科拉格"
+
+#: data/boss_data.gd
+msgid "Admiral der Flut"
+msgstr "潮汐上将"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt alles. Auch die Tapferen.“"
+msgstr "“潮水带走一切，勇者也不例外。”"
+
+#: data/boss_data.gd
+msgid "DIE FLUT KOMMT"
+msgstr "潮水来袭"
+
+#: data/boss_data.gd
+msgid "Korrag ruft die Flut. Sie rollt immer wieder herein!"
+msgstr "科拉格唤来潮水，一波接着一波！"
+
+#: data/boss_data.gd
+msgid "OHNE ANKER"
+msgstr "弃锚"
+
+#: data/boss_data.gd
+msgid "Der Admiral wirft den Anker weg und ballt die Fäuste!"
+msgstr "上将扔掉船锚，握紧了双拳！"
+
+#: data/boss_data.gd
+msgid "Sarukh"
+msgstr "萨鲁克"
+
+#: data/boss_data.gd
+msgid "Der Sonnenbrecher"
+msgstr "碎日者"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“"
+msgstr "“我击碎了太阳。守望军又算得了什么？”"
+
+#: data/boss_data.gd
+msgid "GESTOHLENES LICHT"
+msgstr "窃取之光"
+
+#: data/boss_data.gd
+msgid "Sarukh trinkt die Sonne!"
+msgstr "萨鲁克正在吞饮太阳！"
+
+#: data/boss_data.gd
+msgid "SONNENBRECHER"
+msgstr "碎日"
+
+#: data/boss_data.gd
+msgid "Noch einmal greift er nach dem Licht!"
+msgstr "他再一次伸手去抓那道光！"
+
+#: data/boss_data.gd
+msgid "Ren"
+msgstr "莲"
+
+#: data/boss_data.gd
+msgid "Herr der roten Schatten"
+msgstr "赤影之主"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht mich. Man sieht nur meine Schatten.“"
+msgstr "“没有人看得见我，看见的只是我的影子。”"
+
+#: data/boss_data.gd
+msgid "VIELE SCHATTEN"
+msgstr "重重暗影"
+
+#: data/boss_data.gd
+msgid "Ren teilt sich in viele Schatten!"
+msgstr "莲分裂成许多影子！"
+
+#: data/boss_data.gd
+msgid "DER LETZTE SCHATTEN"
+msgstr "最后的影子"
+
+#: data/boss_data.gd
+msgid "Die Schatten sind fort. Jetzt kämpft Ren selbst!"
+msgstr "影子都消失了，现在是莲本人在战斗！"
+
+#: data/boss_data.gd
+msgid "Nihil"
+msgstr "尼希尔"
+
+#: data/boss_data.gd
+msgid "Der Leere Kaiser"
+msgstr "虚空皇帝"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder Geschichte.“"
+msgstr "“我是一切故事的终结。”"
+
+#: data/boss_data.gd
+msgid "DER KAISER ERHEBT SICH"
+msgstr "皇帝起身"
+
+#: data/boss_data.gd
+msgid "Nihil erhebt sich vom Thron!"
+msgstr "尼希尔从王座上站了起来！"
+
+#: data/boss_data.gd
+msgid "ZORN DER LEERE"
+msgstr "虚空之怒"
+
+#: data/boss_data.gd
+msgid "Der Riss schreit."
+msgstr "裂隙在尖啸。"
+
+#: data/boss_data.gd
+msgid "WAHRE GESTALT"
+msgstr "真身"
+
+#: data/boss_data.gd
+msgid "Nihil zeigt seine wahre Gestalt!"
+msgstr "尼希尔露出了真身！"
+
+#: data/boss_data.gd
+msgid "Die Gesprungene Maske"
+msgstr "碎裂的面具"
+
+#: data/boss_data.gd
+msgid "Was von Vael im Riss blieb"
+msgstr "维尔留在裂隙中的残余"
+
+#: data/boss_data.gd
+msgid "„Diese Klinge gehorcht mir nicht mehr!“"
+msgstr "“这把刀已经不听我的了！”"
+
+#: data/boss_data.gd
+msgid "EIN SPLITTER BRICHT AB"
+msgstr "一块碎片脱落"
+
+#: data/boss_data.gd
+msgid "Die Maske wird kleiner. Und schneller."
+msgstr "面具变小了，也变快了。"
+
+#: data/boss_data.gd
+msgid "NUR NOCH EIN AUGE"
+msgstr "只剩一只眼睛"
+
+#: data/boss_data.gd
+msgid "Die Leere zerrt an dem, was von Vael blieb!"
+msgstr "虚空在撕扯维尔的残余！"
+
+#: data/boss_data.gd
+msgid "Der Ertrunkene Glöckner"
+msgstr "溺亡的敲钟人"
+
+#: data/boss_data.gd
+msgid "Er läutet für Korrags Flotte"
+msgstr "他为科拉格的舰队鸣钟"
+
+#: data/boss_data.gd
+msgid "„Ich habe geschworen zu schweigen. Die Flut vergisst nichts.“"
+msgstr "“我曾发誓沉默。潮水什么都不会忘记。”"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE RUFT DIE FLUT"
+msgstr "钟声唤来潮水"
+
+#: data/boss_data.gd
+msgid "Mit jedem Schlag steigt das Wasser!"
+msgstr "每敲一下，水位就上涨一分！"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE SPRINGT"
+msgstr "钟裂了"
+
+#: data/boss_data.gd
+msgid "Ohne Glocke schlägt der Glöckner blind um sich!"
+msgstr "没了钟，敲钟人开始胡乱挥打！"
+
+#: data/boss_data.gd
+msgid "Koloss der Namen"
+msgstr "万名巨像"
+
+#: data/boss_data.gd
+msgid "Hüter der Chronik"
+msgstr "编年史的守护者"
+
+#: data/boss_data.gd
+msgid "„Wie viele Lichter hat der Orden gelöscht, um eines zu hüten?“"
+msgstr "“为了守住一盏灯，教团熄灭了多少盏？”"
+
+#: data/boss_data.gd
+msgid "ERSTE TAFEL BRICHT"
+msgstr "第一块石板碎裂"
+
+#: data/boss_data.gd
+msgid "Ohne Panzer wird der Koloss schneller!"
+msgstr "失去护甲，巨像变快了！"
+
+#: data/boss_data.gd
+msgid "ZWEITE TAFEL BRICHT"
+msgstr "第二块石板碎裂"
+
+#: data/boss_data.gd
+msgid "Namen rieseln aus den Rissen."
+msgstr "名字从裂缝中簌簌落下。"
+
+#: data/boss_data.gd
+msgid "DRITTE TAFEL BRICHT"
+msgstr "第三块石板碎裂"
+
+#: data/boss_data.gd
+msgid "Jeder Name war ein Wächter."
+msgstr "每个名字都曾是一位守望者。"
+
+#: data/boss_data.gd
+msgid "DER KERN LIEGT FREI"
+msgstr "核心暴露"
+
+#: data/boss_data.gd
+msgid "Nur noch Licht und Zorn. Kein Panzer mehr!"
+msgstr "只剩光与怒火，再无护甲！"
+
+#: data/boss_data.gd
+msgid "Der Schatten ohne Herr"
+msgstr "无主之影"
+
+#: data/boss_data.gd
+msgid "Rens verkaufter Schatten"
+msgstr "莲卖掉的影子"
+
+#: data/boss_data.gd
+msgid "„Auf der Tafel stand kein fremder Name.“"
+msgstr "“石板上写的，不是陌生人的名字。”"
+
+#: data/boss_data.gd
+msgid "SCHATTEN ÜBERALL"
+msgstr "影子无处不在"
+
+#: data/boss_data.gd
+msgid "Das Licht geht aus!"
+msgstr "灯光熄灭了！"
+
+#: data/boss_data.gd
+msgid "Thron der vier Masken"
+msgstr "四面具王座"
+
+#: data/boss_data.gd
+msgid "Nihil sieht nur zu"
+msgstr "尼希尔只是旁观"
+
+#: data/boss_data.gd
+msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
+msgstr "“一千年了，教团还在派孩子来。”"
+
+#: data/boss_data.gd
+msgid "MASKE DER KRAFT"
+msgstr "力之面具"
+
+#: data/boss_data.gd
+msgid "Die erste Maske zerspringt. Die zweite öffnet die Augen!"
+msgstr "第一张面具碎了，第二张睁开了眼睛！"
+
+#: data/boss_data.gd
+msgid "MASKE DER ENERGIE"
+msgstr "能之面具"
+
+#: data/boss_data.gd
+msgid "Die dritte Maske glüht auf!"
+msgstr "第三张面具亮了起来！"
+
+#: data/boss_data.gd
+msgid "MASKE DER TECHNIK"
+msgstr "技之面具"
+
+#: data/boss_data.gd
+msgid "Die letzte Maske. Dahinter rührt sich der Kaiser."
+msgstr "最后一张面具。它身后，皇帝动了。"
+
+#: data/boss_data.gd
+msgid "Der Thron bricht. Dahinter flüstert ein Gesicht: „Endlich.“"
+msgstr "王座崩碎，后面一张脸低语：“终于。”"
+
+#: data/boss_data.gd
+msgid "Großmeister Vael"
+msgstr "大宗师维尔"
+
+#: data/boss_data.gd
+msgid "Meister des Schwertes"
+msgstr "剑之大师"
+
+#: data/boss_data.gd
+msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
+msgstr "“没有面具了。这一次，我是真心出手。”"
+
+#: data/boss_data.gd
+msgid "ZWEITE LEKTION"
+msgstr "第二课"
+
+#: data/boss_data.gd
+msgid "Jetzt meint es der Lehrer ernst!"
+msgstr "老师现在动真格了！"
+
+#: data/boss_data.gd
+msgid "LETZTE LEKTION"
+msgstr "最后一课"
+
+#: data/boss_data.gd
+msgid "Vael hält nichts mehr zurück!"
+msgstr "维尔不再保留实力！"
+
+#: data/boss_data.gd
+msgid "Großmeister Korrag"
+msgstr "大宗师科拉格"
+
+#: data/boss_data.gd
+msgid "Meister der Kraft"
+msgstr "力之大师"
+
+#: data/boss_data.gd
+msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
+msgstr "“所谓力量，就是潮水来时依然站立。”"
+
+#: data/boss_data.gd
+msgid "ÄRMEL HOCH"
+msgstr "挽起袖子"
+
+#: data/boss_data.gd
+msgid "Korrag setzt den Stein ab und legt richtig los!"
+msgstr "科拉格放下石头，开始动真格了！"
+
+#: data/boss_data.gd
+msgid "Großmeister Sarukh"
+msgstr "大宗师萨鲁克"
+
+#: data/boss_data.gd
+msgid "Meister der Energie"
+msgstr "能之大师"
+
+#: data/boss_data.gd
+msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
+msgstr "“能量只是借来的。看看能还回来多少。”"
+
+#: data/boss_data.gd
+msgid "MITTAG"
+msgstr "正午"
+
+#: data/boss_data.gd
+msgid "Sarukh leiht der Wacht Energie. Und holt sich mehr zurück!"
+msgstr "萨鲁克借给守望军能量，再连本带利收回！"
+
+#: data/boss_data.gd
+msgid "ZENIT"
+msgstr "天顶"
+
+#: data/boss_data.gd
+msgid "Sarukh strahlt wie der Mittag!"
+msgstr "萨鲁克如正午般耀眼！"
+
+#: data/boss_data.gd
+msgid "Großmeister Ren"
+msgstr "大宗师莲"
+
+#: data/boss_data.gd
+msgid "Meister der Technik"
+msgstr "技之大师"
+
+#: data/boss_data.gd
+msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
+msgstr "“力量不够时，剩下的就是技艺。”"
+
+#: data/boss_data.gd
+msgid "LICHTER AUS"
+msgstr "熄灯"
+
+#: data/boss_data.gd
+msgid "Ren löscht alle Lichter!"
+msgstr "莲熄灭了所有的灯！"
+
+#: data/boss_data.gd
+msgid "TAUSEND VERSTECKE"
+msgstr "千处藏身"
+
+#: data/boss_data.gd
+msgid "Ren ist überall zugleich!"
+msgstr "莲同时无处不在！"
+
+#: data/boss_data.gd
+msgid "Die Kaisermaske"
+msgstr "皇帝的面具"
+
+#: data/boss_data.gd
+msgid "Die Maske der Ersten Wächterin"
+msgstr "初代守望者的面具"
+
+#: data/boss_data.gd
+msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
+msgstr "“她是我的。我啃噬了她一千年。”"
+
+#: data/boss_data.gd
+msgid "LIHIN WEHRT SICH"
+msgstr "莉欣在反抗"
+
+#: data/boss_data.gd
+msgid "Sie hält länger fest. Die Maske schlägt härter zurück!"
+msgstr "她抓得更久了，面具的反击也更猛了！"
+
+#: data/boss_data.gd
+msgid "ZWEI STIMMEN"
+msgstr "两个声音"
+
+#: data/boss_data.gd
+msgid "„Nicht nachlassen“, bittet eine von ihnen."
+msgstr "“不要松懈。”其中一个恳求道。"
+
+#: data/boss_data.gd
+msgid "DIE MASKE LÖST SICH"
+msgstr "面具脱落"
+
+#: data/boss_data.gd
+msgid "Lihin ist frei. Die Maske kämpft allein weiter!"
+msgstr "莉欣自由了，面具独自继续战斗！"
+
+#: data/boss_data.gd
+msgid "Die Tausendklinge"
+msgstr "千刃"
+
+#: data/boss_data.gd
+msgid "Die Leere übt das Schwert"
+msgstr "虚空在练剑"
+
+#: data/boss_data.gd
+msgid "„… Wächter … Maske … tragen …“"
+msgstr "“……守望者……面具……戴上……”"
+
+#: data/boss_data.gd
+msgid "KLINGEN REGNEN"
+msgstr "刀刃如雨"
+
+#: data/boss_data.gd
+msgid "Das Zerrbild wirft seine Klingen in den Himmel!"
+msgstr "扭曲体把刀刃抛向天空！"
+
+#: data/boss_data.gd
+msgid "NUR NOCH SCHNEIDEN"
+msgstr "只剩斩切"
+
+#: data/boss_data.gd
+msgid "Es hat verstanden, wie man schneidet. Sonst nichts."
+msgstr "它学会了如何斩切，仅此而已。"
+
+#: data/boss_data.gd
+msgid "Die Schwarze Flut"
+msgstr "黑潮"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Kraft"
+msgstr "虚空在练力"
+
+#: data/boss_data.gd
+msgid "„… Flut … nimmt … alles …“"
+msgstr "“……潮水……带走……一切……”"
+
+#: data/boss_data.gd
+msgid "DIE FLUT FLIESST AUFWÄRTS"
+msgstr "潮水倒流"
+
+#: data/boss_data.gd
+msgid "Was unten war, bricht jetzt aus dem Boden!"
+msgstr "原本在下面的，现在破土而出！"
+
+#: data/boss_data.gd
+msgid "SPRINGFLUT"
+msgstr "大潮"
+
+#: data/boss_data.gd
+msgid "Die Leere probiert eine Admiralsstimme. Es gurgelt nur."
+msgstr "虚空试着模仿上将的声音，却只有咕噜声。"
+
+#: data/boss_data.gd
+msgid "Die Schwarze Sonne"
+msgstr "黑日"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Energie"
+msgstr "虚空在练能"
+
+#: data/boss_data.gd
+msgid "„… Sonne … zerbrochen … was bist …“"
+msgstr "“……太阳……击碎……你算什么……”"
+
+#: data/boss_data.gd
+msgid "SCHATTEN AUS LICHT"
+msgstr "光之影"
+
+#: data/boss_data.gd
+msgid "Die schwarze Sonne löscht den Tag!"
+msgstr "黑日熄灭了白昼！"
+
+#: data/boss_data.gd
+msgid "KOLLAPS"
+msgstr "坍缩"
+
+#: data/boss_data.gd
+msgid "Die Sonne stürzt in sich zusammen und zieht alles an!"
+msgstr "太阳向内坍塌，吸引一切！"
+
+#: data/boss_data.gd
+msgid "Vielschatten"
+msgstr "万影"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Technik"
+msgstr "虚空在练技"
+
+#: data/boss_data.gd
+msgid "„… siehst … nur … Schatten …“"
+msgstr "“……看见……只是……影子……”"
+
+#: data/boss_data.gd
+msgid "ZWEI SCHATTEN ZU VIEL"
+msgstr "多了两个影子"
+
+#: data/boss_data.gd
+msgid "Körper ohne Schatten, Schatten ohne Körper!"
+msgstr "有身无影，有影无身！"
+
+#: data/boss_data.gd
+msgid "AUS ALLEN SCHATTEN ZUGLEICH"
+msgstr "从所有影子中同时现身"
+
+#: data/boss_data.gd
+msgid "Die Schatten kämpfen jetzt selbst!"
+msgstr "现在影子亲自上阵！"
+
+#: data/boss_data.gd
+msgid "Das Namenlose"
+msgstr "无名者"
+
+#: data/boss_data.gd
+msgid "Die Leere selbst"
+msgstr "虚空本身"
+
+#: data/boss_data.gd
+msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
+msgstr "“我不需要脸。我会夺走所有人的脸。”"
+
+#: data/boss_data.gd
+msgid "ES VERSCHLINGT DIE RUINEN"
+msgstr "它吞噬废墟"
+
+#: data/boss_data.gd
+msgid "Trümmer regnen ohne Pause!"
+msgstr "碎石不停地落下！"
+
+#: data/boss_data.gd
+msgid "NICHTS"
+msgstr "虚无"
+
+#: data/boss_data.gd
+msgid "Unter jeder Maske war immer nur: nichts!"
+msgstr "每张面具之下，始终只有虚无！"
+
+#: data/boss_data.gd
+msgid "DAS SIEGEL SCHLIESST SICH"
+msgstr "封印正在合拢"
+
+#: data/boss_data.gd
+msgid "Durchhalten! Die fünf Feuer drücken die Leere zurück!"
+msgstr "坚持住！五堆篝火正在逼退虚空！"
+
+#: data/boss_data.gd
+msgid "Das Glutecho"
+msgstr "余烬回响"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
+msgstr "“每个守望者，最终……”回响顿住了。"
+
+#: data/boss_data.gd
+msgid "DIE GLUT LODERT AUF"
+msgstr "余烬燃起"
+
+#: data/boss_data.gd
+msgid "Wo das Echo läuft, bleibt Feuer stehen!"
+msgstr "回响所过之处，火焰不灭！"
+
+#: data/boss_data.gd
+msgid "LETZTER FUNKE"
+msgstr "最后的火花"
+
+#: data/boss_data.gd
+msgid "Klein, schnell und wütend!"
+msgstr "又小，又快，又愤怒！"
+
+#: data/boss_data.gd
+msgid "Der Nebelkrake"
+msgstr "迷雾海妖"
+
+#: data/boss_data.gd
+msgid "Was die Flut an Land trägt"
+msgstr "潮水带上岸的东西"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
+msgstr "“潮水带走……”雾中有什么在寻找下半句。"
+
+#: data/boss_data.gd
+msgid "DER KRAKE TAUCHT AB"
+msgstr "海妖下潜"
+
+#: data/boss_data.gd
+msgid "Er kommt auf der anderen Seite wieder hoch!"
+msgstr "它从另一侧浮了上来！"
+
+#: data/boss_data.gd
+msgid "TINTE"
+msgstr "墨汁"
+
+#: data/boss_data.gd
+msgid "Schwarze Tinte füllt den Hafen!"
+msgstr "漆黑的墨汁灌满了港口！"
+
+#: data/boss_data.gd
+msgid "Der Lichtfresser"
+msgstr "噬光者"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne"
+msgstr "太阳中的黑斑"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
+msgstr "“我击碎了……”有什么在光中眨了眨眼。"
+
+#: data/boss_data.gd
+msgid "ES WIRD DUNKLER"
+msgstr "天色渐暗"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne wächst!"
+msgstr "太阳中的黑斑在扩大！"
+
+#: data/boss_data.gd
+msgid "HUNGER"
+msgstr "饥饿"
+
+#: data/boss_data.gd
+msgid "Er frisst jetzt alles, was leuchtet!"
+msgstr "现在它吞噬一切发光的东西！"
+
+#: data/boss_data.gd
+msgid "Spiegel der Wacht"
+msgstr "守望之镜"
+
+#: data/boss_data.gd
+msgid "Das, was keinen Schatten wirft"
+msgstr "没有影子的东西"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
+msgstr "“没有人看得见……”镜子注视着守望军。"
+
+#: data/boss_data.gd
+msgid "DER SPIEGEL LERNT"
+msgstr "镜子在学习"
+
+#: data/boss_data.gd
+msgid "Jetzt ahmt er auch die Schattenwacht nach!"
+msgstr "现在它连暗影守望也会模仿了！"
+
+#: data/boss_data.gd
+msgid "EVOLUTION"
+msgstr "进化"
+
+#: data/boss_data.gd
+msgid "Der Spiegel verwandelt sich. Genau wie die Wacht!"
+msgstr "镜子变身了，和守望军一样！"
+
+#: data/boss_data.gd
+msgid "Der Trümmerkaiser"
+msgstr "废墟皇帝"
+
+#: data/boss_data.gd
+msgid "Die Leere erinnert sich"
+msgstr "虚空在回忆"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
+msgstr "“我是一切……”“不。”守望军说。"
+
+#: data/boss_data.gd
+msgid "DER THRON ZERBRICHT"
+msgstr "王座崩碎"
+
+#: data/boss_data.gd
+msgid "Der Kaiser aus Trümmern steht auf!"
+msgstr "废墟皇帝站了起来！"
+
+#: data/boss_data.gd
+msgid "DER MANTEL FÄLLT"
+msgstr "披风落下"
+
+#: data/boss_data.gd
+msgid "Unter den Steinen ist nur noch Leere."
+msgstr "石块之下，只有虚空。"
+
+#: data/boss_data.gd
+msgid "DER KERN"
+msgstr "核心"
+
+#: data/boss_data.gd
+msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
+msgstr "最后一丝记忆，它不愿离去！"
+
+#: data/ending_data.gd
+msgid "Der Riss schließt sich. Zum ersten Mal seit tausend Jahren ist es still."
+msgstr "裂隙合拢了。千年以来，第一次归于寂静。"
+
+#: data/ending_data.gd
+msgid "Dann steht über Aurem ein einzelner Stern."
+msgstr "随后，奥瑞姆的上空亮起了一颗星。"
+
+#: data/ending_data.gd
+msgid "Und noch einer."
+msgstr "接着，又是一颗。"
+
+#: data/ending_data.gd
+msgid "Aus den alten Siegelsteinen steigen Lichter auf. Eines für jede Generation."
+msgstr "古老的封印石中升起点点光芒，每一代人一盏。"
+
+#: data/ending_data.gd
+msgid "Imra. Tavin. Und alle, deren Namen an der Wand standen."
+msgstr "伊姆拉。塔文。还有墙上留名的每一个人。"
+
+#: data/ending_data.gd
+msgid "Niemand muss mehr im Stein wachen."
+msgstr "再也没有人需要在石中守望。"
+
+#: data/ending_data.gd
+msgid "Fünf Feuer brennen: im Dorf, am Hafen, in der Wüste, im Wald und oben am Siegel."
+msgstr "五堆火在燃烧：在村庄，在港口，在沙漠，在森林，还有高处的封印旁。"
+
+#: data/ending_data.gd
+msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
+msgstr "“明天开始上课。”她说，“这一次，讲全部的真相。”"
+
+#: data/ending_data.gd
+msgid "Die Leere ist nicht tot. Hinter dem Siegel wartet sie, hungrig wie immer."
+msgstr "虚空没有死去。它在封印之后等待，一如既往地饥饿。"
+
+#: data/ending_data.gd
+msgid "Aber vor dem Siegel steht jetzt jemand."
+msgstr "但如今，封印之前站着守护它的人。"
+
+#: data/ending_data.gd
+msgid "Die Wacht."
+msgstr "守望军。"
+
+msgid "Die Wacht"
+msgstr "守望军"
+
+#: data/ending_data.gd
+msgid "Vael  ·  Schwert"
+msgstr "维尔  ·  剑"
+
+#: data/ending_data.gd
+msgid "Korrag  ·  Kraft"
+msgstr "科拉格  ·  力量"
+
+#: data/ending_data.gd
+msgid "Sarukh  ·  Energie"
+msgstr "萨鲁克  ·  能量"
+
+#: data/ending_data.gd
+msgid "Ren  ·  Technik"
+msgstr "莲  ·  技艺"
+
+#: data/ending_data.gd
+msgid "Gegen sie"
+msgstr "他们的敌人"
+
+#: data/ending_data.gd
+msgid "Im Gedenken"
+msgstr "纪念"
+
+#: data/ending_data.gd
+msgid "Imra, Jahr 412"
+msgstr "伊姆拉，412年"
+
+#: data/ending_data.gd
+msgid "Tavin, Jahr 980"
+msgstr "塔文，980年"
+
+#: data/ending_data.gd
+msgid "und alle Namen an der Wand"
+msgstr "以及墙上的每一个名字"
+
+#: data/ending_data.gd
+msgid "Idee und Leitung"
+msgstr "创意与指导"
+
+#: data/ending_data.gd
+msgid "Programm, Grafik, Musik und Texte"
+msgstr "程序、画面、音乐与文本"
+
+#: data/ending_data.gd
+msgid "Entwickelt mit Claude"
+msgstr "与 Claude 共同开发"
+
+#: data/ending_data.gd
+msgid "Engine"
+msgstr "引擎"
+
+#: data/ending_data.gd
+msgid "Godot Engine, MIT-Lizenz"
+msgstr "Godot Engine，MIT 许可证"
+
+#: data/ending_data.gd
+msgid "Aufgenommene Stimme"
+msgstr "录制人声"
+
+#: data/ending_data.gd
+msgid "Schriften"
+msgstr "字体"
+
+#: data/ending_data.gd
+msgid "Niemand geht allein."
+msgstr "没有人独自前行。"
+
+#: data/ending_data.gd
+msgid "Danke fürs Spielen!"
+msgstr "感谢游玩！"
+
+#: scripts/main.gd
+msgid "Nachzulesen im Pausenmenü unter Chronik"
+msgstr "可在暂停菜单的编年史中重读"
+
+#: scripts/ui/chronicle.gd
+msgid "CHRONIK"
+msgstr "编年史"
+
+#: scripts/ui/menu_layer.gd
+msgid "Chronik"
+msgstr "编年史"
+
+#: scripts/ui/chronicle.gd
+msgid "Noch nicht gefunden"
+msgstr "尚未找到"
+
+#: scripts/ui/chronicle.gd
+msgid "Ende ansehen"
+msgstr "观看结局"
+
+#: scripts/ui/ending.gd
+msgid "Überspringen"
+msgstr "跳过"
+
+#: scripts/ui/ending.gd
+msgid "Spielzeit"
+msgstr "游戏时间"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Gegner"
+msgstr "击败敌人"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Bosse"
+msgstr "击败首领"
+
+#: scripts/ui/ending.gd
+msgid "Niederlagen"
+msgstr "战败次数"
+
+#: scripts/ui/ending.gd
+msgid "Längste Trefferserie"
+msgstr "最长连击"
+
+#: scripts/ui/ending.gd
+msgid "Level"
+msgstr "等级"
+
+#: scripts/ui/ending.gd
+msgid "Runs"
+msgstr "局数"
+
+#: scripts/ui/ending.gd
+msgid "Höchste Meisterung"
+msgstr "最高熟练度"
+
+#: scripts/ui/ending.gd
+msgid "%d Std. %d Min."
+msgstr "%d小时%d分"
+
+#: scripts/ui/ending.gd
+msgid "%d Min."
+msgstr "%d分钟"
+
+#: scripts/ui/ending.gd
+msgid "DAS SIEGEL HÄLT"
+msgstr "封印稳固"
+
+#: scripts/ui/ending.gd
+msgid "Die Statistik dieser Wacht"
+msgstr "本次守望的统计"
+
+#: scripts/ui/ending.gd
+msgid "Zeit, Gegner, Bosse, Niederlagen und Serie zählen erst seit dem Update mit dem Ende."
+msgstr "时间、敌人、首领、战败和连击从加入结局的更新起计算。"
+
+#: scripts/ui/ending.gd
+msgid "Die Geschichte ist erzählt. Die Ewige Wacht beginnt."
+msgstr "故事已经讲完，永恒守望就此开始。"
+
+#: scripts/ui/ending.gd
+msgid "Der Gastgeber startet die nächste Stage"
+msgstr "由房主开始下一关"
+
+#: scripts/ui/ending.gd
+msgid "Weiter zur Ewigen Wacht"
+msgstr "前往永恒守望"
+
+#: data/enemy_data.gd
+msgid "Maskenkrieger"
+msgstr "面具战士"
+
+#: data/enemy_data.gd
+msgid "Schattenschütze"
+msgstr "暗影射手"
+
+#: data/enemy_data.gd
+msgid "Panzerhüne"
+msgstr "重甲巨汉"
+
+#: data/enemy_data.gd
+msgid "Leerenflatterer"
+msgstr "虚空飞兽"
+
+#: data/enemy_data.gd
+msgid "Schildwache"
+msgstr "持盾卫兵"
+
+#: data/enemy_data.gd
+msgid "Flutpirat"
+msgstr "潮汐海盗"
+
+#: data/enemy_data.gd
+msgid "Schattenklinge"
+msgstr "暗影之刃"
+
+#: data/enemy_data.gd
+msgid "Leerenpriester"
+msgstr "虚空祭司"
+
+#: data/enemy_data.gd
+msgid "Kampfbulle"
+msgstr "战牛"
+
+#: data/enemy_data.gd
+msgid "Speerträger"
+msgstr "长矛兵"
+
+#: data/enemy_data.gd
+msgid "Rissspringer"
+msgstr "裂隙跳跃者"
+
+#: data/enemy_data.gd
+msgid "Sandkoloss"
+msgstr "沙之巨像"
+
+#: data/enemy_data.gd
+msgid "Irrlicht"
+msgstr "鬼火"
+
+#: data/enemy_data.gd
+msgid "Thronwächter"
+msgstr "王座守卫"
+
+#: data/enemy_data.gd
+msgid "Standartenträger"
+msgstr "旗手"
+
+#: data/enemy_data.gd
+msgid "Hakenwerfer"
+msgstr "掷钩手"
+
+#: data/enemy_data.gd
+msgid "Sandläufer"
+msgstr "沙行者"
+
+#: data/enemy_data.gd
+msgid "Echo-Schüler"
+msgstr "回响学徒"
+
+#: data/enemy_data.gd
+msgid "Leerenmagier"
+msgstr "虚空法师"
+
+#: data/enemy_data.gd
+msgid "Klingenpuppe"
+msgstr "刀刃人偶"
+
+#: data/enemy_data.gd
+msgid "Ankerträger"
+msgstr "扛锚者"
+
+#: data/enemy_data.gd
+msgid "Sonnenspiegel"
+msgstr "太阳镜"
+
+#: data/enemy_data.gd
+msgid "Erinnerung"
+msgstr "记忆"
+
+#: data/enemy_data.gd
+msgid "Leerenbrut"
+msgstr "虚空之裔"
+
+#: data/enemy_data.gd
+msgid "Brutling"
+msgstr "幼体"
+
+#: data/enemy_data.gd
+msgid "Zerrling"
+msgstr "小扭曲体"
+
+#: data/enemy_data.gd
+msgid "Flutschlinger"
+msgstr "潮汐缠绕者"
+
+#: data/enemy_data.gd
+msgid "Glasbulle"
+msgstr "玻璃牛"
+
+#: data/enemy_data.gd
+msgid "Erinnerungsdieb"
+msgstr "记忆窃贼"
+
+#: data/enemy_data.gd
+msgid "Leerenritter"
+msgstr "虚空骑士"
+
+#: data/enemy_data.gd
+msgid "Sonnenkugel"
+msgstr "太阳球"
+
+#: data/enemy_data.gd
+msgid "Maskensplitter"
+msgstr "面具碎片"
+
+#: data/enemy_data.gd
+msgid "Trugbild"
+msgstr "幻象"
+
+#: data/enemy_data.gd
+msgid "Herold der Leere"
+msgstr "虚空使徒"
+
+#: data/enemy_data.gd
+msgid "Schnell"
+msgstr "迅捷"
+
+#: data/enemy_data.gd
+msgid "Gepanzert"
+msgstr "重甲"
+
+#: data/enemy_data.gd
+msgid "Explosiv"
+msgstr "爆裂"
+
+#: data/enemy_data.gd
+msgid "Vampir"
+msgstr "吸血"
+
+#: data/mastery_data.gd
+msgid "Tiefe Schnitte"
+msgstr "深度割裂"
+
+#: data/mastery_data.gd
+msgid "Schnitte bluten doppelt so stark"
+msgstr "斩击的流血效果翻倍"
+
+#: data/mastery_data.gd
+msgid "Klingenwelle"
+msgstr "刃波"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb der Kombo schießt eine Welle"
+msgstr "连击的最后一斩放出剑气"
+
+#: data/mastery_data.gd
+msgid "Rundumschlag"
+msgstr "回旋斩"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb trifft auch hinter dir"
+msgstr "最后一斩也能击中身后"
+
+#: data/mastery_data.gd
+msgid "Gnadenstoß"
+msgstr "致命一击"
+
+#: data/mastery_data.gd
+msgid "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)"
+msgstr "斩击直接击败HP低于15%的敌人（首领除外）"
+
+#: data/mastery_data.gd
+msgid "Doppelschnitt"
+msgstr "双重斩"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)"
+msgstr "每一斩都会再斩一次（35%伤害）"
+
+#: data/mastery_data.gd
+msgid "Klingensturm"
+msgstr "刀刃风暴"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schießt eine Welle"
+msgstr "每一斩都放出剑气"
+
+#: data/mastery_data.gd
+msgid "Schwertheiliger"
+msgstr "剑圣"
+
+#: data/mastery_data.gd
+msgid "+50 % Schwertschaden, Wellen fliegen doppelt so weit"
+msgstr "剑伤害+50%，剑气飞行距离翻倍"
+
+#: data/mastery_data.gd
+msgid "Schockfaust"
+msgstr "冲击拳"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken löst eine Schockwelle aus"
+msgstr "上勾拳释放冲击波"
+
+#: data/mastery_data.gd
+msgid "Betäubungsfaust"
+msgstr "眩晕拳"
+
+#: data/mastery_data.gd
+msgid "Faust-Gatling"
+msgstr "连环拳"
+
+#: data/mastery_data.gd
+msgid "Fäuste schlagen 30 % schneller"
+msgstr "出拳速度提高30%"
+
+#: data/mastery_data.gd
+msgid "Blockbrecher"
+msgstr "破防"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag bricht Blocks"
+msgstr "每一拳都能破除格挡"
+
+#: data/mastery_data.gd
+msgid "Luftkanone"
+msgstr "空气炮"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken schießt eine Druckluftkugel nach vorn"
+msgstr "上勾拳向前射出压缩空气弹"
+
+#: data/mastery_data.gd
+msgid "Faustgott"
+msgstr "拳神"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag löst eine Schockwelle aus"
+msgstr "每一拳都释放冲击波"
+
+#: data/mastery_data.gd
+msgid "Luftsprung"
+msgstr "空中跳跃"
+
+#: data/mastery_data.gd
+msgid "+1 Sprung in der Luft"
+msgstr "空中可多跳1次"
+
+#: data/mastery_data.gd
+msgid "Leichtfuß"
+msgstr "轻足"
+
+#: data/mastery_data.gd
+msgid "Zweiter Luftsprung"
+msgstr "第二次空中跳跃"
+
+#: data/mastery_data.gd
+msgid "Doppel-Dash"
+msgstr "双重冲刺"
+
+#: data/mastery_data.gd
+msgid "Zwei Dashes in der Luft"
+msgstr "空中可冲刺两次"
+
+#: data/mastery_data.gd
+msgid "Fliegen"
+msgstr "飞行"
+
+#: data/mastery_data.gd
+msgid "Hoch und runter fliegen"
+msgstr "向上和向下飞行"
+
+#: data/mastery_data.gd
+msgid "Meteorlandung"
+msgstr "陨石落地"
+
+#: data/mastery_data.gd
+msgid "Landen aus großer Höhe löst eine Schockwelle aus"
+msgstr "从高处落地时释放冲击波"
+
+#: data/mastery_data.gd
+msgid "Dritter Luftsprung"
+msgstr "第三次空中跳跃"
+
+#: data/mastery_data.gd
+msgid "Überschall"
+msgstr "超音速"
+
+#: data/mastery_data.gd
+msgid "Dashes in der Luft verletzen alle Gegner im Weg"
+msgstr "空中冲刺会伤害沿途所有敌人"
+
+#: data/mastery_data.gd
+msgid "Herr der Lüfte"
+msgstr "天空之主"
+
+#: data/mastery_data.gd
+msgid "Unbegrenzt Dashes in der Luft, Flugtempo x1,5"
+msgstr "空中冲刺次数无限，飞行速度x1.5"
+
+#: data/mastery_data.gd
+msgid "Energieernte"
+msgstr "能量收割"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner gibt 5 Energie"
+msgstr "每击败一个敌人获得5点能量"
+
+#: data/mastery_data.gd
+msgid "Zweiter Atem"
+msgstr "二次呼吸"
+
+#: data/mastery_data.gd
+msgid "Unter 25 % Energie doppelte Regeneration"
+msgstr "能量低于25%时，恢复速度翻倍"
+
+#: data/mastery_data.gd
+msgid "Energierüstung"
+msgstr "能量护甲"
+
+#: data/mastery_data.gd
+msgid "Über 50 % Energie: 10 % weniger Schaden"
+msgstr "能量高于50%时，受到的伤害减少10%"
+
+#: data/mastery_data.gd
+msgid "Innere Kraft"
+msgstr "内在之力"
+
+#: data/mastery_data.gd
+msgid "Der Overdrive füllt sich 30 % schneller"
+msgstr "超载槽积攒速度提高30%"
+
+#: data/mastery_data.gd
+msgid "Überschuss"
+msgstr "盈余"
+
+#: data/mastery_data.gd
+msgid "Über 80 % Energie: Skills +20 % Schaden"
+msgstr "能量高于80%时，技能伤害+20%"
+
+#: data/mastery_data.gd
+msgid "Reine Energie"
+msgstr "纯粹能量"
+
+#: data/mastery_data.gd
+msgid "20 % Chance, dass ein Skill nichts kostet"
+msgstr "20%几率使技能不消耗能量"
+
+#: data/mastery_data.gd
+msgid "Grenzenlos"
+msgstr "无限"
+
+#: data/mastery_data.gd
+msgid "Alle Evolutionen halten gut 40 % länger"
+msgstr "所有进化的持续时间延长40%以上"
+
+#: data/mastery_data.gd
+msgid "Pfeilsalve"
+msgstr "光箭齐射"
+
+#: data/mastery_data.gd
+msgid "Antippen schießt drei Lichtpfeile"
+msgstr "点按射出三支光箭"
+
+#: data/mastery_data.gd
+msgid "Gleißende Lanze"
+msgstr "炫光之枪"
+
+#: data/mastery_data.gd
+msgid "x1,5 Schaden, heller und größer"
+msgstr "伤害x1.5，更亮更大"
+
+#: data/mastery_data.gd
+msgid "Nachglühen"
+msgstr "余辉"
+
+#: data/mastery_data.gd
+msgid "Der Strahl setzt Gegner in Brand"
+msgstr "光束点燃敌人"
+
+#: data/mastery_data.gd
+msgid "Druckwelle"
+msgstr "冲击波"
+
+#: data/mastery_data.gd
+msgid "Beim Abfeuern fliegen nahe Gegner weg"
+msgstr "发射时击飞附近的敌人"
+
+#: data/mastery_data.gd
+msgid "Zenitlanze"
+msgstr "天顶之枪"
+
+#: data/mastery_data.gd
+msgid "10-facher Schaden"
+msgstr "10倍伤害"
+
+#: data/mastery_data.gd
+msgid "Suchende Pfeile"
+msgstr "追踪光箭"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeile verfolgen Gegner"
+msgstr "光箭会追踪敌人"
+
+#: data/mastery_data.gd
+msgid "Doppelstrahl"
+msgstr "双向光束"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Strahl nach hinten (50 % Schaden)"
+msgstr "向后射出第二道光束（50%伤害）"
+
+#: data/mastery_data.gd
+msgid "Urlicht"
+msgstr "原初之光"
+
+#: data/mastery_data.gd
+msgid "20-facher Schaden"
+msgstr "20倍伤害"
+
+#: data/mastery_data.gd
+msgid "Klingenwind"
+msgstr "刃风"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt wirft Geschosse zurück"
+msgstr "斩击弹回飞行物"
+
+#: data/mastery_data.gd
+msgid "Kreuzschnitt"
+msgstr "十字斩"
+
+#: data/mastery_data.gd
+msgid "Zwei gekreuzte Schnitte, x1,5 Schaden"
+msgstr "两道交叉的斩击，伤害x1.5"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Schnitt folgt (40 % Schaden)"
+msgstr "随后放出第二道斩击（40%伤害）"
+
+#: data/mastery_data.gd
+msgid "Schnellziehen"
+msgstr "快速拔刀"
+
+#: data/mastery_data.gd
+msgid "30 % kürzerer Cooldown"
+msgstr "冷却时间缩短30%"
+
+#: data/mastery_data.gd
+msgid "Himmelsschnitt"
+msgstr "天空斩"
+
+#: data/mastery_data.gd
+msgid "Riesiger Riss, x3 Schaden"
+msgstr "巨大裂痕，伤害x3"
+
+#: data/mastery_data.gd
+msgid "Rückkehr"
+msgstr "回返"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt fliegt zurück und trifft noch einmal"
+msgstr "斩击飞回并再次命中"
+
+#: data/mastery_data.gd
+msgid "Panzerschnitt"
+msgstr "破甲斩"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt bricht Blocks"
+msgstr "斩击破除格挡"
+
+#: data/mastery_data.gd
+msgid "Stille Klinge"
+msgstr "无声之刃"
+
+#: data/mastery_data.gd
+msgid "Lautloser weißer Riss, x5 Schaden"
+msgstr "无声的白色裂痕，伤害x5"
+
+#: data/mastery_data.gd
+msgid "Berstender Strom"
+msgstr "爆裂激流"
+
+#: data/mastery_data.gd
+msgid "Die Kugel explodiert am Ende"
+msgstr "球体在最后爆炸"
+
+#: data/mastery_data.gd
+msgid "Großer Mahlstrom"
+msgstr "大漩流"
+
+#: data/mastery_data.gd
+msgid "x1,5 größer und stärker"
+msgstr "体积与威力x1.5"
+
+#: data/mastery_data.gd
+msgid "Sog"
+msgstr "吸引"
+
+#: data/mastery_data.gd
+msgid "Zieht Gegner vor der Kugel an"
+msgstr "吸引球体前方的敌人"
+
+#: data/mastery_data.gd
+msgid "Kettenexplosion"
+msgstr "连环爆炸"
+
+#: data/mastery_data.gd
+msgid "Explodiert zweimal, das zweite Mal größer"
+msgstr "爆炸两次，第二次更大"
+
+#: data/mastery_data.gd
+msgid "Zwillingsstrom"
+msgstr "双生激流"
+
+#: data/mastery_data.gd
+msgid "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"
+msgstr "同时放出两个球（第二个60%伤害）"
+
+#: data/mastery_data.gd
+msgid "Auge des Sturms"
+msgstr "风暴之眼"
+
+#: data/mastery_data.gd
+msgid "Doppelt so groß, x3 Schaden"
+msgstr "体积翻倍，伤害x3"
+
+#: data/mastery_data.gd
+msgid "Einschüchtern"
+msgstr "威吓"
+
+#: data/mastery_data.gd
+msgid "Getroffene werden 3 Sekunden langsam"
+msgstr "被击中的敌人减速3秒"
+
+#: data/mastery_data.gd
+msgid "Unantastbar"
+msgstr "不可触碰"
+
+#: data/mastery_data.gd
+msgid "Danach 1 Sekunde unverwundbar"
+msgstr "之后1秒内无敌"
+
+#: data/mastery_data.gd
+msgid "Willensbrecher"
+msgstr "破除意志"
+
+#: data/mastery_data.gd
+msgid "Blocks sind 3 Sekunden gebrochen"
+msgstr "格挡被破除3秒"
+
+#: data/mastery_data.gd
+msgid "Nachbeben"
+msgstr "余震"
+
+#: data/mastery_data.gd
+msgid "Eine zweite Welle folgt (halb so stark)"
+msgstr "随后放出第二道波（威力减半）"
+
+#: data/mastery_data.gd
+msgid "Kampfgeist"
+msgstr "斗志"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene gibt Energie und Overdrive"
+msgstr "每击中一个敌人获得能量和超载"
+
+#: data/mastery_data.gd
+msgid "Zuversicht"
+msgstr "信心"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene heilt 1 % HP (bis 10 %)"
+msgstr "每击中一个敌人恢复1%HP（最多10%）"
+
+#: data/mastery_data.gd
+msgid "Lihins Wille"
+msgstr "莉欣的意志"
+
+#: data/mastery_data.gd
+msgid "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"
+msgstr "也能直接击倒同等级的敌人，首领除外"
+
+#: data/mastery_data.gd
+msgid "Explosive Klone"
+msgstr "爆炸分身"
+
+#: data/mastery_data.gd
+msgid "Besiegte Klone explodieren"
+msgstr "被击败的分身会爆炸"
+
+#: data/mastery_data.gd
+msgid "Goldene Haut"
+msgstr "黄金之肤"
+
+#: data/mastery_data.gd
+msgid "Verwandelt 15 % weniger Schaden"
+msgstr "变身时受到的伤害减少15%"
+
+#: data/mastery_data.gd
+msgid "Zenit"
+msgstr "天顶"
+
+#: data/mastery_data.gd
+msgid "Brennende Aura"
+msgstr "燃烧气场"
+
+#: data/mastery_data.gd
+msgid "Die Aura verletzt nahe Gegner"
+msgstr "气场伤害附近的敌人"
+
+#: data/mastery_data.gd
+msgid "Kampfrausch"
+msgstr "战斗狂热"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner verlängert die Verwandlung"
+msgstr "每击败一个敌人都会延长变身"
+
+#: data/mastery_data.gd
+msgid "Korona"
+msgstr "日冕"
+
+#: data/mastery_data.gd
+msgid "Ruhige Kraft"
+msgstr "平静之力"
+
+#: data/mastery_data.gd
+msgid "Morgenrot und Zenit halten gut 40 % länger"
+msgstr "曙光与天顶的持续时间延长40%以上"
+
+#: data/mastery_data.gd
+msgid "Zorn"
+msgstr "狂怒"
+
+#: data/mastery_data.gd
+msgid "Verwandelt unter 30 % HP: +50 % Schaden"
+msgstr "变身时HP低于30%：伤害+50%"
+
+#: data/mastery_data.gd
+msgid "Finsternis"
+msgstr "日食"
+
+#: data/mastery_data.gd
+msgid "Sprung & Flug"
+msgstr "跳跃与飞行"
+
+#: data/mastery_data.gd
+msgid "Sprung"
+msgstr "跳跃"
+
+#: data/mastery_data.gd
+msgid "Energieniveau"
+msgstr "能量等级"
+
+#: data/mastery_data.gd
+msgid "Sonnenform"
+msgstr "太阳形态"
+
+#: data/mastery_data.gd
+msgid "Sonnenlanze"
+msgstr "太阳之枪"
+
+#: data/mastery_data.gd
+msgid "Leerenschnitt"
+msgstr "虚空斩"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: MORGENROT"
+msgstr "太阳形态：曙光"
+
+#: data/mastery_data.gd
+msgid "Morgenrot"
+msgstr "曙光"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: ZENIT"
+msgstr "太阳形态：天顶"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: KORONA"
+msgstr "太阳形态：日冕"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: FINSTERNIS"
+msgstr "太阳形态：日食"
+
+#: data/mastery_data.gd
+msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
+msgstr "半径%d · 眩晕%.1f秒 · 意志：你的等级+%d"
+
+#: data/mastery_data.gd
+msgid "Sprung +%d %% · %d Extra-Sprünge"
+msgstr "跳跃+%d%% · 额外跳跃%d次"
+
+#: data/mastery_data.gd
+msgid " · FLIEGEN, %d px/s"
+msgstr " · 飞行，%d像素/秒"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden · Größe +%d %% · Reichweite +%d %%"
+msgstr "斩击伤害 · 大小+%d%% · 距离+%d%%"
+
+#: data/mastery_data.gd
+msgid "Tempo +%d %% · Reichweite +%d %% · Größe +%d %%"
+msgstr "速度+%d%% · 距离+%d%% · 大小+%d%%"
+
+#: data/mastery_data.gd
+msgid " · Explosion am Ende"
+msgstr " · 最后爆炸"
+
+#: data/mastery_data.gd
+msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
+msgstr "能量伤害 · 蓄力加快%d%% · 消耗-%d%%"
+
+#: data/mastery_data.gd
+msgid "Mahlstrom"
+msgstr "漩流"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
+msgstr "上勾拳造成眩晕，其他攻击有时也会"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo, wächst weiter"
+msgstr "跑步速度+15%，持续成长"
+
+#: data/mastery_data.gd
+msgid "Alle Treffer: mehr Rückstoß und Schaden, wächst weiter"
+msgstr "所有攻击：击退和伤害提高，持续成长"
+
+#: data/mastery_data.gd
+msgid "Evolution: Skills kosten keine Energie, +50 % Schaden"
+msgstr "进化：技能不消耗能量，伤害+50%"
+
+#: data/mastery_data.gd
+msgid "Evolution: Hiebe schießen Wellen, der Dash schneidet, der Leerenschnitt glüht"
+msgstr "进化：挥砍射出剑波，冲刺可斩击，虚空斩燃起余烬"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "斩击伤害并流血，更大，碾磨更快"
+
+#: data/mastery_data.gd
+msgid "Feuerschaden, Getroffene brennen nach"
+msgstr "火焰伤害，被击中者持续燃烧"
+
+#: data/mastery_data.gd
+msgid "Springt auf alle geschobenen Gegner über, betäubt am Ende"
+msgstr "跳到所有被推动的敌人身上，结束时眩晕"
+
+#: data/mastery_data.gd
+msgid "Schiebt auch Schwere voll mit, Getroffene werden langsam"
+msgstr "连重型敌人也能推动，并使被击中者减速"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "打击伤害，破除格挡，甚至能推动首领"
+
+#: data/mastery_data.gd
+msgid "+25 % Schaden, sobald zwei Elemente darin sind"
+msgstr "含有两种元素时伤害+25%"
+
+#: data/mastery_data.gd
+msgid "Evolution: verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "进化：减速附近的敌人，治疗你，暴击率+25%"
+
+#: data/mastery_data.gd
+msgid "Mehr Leben, wächst weiter"
+msgstr "生命提高，持续成长"
+
+#: data/mastery_data.gd
+msgid "Weniger Schaden, wächst weiter"
+msgstr "受到的伤害降低，持续成长"
+
+#: data/mastery_data.gd
+msgid "Evolution: Schild, der nachlädt, Schockwellen, ein Sprung mehr"
+msgstr "进化：可再生的护盾，冲击波，多跳一次"
+
+#: data/mastery_data.gd
+msgid "Treffer heilen dich (höchstens 4 % HP pro Sekunde)"
+msgstr "攻击会治疗你（每秒最多4%生命）"
+
+#: data/mastery_data.gd
+msgid "Klone springen"
+msgstr "分身跳跃"
+
+#: data/mastery_data.gd
+msgid "Klone können springen, auch in der Luft"
+msgstr "分身可以跳跃，空中也行"
+
+#: data/mastery_data.gd
+msgid "Volle Kombo"
+msgstr "完整连击"
+
+#: data/mastery_data.gd
+msgid "Klone schlagen die ganze Kombo"
+msgstr "分身使出整套连击"
+
+#: data/mastery_data.gd
+msgid "Deine Treffer schlagen manchmal ein zweites Mal zu, immer öfter"
+msgstr "你的攻击有时会命中两次，越来越频繁"
+
+#: data/mastery_data.gd
+msgid "Klone weichen aus"
+msgstr "分身闪避"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen den Dash"
+msgstr "分身会使用冲刺"
+
+#: data/mastery_data.gd
+msgid "Du weichst Treffern manchmal von selbst aus, immer öfter"
+msgstr "你有时会自动闪避，越来越频繁"
+
+#: data/mastery_data.gd
+msgid "Klone lernen Skills"
+msgstr "分身学会技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen einen deiner Skills, bald noch mehr"
+msgstr "分身使用你的一个技能，很快会更多"
+
+#: data/mastery_data.gd
+msgid "ZWIELICHT"
+msgstr "暮光"
+
+#: data/mastery_data.gd
+msgid "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe"
+msgstr "进化：分身与你合为一体，重复你的每次攻击"
+
+#: data/mastery_data.gd
+msgid "Drei Skills"
+msgstr "三个技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen drei deiner Skills"
+msgstr "分身使用你的三个技能"
+
+#: data/mastery_data.gd
+msgid "Alle Skills"
+msgstr "所有技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen alle deine Skills"
+msgstr "分身使用你的所有技能"
+
+#: data/mastery_data.gd
+msgid "Exakte Kopie"
+msgstr "完全复制"
+
+#: data/mastery_data.gd
+msgid "Klone haben deine volle Kraft und deine Evolution"
+msgstr "分身拥有你的全部力量和进化"
+
+#: data/mastery_data.gd
+msgid "Aschenhaut"
+msgstr "灰烬皮肤"
+
+#: data/mastery_data.gd
+msgid "Weißglut"
+msgstr "白热"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +40 % Reichweite, die Risse glühen heller"
+msgstr "第二阶段：攻击范围+40%，裂纹更加明亮"
+
+#: data/mastery_data.gd
+msgid "Funkenflug"
+msgstr "火花飞溅"
+
+#: data/mastery_data.gd
+msgid "Schwertwellen teilen sich beim ersten Treffer"
+msgstr "剑波首次命中时分裂"
+
+#: data/mastery_data.gd
+msgid "Glutspur"
+msgstr "余烬之路"
+
+#: data/mastery_data.gd
+msgid "Der Dash hinterlässt eine brennende Spur"
+msgstr "冲刺会留下燃烧的痕迹"
+
+#: data/mastery_data.gd
+msgid "Lohe"
+msgstr "烈焰"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Hieb schießt drei Wellen"
+msgstr "第三阶段：每次挥砍射出三道剑波"
+
+#: data/mastery_data.gd
+msgid "Glutherz"
+msgstr "余烬之心"
+
+#: data/mastery_data.gd
+msgid "Letzter Funke"
+msgstr "最后的火花"
+
+#: data/mastery_data.gd
+msgid "Ein tödlicher Treffer lässt dich einmal mit 1 HP stehen"
+msgstr "致命一击时，会有一次以1点生命存活"
+
+#: data/mastery_data.gd
+msgid "Aschenkrone"
+msgstr "灰烬之冠"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Klinge aus Glut wird doppelt so groß"
+msgstr "最终阶段：余烬之刃变为两倍大"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +100 % Schaden, schneller"
+msgstr "第二阶段：伤害+100%，更快"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: +180 % Schaden, läuft schneller ab"
+msgstr "第三阶段：伤害+180%，消耗更快"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: +260 % Schaden"
+msgstr "最终阶段：伤害+260%"
+
+#: data/mastery_data.gd
+msgid "Rindenhaut"
+msgstr "树皮护体"
+
+#: data/mastery_data.gd
+msgid "Blüte"
+msgstr "绽放"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Heilung doppelt so schnell"
+msgstr "第二阶段：治疗速度翻倍"
+
+#: data/mastery_data.gd
+msgid "Dornen"
+msgstr "荆刺"
+
+#: data/mastery_data.gd
+msgid "Wer dich trifft, nimmt selbst Schaden"
+msgstr "击中你的敌人也会受伤"
+
+#: data/mastery_data.gd
+msgid "Samen"
+msgstr "种子"
+
+#: data/mastery_data.gd
+msgid "Besiegte Gegner lassen heilende Blüten zurück"
+msgstr "被击败的敌人会留下治疗之花"
+
+#: data/mastery_data.gd
+msgid "Hain"
+msgstr "树林"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Gegner werden in doppelt so großem Umkreis langsam"
+msgstr "第三阶段：减速范围扩大一倍"
+
+#: data/mastery_data.gd
+msgid "Fangwurzeln"
+msgstr "缠绕之根"
+
+#: data/mastery_data.gd
+msgid "Der Mahlstrom hält Getroffene am Boden fest"
+msgstr "漩流会将被击中者固定在地面"
+
+#: data/mastery_data.gd
+msgid "Neues Grün"
+msgstr "新绿"
+
+#: data/mastery_data.gd
+msgid "Unter 30 % HP heilst du doppelt"
+msgstr "生命低于30%时治疗翻倍"
+
+#: data/mastery_data.gd
+msgid "Weltenbaum"
+msgstr "世界树"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder brechen Wurzeln auf dem ganzen Schirm hervor"
+msgstr "最终阶段：树根不断从整个屏幕破土而出"
+
+#: data/mastery_data.gd
+msgid "Schattenhaut"
+msgstr "暗影皮肤"
+
+#: data/mastery_data.gd
+msgid "Dämmerung"
+msgstr "黄昏"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Die Schatten schlagen härter zu"
+msgstr "第二阶段：影子攻击更强"
+
+#: data/mastery_data.gd
+msgid "Nachhall"
+msgstr "回响"
+
+#: data/mastery_data.gd
+msgid "Schattenraub"
+msgstr "暗影窃取"
+
+#: data/mastery_data.gd
+msgid "Treffer der Schatten heilen dich"
+msgstr "影子的攻击会治疗你"
+
+#: data/mastery_data.gd
+msgid "Halbnacht"
+msgstr "将近午夜"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Schatten wiederholt zweimal"
+msgstr "第三阶段：每个影子重复两次"
+
+#: data/mastery_data.gd
+msgid "Schattentausch"
+msgstr "影子换位"
+
+#: data/mastery_data.gd
+msgid "Zweimal Dash: Du tauschst den Platz mit deinem Schatten"
+msgstr "连续冲刺两次：你与影子互换位置"
+
+#: data/mastery_data.gd
+msgid "Abschied"
+msgstr "告别"
+
+#: data/mastery_data.gd
+msgid "Am Ende stürzen sich alle Schatten auf die Gegner"
+msgstr "结束时所有影子冲向敌人"
+
+#: data/mastery_data.gd
+msgid "Mitternacht"
+msgstr "午夜"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Schatten schlagen doppelt so hart zu"
+msgstr "最终阶段：影子攻击力翻倍"
+
+#: data/mastery_data.gd
+msgid "Starke Strömung"
+msgstr "强流"
+
+#: data/mastery_data.gd
+msgid "Der Schild hält 50 % mehr aus"
+msgstr "护盾多承受50%伤害"
+
+#: data/mastery_data.gd
+msgid "Brandung"
+msgstr "浪涌"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Schockwellen laufen weiter"
+msgstr "第二阶段：冲击波传得更远"
+
+#: data/mastery_data.gd
+msgid "Gischt"
+msgstr "浪花"
+
+#: data/mastery_data.gd
+msgid "Schockwellen machen Gegner langsam"
+msgstr "冲击波会使敌人减速"
+
+#: data/mastery_data.gd
+msgid "Gegenstrom"
+msgstr "逆流"
+
+#: data/mastery_data.gd
+msgid "Der Schild wirft Geschosse zurück"
+msgstr "护盾会反弹飞行物"
+
+#: data/mastery_data.gd
+msgid "Sturmflut"
+msgstr "风暴潮"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Treffer schlägt eine Welle"
+msgstr "第三阶段：每次攻击掀起波浪"
+
+#: data/mastery_data.gd
+msgid "Unterströmung"
+msgstr "暗流"
+
+#: data/mastery_data.gd
+msgid "Schockwellen ziehen Gegner heran"
+msgstr "冲击波会拉近敌人"
+
+#: data/mastery_data.gd
+msgid "Tiefseepanzer"
+msgstr "深海护甲"
+
+#: data/mastery_data.gd
+msgid "Der Schild lädt doppelt so schnell nach"
+msgstr "护盾恢复速度翻倍"
+
+#: data/mastery_data.gd
+msgid "Ozean"
+msgstr "海洋"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder rollt eine Flutwelle über den ganzen Schirm"
+msgstr "最终阶段：巨浪不断席卷整个屏幕"
+
+#: data/mastery_data.gd
+msgid "Schwarzglut"
+msgstr "黑色余烬"
+
+#: data/mastery_data.gd
+msgid "Wurzelwacht"
+msgstr "根须守望"
+
+#: data/mastery_data.gd
+msgid "Zwielicht"
+msgstr "暮光"
+
+#: data/mastery_data.gd
+msgid "Flutform"
+msgstr "潮汐形态"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Reichweite +%d %%"
+msgstr "伤害+%d%% · 范围+%d%%"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Tempo +%d %% · Krit +%d %% · Reichweite +%d %%"
+msgstr "伤害+%d%% · 速度+%d%% · 暴击+%d%% · 范围+%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden"
+msgstr "%d个分身 · %d%%生命/伤害"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden"
+msgstr "%d个分身 · %d%%生命/伤害"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Stufe %d von 4"
+msgstr "持续%d秒 · 阶段%d/4"
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
+msgstr "最大能量+%d · 恢复+%d%% · 消耗-%d%% · 冷却-%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Energie verbrauchen"
+msgstr "消耗%d点能量"
+
+#: data/mastery_data.gd
+msgid "+%d bis +%d"
+msgstr "+%d至+%d"
+
+#: data/mastery_data.gd
+msgid "1,5 Sekunden fliegen"
+msgstr "飞行1.5秒"
+
+#: data/mastery_data.gd
+msgid "Einsetzen"
+msgstr "使用"
+
+#: data/mastery_data.gd
+msgid "Etwa alle %d Treffer deiner Klone"
+msgstr "你的分身大约每命中%d次"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde Dauerstrahl"
+msgstr "持续光束每1秒"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde verwandelt"
+msgstr "变身每1秒"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner in der Druckwelle, bis zu 6"
+msgstr "冲击波中的每个敌人，最多6个"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Faustschlag trifft"
+msgstr "拳击命中的每个敌人"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Schwerthieb trifft"
+msgstr "剑击命中的每个敌人"
+
+#: data/mastery_data.gd
+msgid "Klon rufen"
+msgstr "召唤分身"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeil"
+msgstr "光箭"
+
+#: data/mastery_data.gd
+msgid "Sprung in der Luft"
+msgstr "空中跳跃"
+
+#: data/mastery_data.gd
+msgid "Sprung vom Boden"
+msgstr "地面跳跃"
+
+#: data/mastery_data.gd
+msgid "Strahl, mehr je länger geladen"
+msgstr "光束，蓄力越久越多"
+
+#: data/mastery_data.gd
+msgid "Verwandeln"
+msgstr "变身"
+
+#: data/mastery_data.gd
+msgid "ab +%d"
+msgstr "+%d起"
+
+#: data/skill_data.gd
+msgid "Pfad des Schwertes"
+msgstr "剑之道"
+
+#: data/skill_data.gd
+msgid "Schwert"
+msgstr "剑"
+
+#: data/skill_data.gd
+msgid "Pfad der Energie"
+msgstr "能之道"
+
+#: data/skill_data.gd
+msgid "Energie"
+msgstr "能量"
+
+#: data/skill_data.gd
+msgid "Pfad der Technik"
+msgstr "技之道"
+
+msgid "Pfad des Schattens"
+msgstr "影之道"
+
+#: data/skill_data.gd
+msgid "Technik"
+msgstr "技艺"
+
+msgid "Schatten"
+msgstr "暗影"
+
+#: data/skill_data.gd
+msgid "Pfad der Kraft"
+msgstr "力之道"
+
+#: data/skill_data.gd
+msgid "Kraft"
+msgstr "力量"
+
+#: data/skill_data.gd
+msgid "Schattenwacht"
+msgstr "暗影守望"
+
+#: data/skill_data.gd
+msgid "Wille der Wacht"
+msgstr "守望意志"
+
+#: data/skill_data.gd
+msgid "Wind"
+msgstr "风"
+
+#: data/skill_data.gd
+msgid "Feuer"
+msgstr "火"
+
+#: data/skill_data.gd
+msgid "Blitz"
+msgstr "雷"
+
+#: data/skill_data.gd
+msgid "Wasser"
+msgstr "水"
+
+#: data/skill_data.gd
+msgid "Erde"
+msgstr "土"
+
+#: data/skill_data.gd
+msgid "Rissschritt"
+msgstr "裂隙步"
+
+#: data/skill_data.gd
+msgid "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"
+msgstr "冲刺：距离更远，冷却更短，可斩穿敌人"
+
+#: data/skill_data.gd
+msgid "Wucht"
+msgstr "重击"
+
+#: data/skill_data.gd
+msgid "Nebelschritt"
+msgstr "迷雾步"
+
+#: data/skill_data.gd
+msgid "Schattenhiebe"
+msgstr "影袭"
+
+#: data/skill_data.gd
+msgid "Eiserner Körper"
+msgstr "钢铁之躯"
+
+#: data/skill_data.gd
+msgid "Steinhaut"
+msgstr "岩石之肤"
+
+#: data/skill_data.gd
+msgid "Lebenshunger"
+msgstr "生命渴望"
+
+#: data/skill_data.gd
+msgid "Eisenwille"
+msgstr "钢铁意志"
+
+#: data/skill_data.gd
+msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
+msgstr "连击第3下：双倍伤害，击破护甲"
+
+#: data/skill_data.gd
+msgid "SCHWARZGLUT"
+msgstr "黑色余烬"
+
+#: data/skill_data.gd
+msgid "SONNENFORM"
+msgstr "太阳形态"
+
+#: data/skill_data.gd
+msgid "WURZELWACHT"
+msgstr "根须守望"
+
+#: data/skill_data.gd
+msgid "FLUTFORM"
+msgstr "潮汐形态"
+
+#: data/skill_data.gd
+msgid "Lichtklinge"
+msgstr "光之刃"
+
+#: data/skill_data.gd
+msgid "Rissbruch"
+msgstr "裂隙爆破"
+
+#: data/skill_data.gd
+msgid "Springflut"
+msgstr "大潮"
+
+#: data/skill_data.gd
+msgid "Elementfusion"
+msgstr "元素融合"
+
+#: data/skill_data.gd
+msgid "Schwertkampf"
+msgstr "剑术"
+
+#: data/skill_data.gd
+msgid "Faustkampf"
+msgstr "拳术"
+
+#: data/skill_data.gd
+msgid "SCHNITT"
+msgstr "斩击"
+
+#: data/skill_data.gd
+msgid "SCHLAG"
+msgstr "打击"
+
+#: data/skill_data.gd
+msgid "ENERGIE"
+msgstr "能量"
+
+#: data/skill_data.gd
+msgid "FEUER"
+msgstr "火"
+
+#: data/skill_data.gd
+msgid "BLITZ"
+msgstr "雷"
+
+#: data/skill_data.gd
+msgid "WASSER"
+msgstr "水"
+
+#: data/skill_data.gd
+msgid "Schnitt"
+msgstr "斩"
+
+#: data/skill_data.gd
+msgid "Lanze"
+msgstr "枪"
+
+#: data/skill_data.gd
+msgid "Strom"
+msgstr "激流"
+
+#: data/skill_data.gd
+msgid "Klone"
+msgstr "分身"
+
+#: data/skill_data.gd
+msgid "Wille"
+msgstr "意志"
+
+#: data/stage_data.gd
+msgid "Ascheheim"
+msgstr "灰烬村"
+
+#: data/stage_data.gd
+msgid "Nebelhafen"
+msgstr "雾港"
+
+#: data/stage_data.gd
+msgid "Sonnenfeste"
+msgstr "太阳要塞"
+
+#: data/stage_data.gd
+msgid "Waldtempel"
+msgstr "森林神殿"
+
+#: data/stage_data.gd
+msgid "Himmelsriss"
+msgstr "天之裂隙"
+
+#: data/story_data.gd
+msgid "Der Riss der Leere"
+msgstr "虚空裂隙"
+
+#: data/story_data.gd
+msgid "Neumond über Aurem. Der Himmel reißt auf, und Leere regnet auf Ascheheim."
+msgstr "奥瑞姆，新月之夜。天空撕裂，虚空如雨落在灰烬村。"
+
+#: data/story_data.gd
+msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
+msgstr "被它触碰的人会失去面孔，化为面具。"
+
+#: data/story_data.gd
+msgid "Masken brechen aus den Hütten!"
+msgstr "面具从小屋里冲了出来！"
+
+#: data/story_data.gd
+msgid "Schützen auf den Dächern!"
+msgstr "屋顶上有射手！"
+
+#: data/story_data.gd
+msgid "Ein Panzerhüne bricht durch die Scheune!"
+msgstr "一个重甲巨汉撞穿了谷仓！"
+
+#: data/story_data.gd
+msgid "Das Dorf brennt. Die Wacht hält!"
+msgstr "村庄在燃烧，守望军坚守阵地！"
+
+#: data/story_data.gd
+msgid "Hinter diesen Masken waren einmal Nachbarn."
+msgstr "这些面具之后，曾是邻里乡亲。"
+
+#: data/story_data.gd
+msgid "Die letzte Welle vor Vael!"
+msgstr "维尔之前的最后一波！"
+
+#: data/story_data.gd
+msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
+msgstr "雾中停泊着一支没有面孔的舰队。"
+
+#: data/story_data.gd
+msgid "Admiral Korrag, die Faust des Ordens, segelt jetzt für die Leere."
+msgstr "上将科拉格，教团之拳，如今为虚空航行。"
+
+#: data/story_data.gd
+msgid "Der zweite Siegelstein liegt im Bauch seines Flaggschiffs."
+msgstr "第二块封印石就在他旗舰的船腹中。"
+
+#: data/story_data.gd
+msgid "Entermannschaft an Land!"
+msgstr "登船队上岸了！"
+
+#: data/story_data.gd
+msgid "Bomben aus dem Nebel!"
+msgstr "炸弹从雾中飞来！"
+
+#: data/story_data.gd
+msgid "Die Schildwall-Garde rückt vor!"
+msgstr "盾墙卫队正在推进！"
+
+#: data/story_data.gd
+msgid "Der Hafen bebt unter schweren Stiefeln."
+msgstr "港口在沉重的靴声下颤抖。"
+
+#: data/story_data.gd
+msgid "Die Hafenglocken läuten von allein."
+msgstr "港口的钟自己响了起来。"
+
+#: data/story_data.gd
+msgid "Korrags Leibgarde!"
+msgstr "科拉格的亲卫队！"
+
+#: data/story_data.gd
+msgid "Siegelstein 2/5 zurückerobert. Der Nebel lichtet sich."
+msgstr "夺回封印石 2/5。迷雾散去。"
+
+#: data/story_data.gd
+msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
+msgstr "沙漠要塞炽热如火，上方的天空却一片黑暗。"
+
+#: data/story_data.gd
+msgid "Der dritte Siegelstein brennt in seiner Faust."
+msgstr "第三块封印石在他的拳中燃烧。"
+
+#: data/story_data.gd
+msgid "Flatterer aus der Sonne!"
+msgstr "飞兽从太阳中来袭！"
+
+#: data/story_data.gd
+msgid "Die Mauern spucken Masken!"
+msgstr "城墙喷吐着面具！"
+
+#: data/story_data.gd
+msgid "Bullen stürmen durch das Tor!"
+msgstr "战牛冲过了大门！"
+
+#: data/story_data.gd
+msgid "Hitze und Staub. Weiter!"
+msgstr "酷热与尘土。继续前进！"
+
+#: data/story_data.gd
+msgid "Der Sand unter den Füßen wird zu Glas."
+msgstr "脚下的沙子变成了玻璃。"
+
+#: data/story_data.gd
+msgid "Sarukhs Wüstengarde!"
+msgstr "萨鲁克的沙漠卫队！"
+
+#: data/story_data.gd
+msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
+msgstr "夺回封印石 3/5。太阳重新升起。"
+
+#: data/story_data.gd
+msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
+msgstr "莲，技之大师，把自己的影子卖给了虚空。"
+
+#: data/story_data.gd
+msgid "Er hütet den vierten Siegelstein. Über den fünften spricht im Orden niemand."
+msgstr "他守着第四块封印石。至于第五块，教团里无人提起。"
+
+#: data/story_data.gd
+msgid "Klingen aus dem Unterholz!"
+msgstr "刀刃从灌木丛中袭来！"
+
+#: data/story_data.gd
+msgid "Pfeile zwischen den Kiefern!"
+msgstr "箭矢穿过松林！"
+
+#: data/story_data.gd
+msgid "Die Schatten werden mehr!"
+msgstr "影子越来越多！"
+
+#: data/story_data.gd
+msgid "Der Tempel erinnert sich an die Wacht."
+msgstr "神殿还记得守望军。"
+
+#: data/story_data.gd
+msgid "Irrlichter tanzen über den Übungsplatz."
+msgstr "鬼火在练武场上飞舞。"
+
+#: data/story_data.gd
+msgid "Rens Schattenzirkel!"
+msgstr "莲的暗影小队！"
+
+#: data/story_data.gd
+msgid "Siegelstein 4/5 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "夺回封印石 4/5。通往裂隙的路已打开。"
+
+#: data/story_data.gd
+msgid "Vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "四块封印石放出光芒，把守望军托上裂隙。"
+
+#: data/story_data.gd
+msgid "Dort wartet Nihil, der Leere Kaiser. Der fünfte Stein steckt in seinem Thron."
+msgstr "虚空皇帝尼希尔在那里等待。第五块石头就嵌在他的王座里。"
+
+#: data/story_data.gd
+msgid "Die Leere formt neue Masken!"
+msgstr "虚空在塑造新的面具！"
+
+#: data/story_data.gd
+msgid "Thronwächter treten vor den Riss!"
+msgstr "王座守卫站到了裂隙之前！"
+
+#: data/story_data.gd
+msgid "Schatten der vier Herolde!"
+msgstr "四位使徒的影子！"
+
+#: data/story_data.gd
+msgid "Unter den Ruinen liegt ein Thron."
+msgstr "废墟之下有一座王座。"
+
+#: data/story_data.gd
+msgid "Nihils Ehrengarde!"
+msgstr "尼希尔的仪仗卫队！"
+
+#: data/story_data.gd
+msgid "Siegelstein 5/5 leuchtet. Doch der Riss schließt sich nicht."
+msgstr "封印石 5/5 亮起。但裂隙没有合拢。"
+
+#: data/story_data.gd
+msgid "Die Echos"
+msgstr "回响"
+
+#: data/story_data.gd
+msgid "Die Siegelsteine haben Sprünge. Der Riss steht wieder offen, weiter als zuvor."
+msgstr "封印石出现了裂纹，裂隙再次张开，比以往更大。"
+
+#: data/story_data.gd
+msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger."
+msgstr "灰烬村上空飘着维尔的面具，巨大、碎裂、无人佩戴。"
+
+#: data/story_data.gd
+msgid "Masken steigen aus der kalten Asche!"
+msgstr "面具从冷却的灰烬中升起！"
+
+#: data/story_data.gd
+msgid "Unter dem Banner kämpfen sie wie ein Orden!"
+msgstr "在战旗之下，它们像教团一样战斗！"
+
+#: data/story_data.gd
+msgid "In den Trümmern liegt ein Übungsschwert des Ordens."
+msgstr "废墟中躺着一把教团的练习剑。"
+
+#: data/story_data.gd
+msgid "Die Echos kennen jeden Schritt der Wacht."
+msgstr "回响熟知守望军的每一步。"
+
+#: data/story_data.gd
+msgid "Vaels Stimme ruft durch den Rauch."
+msgstr "维尔的声音穿过浓烟呼唤着。"
+
+#: data/story_data.gd
+msgid "Die Maske senkt sich auf den Dorfplatz!"
+msgstr "面具降落在村庄广场上！"
+
+#: data/story_data.gd
+msgid "Vael: „Ich ging, damit es keinen meiner Schüler trifft.“"
+msgstr "维尔：“我离开，是为了不让任何一个学生遭遇它。”"
+
+#: data/story_data.gd
+msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
+msgstr "维尔自愿走进了裂隙。他想让学生们躲开什么？"
+
+#: data/story_data.gd
+msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
+msgstr "上将的航海日志少了一页：关于封印的那一页。"
+
+#: data/story_data.gd
+msgid "Die toten Decks spucken Masken aus!"
+msgstr "死寂的甲板吐出面具！"
+
+#: data/story_data.gd
+msgid "Haken und Bomben aus dem Nebel!"
+msgstr "钩爪和炸弹从雾中飞来！"
+
+#: data/story_data.gd
+msgid "Die Garde hält die Kaimauer!"
+msgstr "卫队守着码头！"
+
+#: data/story_data.gd
+msgid "Im Wasser treiben Seiten eines Logbuchs."
+msgstr "水中漂着航海日志的纸页。"
+
+#: data/story_data.gd
+msgid "Die Flut steigt bis an die Dächer."
+msgstr "潮水涨到了屋顶。"
+
+#: data/story_data.gd
+msgid "Der Glöckner der Flotte steigt aus dem Wasser!"
+msgstr "舰队的敲钟人从水中升起！"
+
+#: data/story_data.gd
+msgid "Korrag: „Das Siegel hält nicht von selbst. Es wird gefüttert.“"
+msgstr "科拉格：“封印不会自己维持。它需要喂养。”"
+
+#: data/story_data.gd
+msgid "Das Siegel wird gefüttert. Womit, das steht in der Chronik des Ordens."
+msgstr "封印需要喂养。用什么喂养，写在教团的编年史里。"
+
+#: data/story_data.gd
+msgid "Sie liegt in der Sonnenfeste. Ein Koloss aus Namenstafeln bewacht sie."
+msgstr "它就在太阳要塞，由一尊名牌堆成的巨像看守。"
+
+#: data/story_data.gd
+msgid "Über der Wüste flackert die Sonne wie eine Kerze im Wind."
+msgstr "沙漠上空，太阳像风中的烛火般摇曳。"
+
+#: data/story_data.gd
+msgid "Die Tore der Feste stehen offen. Eine Falle!"
+msgstr "要塞的大门敞开着。是陷阱！"
+
+#: data/story_data.gd
+msgid "Flatterer verdunkeln die Sonne!"
+msgstr "飞兽遮蔽了太阳！"
+
+#: data/story_data.gd
+msgid "Etwas gräbt sich durch den Sand!"
+msgstr "有什么在沙中掘进！"
+
+#: data/story_data.gd
+msgid "An den Wänden stehen Namen. Einer pro Generation."
+msgstr "墙上写着名字，每一代一个。"
+
+#: data/story_data.gd
+msgid "Die Hitze flüstert die Namen nach."
+msgstr "热浪低声念着那些名字。"
+
+#: data/story_data.gd
+msgid "Die Wand mit den Namen steht auf!"
+msgstr "写满名字的墙站了起来！"
+
+#: data/story_data.gd
+msgid "Sarukh: „Jede Generation ging ein Wächter in den Stein.“"
+msgstr "萨鲁克：“每一代，都有一位守望者走进石中。”"
+
+#: data/story_data.gd
+msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel tausend Jahre."
+msgstr "每一代一位守望者，永远留在石中。封印就这样维持了千年。"
+
+#: data/story_data.gd
+msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
+msgstr "莲卖掉的影子守着最后一块石板：下一个该走的是谁。"
+
+#: data/story_data.gd
+msgid "Schatten fallen von den Übungspfählen!"
+msgstr "影子从练功桩上落下！"
+
+#: data/story_data.gd
+msgid "Wurfmesser aus dem alten Schlafsaal!"
+msgstr "飞刀从旧宿舍里袭来！"
+
+#: data/story_data.gd
+msgid "Die Schatten tragen vertraute Umrisse."
+msgstr "这些影子有着熟悉的轮廓。"
+
+#: data/story_data.gd
+msgid "Auf der Tafel steht frische Tinte."
+msgstr "石板上的墨迹还未干。"
+
+#: data/story_data.gd
+msgid "Der Tempel hält den Atem an."
+msgstr "神殿屏住了呼吸。"
+
+#: data/story_data.gd
+msgid "Ein Schatten ohne Herr löst sich vom Boden!"
+msgstr "一个无主之影从地面剥离！"
+
+#: data/story_data.gd
+msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
+msgstr "莲：“石板上的下一个，是年轻的守望军。”"
+
+#: data/story_data.gd
+msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
+msgstr "四人都倒下了，化为面具。他们想杀死尼希尔。"
+
+#: data/story_data.gd
+msgid "Keiner von ihnen hat gefragt, wer Nihil eigentlich ist."
+msgstr "他们没有一个人问过，尼希尔究竟是谁。"
+
+#: data/story_data.gd
+msgid "Die Leere wirft alles nach vorn!"
+msgstr "虚空倾巢而出！"
+
+#: data/story_data.gd
+msgid "Leerenmagier reißen den Boden auf!"
+msgstr "虚空法师撕开了地面！"
+
+#: data/story_data.gd
+msgid "Echos aller vier Meister!"
+msgstr "四位大师的回响！"
+
+#: data/story_data.gd
+msgid "Der Riss flüstert einen Namen. Rückwärts."
+msgstr "裂隙低语着一个名字，倒着念的。"
+
+#: data/story_data.gd
+msgid "Die Ehrengarde schließt die Reihen."
+msgstr "仪仗卫队收紧队列。"
+
+#: data/story_data.gd
+msgid "Der Kaiser bleibt sitzen. Sein Thron kämpft!"
+msgstr "皇帝依然坐着，他的王座在战斗！"
+
+#: data/story_data.gd
+msgid "Nihils Maske springt. Darunter flüstert ein Gesicht: „Endlich.“"
+msgstr "尼希尔的面具裂开，下面一张脸低语：“终于。”"
+
+#: data/story_data.gd
+msgid "Die Erste Wächterin"
+msgstr "初代守望者"
+
+#: data/story_data.gd
+msgid "Übungspuppen mit echten Klingen!"
+msgstr "练习人偶拿着真刀！"
+
+#: data/story_data.gd
+msgid "Vael sieht zu und zählt die Fehler."
+msgstr "维尔在一旁看着，数着失误。"
+
+#: data/story_data.gd
+msgid "Die Asche formt alte Übungsgegner."
+msgstr "灰烬化作昔日的练习对手。"
+
+#: data/story_data.gd
+msgid "Im Stein schlägt etwas gegen die Wand."
+msgstr "石头里有什么在敲打内壁。"
+
+#: data/story_data.gd
+msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
+msgstr "第一块石头封着莉欣的意志，第二块封着她的心。"
+
+#: data/story_data.gd
+msgid "Korrag hat ihn tausend Faden tief versenkt, damit ihn niemand je öffnet."
+msgstr "科拉格把它沉入千寻深海，好让谁也打不开它。"
+
+#: data/story_data.gd
+msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
+msgstr "现在他亲自把它捞了上来，但不会白白送人。"
+
+#: data/story_data.gd
+msgid "Ankerträger stampfen über den Kai!"
+msgstr "扛锚者踏过码头！"
+
+#: data/story_data.gd
+msgid "Masken entern das Flaggschiff!"
+msgstr "面具登上了旗舰！"
+
+#: data/story_data.gd
+msgid "Das Herz im Stein schlägt hörbar."
+msgstr "能听见石中的心在跳动。"
+
+#: data/story_data.gd
+msgid "Der ganze Kai zittert im Takt."
+msgstr "整个码头随着节拍颤动。"
+
+#: data/story_data.gd
+msgid "Korrag krempelt die Ärmel hoch!"
+msgstr "科拉格挽起了袖子！"
+
+#: data/story_data.gd
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/5)."
+msgstr "通过力之考验。莉欣的心自由了（2/5）。"
+
+#: data/story_data.gd
+msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
+msgstr "第三块石头封着莉欣的光，所以奥瑞姆一年比一年暗。"
+
+#: data/story_data.gd
+msgid "Sarukh wollte dieses Licht einst für sich allein."
+msgstr "萨鲁克曾想独占这道光。"
+
+#: data/story_data.gd
+msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
+msgstr "如今他在最高的塔上等待，要把它传下去。"
+
+#: data/story_data.gd
+msgid "Sonnenspiegel drehen sich zur Wacht!"
+msgstr "太阳镜转向了守望军！"
+
+#: data/story_data.gd
+msgid "Kolosse versperren den Turm!"
+msgstr "巨像堵住了高塔！"
+
+#: data/story_data.gd
+msgid "Der Stein leuchtet durch die Mauern."
+msgstr "石头的光芒穿透了城墙。"
+
+#: data/story_data.gd
+msgid "Die Wüste hält den Atem an."
+msgstr "沙漠屏住了呼吸。"
+
+#: data/story_data.gd
+msgid "Sarukh sammelt die Sonne in den Händen!"
+msgstr "萨鲁克把太阳聚在手中！"
+
+#: data/story_data.gd
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/5)."
+msgstr "通过能之考验。莉欣的光自由了（3/5）。"
+
+#: data/story_data.gd
+msgid "Der vierte Stein hält Lihins Gedächtnis: alles, woran sie sich erinnert."
+msgstr "第四块石头封着莉欣的记忆：她记得的一切。"
+
+#: data/story_data.gd
+msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
+msgstr "莲知道一千处藏身之地，真相就在最后一处。"
+
+#: data/story_data.gd
+msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
+msgstr "神殿里，初代守望者的记忆四处游荡。"
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt Lihin als junge Wächterin."
+msgstr "一个影子映出年轻时的莉欣。"
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt den ersten Riss."
+msgstr "一个影子映出最初的裂隙。"
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
+msgstr "一个影子映出四个学生在建造封印。"
+
+#: data/story_data.gd
+msgid "Prüfung der Technik bestanden. Lihins Gedächtnis ist frei (4/5)."
+msgstr "通过技之考验。莉欣的记忆自由了（4/5）。"
+
+#: data/story_data.gd
+msgid "Wille, Herz, Licht und Gedächtnis sind frei. Im fünften Stein liegt ihr Schatten."
+msgstr "意志、心、光与记忆都已自由。第五块石头里，是她的影子。"
+
+#: data/story_data.gd
+msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
+msgstr "那是莉欣自己的道。如今只有影子能把她与虚空分开。"
+
+#: data/story_data.gd
+msgid "Aus den Rissen kriecht Leerenbrut!"
+msgstr "虚空之裔从裂缝中爬出！"
+
+#: data/story_data.gd
+msgid "Die Meister halten die Flanken!"
+msgstr "大师们守住了两翼！"
+
+#: data/story_data.gd
+msgid "Der Riss schreit mit zwei Stimmen."
+msgstr "裂隙用两个声音尖啸。"
+
+#: data/story_data.gd
+msgid "Eine der Stimmen bittet: „Nicht nachlassen.“"
+msgstr "其中一个声音恳求：“不要松懈。”"
+
+#: data/story_data.gd
+msgid "Die Maske des Kaisers dreht sich zur Wacht!"
+msgstr "皇帝的面具转向了守望军！"
+
+#: data/story_data.gd
+msgid "Lihins Schatten ist frei (5/5). Die Maske der Leere fällt."
+msgstr "莉欣的影子自由了（5/5）。虚空的面具落下。"
+
+#: data/story_data.gd
+msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
+msgstr "没有了面具，虚空再无边界。奥瑞姆的天空变成漆黑。"
+
+#: data/story_data.gd
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Fünf Pfaden kann halten.“"
+msgstr "莉欣：“以牺牲铸成的封印会碎。以五道铸成的，才能长存。”"
+
+#: data/story_data.gd
+msgid "Fünf Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "五堆守望之火将支撑它。第一堆必须在灰烬村燃起。"
+
+#: data/story_data.gd
+msgid "Die Leere baut Ascheheim falsch nach!"
+msgstr "虚空仿造了灰烬村，却全错了！"
+
+#: data/story_data.gd
+msgid "Masken ohne Umriss, nur noch Hunger!"
+msgstr "没有轮廓的面具，只剩下饥饿！"
+
+#: data/story_data.gd
+msgid "Hütten stehen kopf, Dächer schießen zurück!"
+msgstr "小屋倒立，屋顶在还击！"
+
+#: data/story_data.gd
+msgid "Die Leere probiert Gesichter an."
+msgstr "虚空在试戴面孔。"
+
+#: data/story_data.gd
+msgid "Tausend Klingen, und niemand, der sie hält!"
+msgstr "千把刀刃，却无人握持！"
+
+#: data/story_data.gd
+msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
+msgstr "第二堆守望之火需要一个不会后退的人。"
+
+#: data/story_data.gd
+msgid "Korrag meldet sich, bevor jemand fragt."
+msgstr "没等人开口，科拉格就站了出来。"
+
+#: data/story_data.gd
+msgid "Die Flut ist schwarz und fließt aufwärts!"
+msgstr "潮水漆黑，向上倒流！"
+
+#: data/story_data.gd
+msgid "Arme greifen aus dem schwarzen Wasser!"
+msgstr "手臂从黑水中伸出！"
+
+#: data/story_data.gd
+msgid "Ein Schildwall aus Nebel und Hunger!"
+msgstr "由迷雾与饥饿组成的盾墙！"
+
+#: data/story_data.gd
+msgid "Die Leere probiert eine Admiralsstimme."
+msgstr "虚空试着模仿上将的声音。"
+
+#: data/story_data.gd
+msgid "Der Kai löst sich auf. Weiter!"
+msgstr "码头正在瓦解。继续前进！"
+
+#: data/story_data.gd
+msgid "Die schwarze Flut richtet sich auf!"
+msgstr "黑潮直立而起！"
+
+#: data/story_data.gd
+msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
+msgstr "点燃守望之火 2/5。科拉格坚守阵地。"
+
+#: data/story_data.gd
+msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
+msgstr "萨鲁克要用他曾经偷来的东西点燃第三堆守望之火。"
+
+#: data/story_data.gd
+msgid "Lihin lächelt zum ersten Mal seit tausend Jahren."
+msgstr "莉欣一千年来第一次露出微笑。"
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne spuckt Flatterer!"
+msgstr "黑日喷吐着飞兽！"
+
+#: data/story_data.gd
+msgid "Bullen aus glühendem Glas!"
+msgstr "炽热玻璃铸成的战牛！"
+
+#: data/story_data.gd
+msgid "Die Mauern schmelzen nach oben!"
+msgstr "城墙向上融化！"
+
+#: data/story_data.gd
+msgid "Die Leere probiert ein Lachen. Es misslingt."
+msgstr "虚空试着笑，没有成功。"
+
+#: data/story_data.gd
+msgid "Lihins Licht hält die Wacht aufrecht."
+msgstr "莉欣的光支撑着守望军。"
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne sieht herab!"
+msgstr "黑日俯视着下方！"
+
+#: data/story_data.gd
+msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
+msgstr "点燃守望之火 3/5。真正的太阳回来了。"
+
+#: data/story_data.gd
+msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "第四堆守望之火需要一段记忆作火种。"
+
+#: data/story_data.gd
+msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
+msgstr "莲献出最珍爱的一段：年轻的守望军来到教团的那天。"
+
+#: data/story_data.gd
+msgid "Schatten ohne Körper, Körper ohne Schatten!"
+msgstr "有影无身，有身无影！"
+
+#: data/story_data.gd
+msgid "Diebe stehlen der Wacht die Kraft!"
+msgstr "窃贼偷走了守望军的力量！"
+
+#: data/story_data.gd
+msgid "Irrlichter tragen gestohlene Erinnerungen."
+msgstr "鬼火携带着被偷走的记忆。"
+
+#: data/story_data.gd
+msgid "Die Leere probiert Rens Schritte."
+msgstr "虚空试着模仿莲的脚步。"
+
+#: data/story_data.gd
+msgid "Die Tafel im Tempel ist leer. Gut so."
+msgstr "神殿的石板空空如也。这样很好。"
+
+#: data/story_data.gd
+msgid "Etwas tritt aus allen Schatten zugleich!"
+msgstr "有什么从所有影子中同时走出！"
+
+#: data/story_data.gd
+msgid "Wachfeuer 4/5 entzündet. Das letzte gehört an den Riss."
+msgstr "点燃守望之火 4/5。最后一堆属于裂隙。"
+
+#: data/story_data.gd
+msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
+msgstr "四堆守望之火在燃烧。第五堆是影之火，属于高处的裂隙。"
+
+#: data/story_data.gd
+msgid "Das Namenlose wirft seine letzten Masken!"
+msgstr "无名者抛出了最后的面具！"
+
+#: data/story_data.gd
+msgid "Ritter der Leere treten aus dem Riss!"
+msgstr "虚空骑士走出裂隙！"
+
+#: data/story_data.gd
+msgid "Zerrbilder aller vier Meister!"
+msgstr "四位大师的扭曲体！"
+
+#: data/story_data.gd
+msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
+msgstr "莉欣：“我坚守了一千年。现在由守望军坚守。”"
+
+#: data/story_data.gd
+msgid "Die Leere selbst stellt sich der Wacht!"
+msgstr "虚空本身迎战守望军！"
+
+#: data/story_data.gd
+msgid "Wachfeuer 5/5 entzündet. Über Aurem stehen wieder Sterne."
+msgstr "点燃守望之火 5/5。奥瑞姆的夜空又有了星星。"
+
+#: data/story_data.gd
+msgid "Die Ewige Wacht"
+msgstr "永恒守望"
+
+#: data/story_data.gd
+msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
+msgstr "余烬中升起火焰的回响。必须在余烬熄灭前击倒它。"
+
+#: data/story_data.gd
+msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
+msgstr "灰烬村又开始重建了。虚空不喜欢新屋顶。"
+
+#: data/story_data.gd
+msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
+msgstr "灰烬村的孩子们在玩“守望者与面具”。今天要动真格了。"
+
+#: data/story_data.gd
+msgid "Am Dorfrand reißt der Himmel einen Spalt weit auf."
+msgstr "村边的天空裂开了一道缝。"
+
+#: data/story_data.gd
+msgid "Masken sickern durch einen Spalt im Siegel!"
+msgstr "面具从封印的缝隙中渗出！"
+
+#: data/story_data.gd
+msgid "Schützen auf den neuen Dächern!"
+msgstr "新屋顶上有射手！"
+
+#: data/story_data.gd
+msgid "Die Leere schickt, was sie noch hat."
+msgstr "虚空派出了它仅剩的一切。"
+
+#: data/story_data.gd
+msgid "Das Dorf steht hinter der Wacht."
+msgstr "全村都站在守望军身后。"
+
+#: data/story_data.gd
+msgid "Das Glutecho tritt aus dem Feuer!"
+msgstr "余烬回响从火中走出！"
+
+#: data/story_data.gd
+msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
+msgstr "没有风，雾却飘进了港口。"
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt auf dem Leuchtturm. Etwas will es löschen."
+msgstr "科拉格的守望之火在灯塔上燃烧。有什么想熄灭它。"
+
+#: data/story_data.gd
+msgid "Im Nebelhafen laufen wieder Schiffe aus. Eines kommt ohne Mannschaft zurück."
+msgstr "雾港又有船出航了。其中一艘空无一人地回来。"
+
+#: data/story_data.gd
+msgid "Korrag zählt die Glockenschläge. Es sind zu viele."
+msgstr "科拉格数着钟声，太多了。"
+
+#: data/story_data.gd
+msgid "Die Flut bringt Masken an Land wie Treibholz."
+msgstr "潮水把面具像浮木一样冲上岸。"
+
+#: data/story_data.gd
+msgid "Der Admiral steht am Feuer und winkt die Wacht heran."
+msgstr "上将站在火边，招呼守望军过去。"
+
+#: data/story_data.gd
+msgid "Masken klettern über die Kaimauer!"
+msgstr "面具翻过了码头！"
+
+#: data/story_data.gd
+msgid "Der Schildwall rückt gegen den Leuchtturm vor!"
+msgstr "盾墙向灯塔推进！"
+
+#: data/story_data.gd
+msgid "Die Glocken warnen die Stadt."
+msgstr "钟声向全城示警。"
+
+#: data/story_data.gd
+msgid "Korrags Feuer schneidet durch den Nebel."
+msgstr "科拉格的火光划破迷雾。"
+
+#: data/story_data.gd
+msgid "Etwas Riesiges steigt aus der Flut!"
+msgstr "有个庞然大物从潮水中升起！"
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt weiter."
+msgstr "科拉格的守望之火继续燃烧。"
+
+#: data/story_data.gd
+msgid "Über der Wüste hängt ein dunkler Fleck in der Sonne."
+msgstr "沙漠上空，太阳里有一块黑斑。"
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt auf dem höchsten Turm. Die Leere klettert."
+msgstr "萨鲁克的守望之火在最高的塔上燃烧，虚空正在攀爬。"
+
+#: data/story_data.gd
+msgid "Die Sonnenfeste ist wieder eine Schule. Heute fällt der Unterricht aus."
+msgstr "太阳要塞又成了学校。今天停课。"
+
+#: data/story_data.gd
+msgid "Sarukh zeigt nach oben: Der Fleck in der Sonne wächst."
+msgstr "萨鲁克指向天空：太阳中的黑斑在扩大。"
+
+#: data/story_data.gd
+msgid "Die Nächte in der Wüste werden länger, als sie sein dürften."
+msgstr "沙漠的夜晚越来越长，长得不合常理。"
+
+#: data/story_data.gd
+msgid "Irgendwo am Siegel frisst die Leere Licht."
+msgstr "在封印的某处，虚空正在吞噬光。"
+
+#: data/story_data.gd
+msgid "Flatterer aus dem dunklen Fleck!"
+msgstr "飞兽从黑斑中涌出！"
+
+#: data/story_data.gd
+msgid "Bullen brechen durch das Tor!"
+msgstr "战牛撞破了大门！"
+
+#: data/story_data.gd
+msgid "Kolosse wälzen sich die Dünen herab!"
+msgstr "巨像从沙丘上滚落！"
+
+#: data/story_data.gd
+msgid "Der Sand wird wieder zu Glas."
+msgstr "沙子又变成了玻璃。"
+
+#: data/story_data.gd
+msgid "Sarukhs Feuer steht wie eine zweite Sonne."
+msgstr "萨鲁克的火如同第二个太阳。"
+
+#: data/story_data.gd
+msgid "Der Fleck löst sich aus der Sonne!"
+msgstr "黑斑从太阳上脱落！"
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt weiter."
+msgstr "萨鲁克的守望之火继续燃烧。"
+
+#: data/story_data.gd
+msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
+msgstr "今天影子又自己动了起来。这堂课要实战了。"
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt im Innenhof, klein und ruhig."
+msgstr "莲的守望之火在庭院中燃烧，小而平静。"
+
+#: data/story_data.gd
+msgid "Zwischen den Kiefern steht etwas, das keinen Schatten wirft."
+msgstr "松林间站着一个没有影子的东西。"
+
+#: data/story_data.gd
+msgid "Auf der Tafel im Tempel steht nur noch ein Satz: „Niemand geht allein.“"
+msgstr "神殿的石板上只剩一句话：“没有人独行。”"
+
+#: data/story_data.gd
+msgid "Die Leere versucht, ihn wegzuwischen."
+msgstr "虚空想把它擦掉。"
+
+#: data/story_data.gd
+msgid "Die Schüler sehen von den Dächern zu."
+msgstr "学生们在屋顶上观战。"
+
+#: data/story_data.gd
+msgid "Irrlichter umkreisen das Wachfeuer."
+msgstr "鬼火围绕着守望之火。"
+
+#: data/story_data.gd
+msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
+msgstr "守望军的镜像走到火边！"
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt weiter."
+msgstr "莲的守望之火继续燃烧。"
+
+#: data/story_data.gd
+msgid "Alle fünf Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "五堆火都在燃烧。守望军登上封印查看。"
+
+#: data/story_data.gd
+msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
+msgstr "虚空在后面挤压，它想起了皇帝的模样。"
+
+#: data/story_data.gd
+msgid "Das Siegel hält, aber es hält nicht von selbst. Es will gehütet werden."
+msgstr "封印撑住了，但它不会自己维持，需要有人守护。"
+
+#: data/story_data.gd
+msgid "Am Riss formt die Leere einen Thron aus Trümmern."
+msgstr "虚空在裂隙边用碎石堆出一座王座。"
+
+#: data/story_data.gd
+msgid "Unten in Aurem leuchten vier kleine Feuer. Das fünfte brennt hier oben am Siegel."
+msgstr "下方的奥瑞姆亮着四点小小的火光。第五堆就在这里，在封印旁燃烧。"
+
+#: data/story_data.gd
+msgid "Die Leere sieht sie auch."
+msgstr "虚空也看见了它们。"
+
+#: data/story_data.gd
+msgid "Die Leere presst Masken durch das Siegel!"
+msgstr "虚空把面具挤过了封印！"
+
+#: data/story_data.gd
+msgid "Ruinen stürzen, Feinde fallen mit!"
+msgstr "废墟崩塌，敌人随之落下！"
+
+#: data/story_data.gd
+msgid "Das Siegel knirscht, aber es hält."
+msgstr "封印咯吱作响，但撑住了。"
+
+#: data/story_data.gd
+msgid "Unten brennen vier Feuer, hier oben das fünfte."
+msgstr "下方燃着四堆火，第五堆在这高处。"
+
+#: data/story_data.gd
+msgid "Die Leere setzt sich eine Krone auf!"
+msgstr "虚空给自己戴上了王冠！"
+
+#: data/story_data.gd
+msgid "Das Siegel hält. Die Leere kommt wieder. Die Wacht auch."
+msgstr "封印撑住了。虚空会再来，守望军也会。"
+
+#: data/story_data.gd
+msgid "II"
+msgstr "II"
+
+#: data/story_data.gd
+msgid "III"
+msgstr "III"
+
+#: data/story_data.gd
+msgid "IV"
+msgstr "IV"
+
+#: data/story_data.gd
+msgid "VI"
+msgstr "VI"
+
+#: data/story_data.gd
+msgid "VII"
+msgstr "VII"
+
+#: data/story_data.gd
+msgid "VIII"
+msgstr "VIII"
+
+#: data/story_data.gd
+msgid "IX"
+msgstr "IX"
+
+#: data/story_data.gd
+msgid "%s · %d. Wacht"
+msgstr "%s · 第%d次守望"
+
+#: data/story_data.gd
+msgid "Akt %s · %s"
+msgstr "第%s幕 · %s"
+
+#: data/story_data.gd
+msgid "%d. Wacht"
+msgstr "第%d次守望"
+
+#: data/story_data.gd
+msgid "Akt %s"
+msgstr "第%s幕"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch"
+msgstr "维尔的练习册"
+
+#: data/story_data.gd
+msgid "„Erste Lektion: Die Klinge schützt. Wer nur zerschneidet, hat sie nie verstanden.“"
+msgstr "“第一课：刀刃是用来守护的。只会斩切的人，从未懂它。”"
+
+#: data/story_data.gd
+msgid "Kinderreim aus Ascheheim"
+msgstr "灰烬村童谣"
+
+#: data/story_data.gd
+msgid "„Fünf Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“天上牢牢五块石，保佑我们无忧时。”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch"
+msgstr "科拉格的航海日志"
+
+#: data/story_data.gd
+msgid "„Nebel seit drei Tagen. Die Mannschaft spricht nicht mehr. Sie sieht mich nur an.“"
+msgstr "“大雾三天了。船员们不再说话，只是盯着我看。”"
+
+#: data/story_data.gd
+msgid "Ordensregel, Tafel 1"
+msgstr "教团戒律，石板一"
+
+#: data/story_data.gd
+msgid "„Ein Wächter fragt nicht, was hinter dem Siegel liegt.“"
+msgstr "“守望者不问封印之后是什么。”"
+
+#: data/story_data.gd
+msgid "Sarukhs Notizen"
+msgstr "萨鲁克的笔记"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird jedes Jahr ein wenig schwächer. Niemand im Orden will es messen.“"
+msgstr "“太阳每年都弱一点。教团里没人愿意去测量。”"
+
+#: data/story_data.gd
+msgid "Rens Zettel im Tempel"
+msgstr "莲留在神殿的字条"
+
+#: data/story_data.gd
+msgid "„Wenn du das liest, bin ich Vael gefolgt. Übt weiter. Der Tee steht im Schrank.“"
+msgstr "“你读到这里时，我已随维尔而去。继续练习。茶在柜子里。”"
+
+#: data/story_data.gd
+msgid "Vaels Brief, nie abgeschickt"
+msgstr "维尔从未寄出的信"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel gesehen. Ich gehe, bevor sie die Namen laut vorlesen.“"
+msgstr "“我看见了石板。我要在他们念出名字之前离开。”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, lose Seite"
+msgstr "科拉格的航海日志，散页"
+
+#: data/story_data.gd
+msgid "„Das Siegel wird gefüttert. Ich habe geschworen, es nie aufzuschreiben. Hier steht es.“"
+msgstr "“封印需要喂养。我发过誓绝不写下来。现在写在这里。”"
+
+#: data/story_data.gd
+msgid "Chronik des Ordens"
+msgstr "教团编年史"
+
+#: data/story_data.gd
+msgid "„Jahr 412: Wächterin Imra geht in den Stein. Das Siegel hält wieder.“"
+msgstr "“412年：守望者伊姆拉走进石中。封印再次稳固。”"
+
+#: data/story_data.gd
+msgid "„Jahr 980: Wächter Tavin geht in den Stein. Er war sechzehn.“"
+msgstr "“980年：守望者塔文走进石中。他十六岁。”"
+
+#: data/story_data.gd
+msgid "„Ich könnte das Licht im Stein nehmen und selbst zum Siegel werden. Nur ich. Kein Kind.“"
+msgstr "“我可以取走石中的光，自己成为封印。只有我，不要孩子。”"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel abgewischt. Die Tinte kommt jede Nacht zurück.“"
+msgstr "“我擦掉了石板。墨迹每晚都会回来。”"
+
+#: data/story_data.gd
+msgid "Lihins Erinnerung"
+msgstr "莉欣的记忆"
+
+#: data/story_data.gd
+msgid "Ein Himmel ohne Riss. Vier Schüler lachen über etwas, das längst vergessen ist."
+msgstr "没有裂隙的天空。四个学生为早已遗忘的事大笑。"
+
+#: data/story_data.gd
+msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage ich sie eben.“"
+msgstr "“它杀不死，但可以背负。那就由我来背负。”"
+
+#: data/story_data.gd
+msgid "Vier Schüler bauen vier Steine, Lihin den fünften. Keiner weint, bis sie fertig sind."
+msgstr "四个学生建造四块石头，第五块由莉欣亲手建造。完工之前，谁也没有哭。"
+
+#: data/story_data.gd
+msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
+msgstr "“不要修补封印。它若碎了，就让我走。”没有人把这句话记下来。"
+
+#: data/story_data.gd
+msgid "Tausend Jahre Dunkel. Jede Generation eine neue Stimme im Stein, die Angst hat."
+msgstr "千年的黑暗。每一代，石中都多一个害怕的新声音。"
+
+#: data/story_data.gd
+msgid "Ein Name, immer wieder rückwärts geflüstert, bis er klingt wie ein Kaiser."
+msgstr "一个名字，一遍遍被倒着低语，直到听起来像个皇帝。"
+
+#: data/story_data.gd
+msgid "Lihin"
+msgstr "莉欣"
+
+msgid "Lihin  ·  Schatten"
+msgstr "莉欣  ·  暗影"
+
+#: data/story_data.gd
+msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
+msgstr "“我都忘了风是什么感觉。它比我想的更吵。”"
+
+#: data/story_data.gd
+msgid "Korrag, am Wachfeuer"
+msgstr "科拉格，在守望之火旁"
+
+#: data/story_data.gd
+msgid "„Ein Feuer hüten ist wie Wache schieben. Nur wärmer. Ich beschwere mich nicht.“"
+msgstr "“守火就像站岗，只是更暖和。我没有怨言。”"
+
+#: data/story_data.gd
+msgid "Sarukh, am Wachfeuer"
+msgstr "萨鲁克，在守望之火旁"
+
+#: data/story_data.gd
+msgid "„Ich wollte das Licht für mich allein. Geteilt brennt es länger. Ärgerlich.“"
+msgstr "“我曾想独占这道光。分享之后，它烧得更久。真气人。”"
+
+#: data/story_data.gd
+msgid "Ren, am Wachfeuer"
+msgstr "莲，在守望之火旁"
+
+#: data/story_data.gd
+msgid "„Die Tafel bleibt leer. Ich sehe jede Nacht nach.“"
+msgstr "“石板一直是空的。我每晚都去看。”"
+
+#: data/story_data.gd
+msgid "Stimme aus dem Stein"
+msgstr "石中的声音"
+
+#: data/story_data.gd
+msgid "„Danke.“ Dann noch eine. Und noch eine. Tausend Jahre Namen, die endlich gehen dürfen."
+msgstr "“谢谢。”又一声，再一声。千年来的名字，终于可以离去。"
+
+#: data/story_data.gd
+msgid "Schülerheft im Waldtempel"
+msgstr "森林神殿的学生笔记"
+
+#: data/story_data.gd
+msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
+msgstr "“今天学到：封印是什么，是谁建的，付出了什么代价。”"
+
+#: data/story_data.gd
+msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
+msgstr "“虚空并不邪恶。它只是饥饿。这更糟，但可以理解。”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, neue Seite"
+msgstr "科拉格的航海日志，新的一页"
+
+#: data/story_data.gd
+msgid "„Klare Sicht. Mannschaft vollzählig. Alle haben ein Gesicht.“"
+msgstr "“能见度良好。船员到齐。每个人都有面孔。”"
+
+#: data/story_data.gd
+msgid "Wandspruch in Ascheheim"
+msgstr "灰烬村的墙上题字"
+
+#: data/story_data.gd
+msgid "„Hier brennt ein Feuer. Lass es nicht ausgehen.“"
+msgstr "“这里燃着一堆火。别让它熄灭。”"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird stärker. Diesmal habe ich es gemessen.“"
+msgstr "“太阳变强了。这一次我测量过。”"
+
+#: data/story_data.gd
+msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
+msgstr "“茶还在柜子里，请自便。”"
+
+#: data/tutorial_data.gd
+msgid "Laufen"
+msgstr "移动"
+
+#: data/tutorial_data.gd
+msgid "Geh nach rechts, dort warten die ersten Gegner."
+msgstr "向右走，第一批敌人在那里等着。"
+
+#: data/tutorial_data.gd
+msgid "Springen"
+msgstr "跳跃"
+
+#: data/tutorial_data.gd
+msgid "In der Luft nochmal drücken: Doppelsprung."
+msgstr "在空中再按一次：二段跳。"
+
+#: data/tutorial_data.gd
+msgid "Ausweichen"
+msgstr "闪避"
+
+#: data/tutorial_data.gd
+msgid "Ein Dash rettet dich aus Angriffen, auch in der Luft."
+msgstr "冲刺能让你躲开攻击，空中也可以。"
+
+#: data/tutorial_data.gd
+msgid "Kombo"
+msgstr "连击"
+
+#: data/tutorial_data.gd
+msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
+msgstr "连续按三次：最后一击最强。"
+
+#: data/tutorial_data.gd
+msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
+msgstr "会消耗能量（蓝色槽）。击中敌人可以恢复。"
+
+#: data/tutorial_data.gd
+msgid "Schwert oder Faust"
+msgstr "剑或拳"
+
+#: data/tutorial_data.gd
+msgid "Wechsle den Kampfstil. Was du benutzt, wird mit der Zeit stärker."
+msgstr "切换战斗风格。常用的风格会越来越强。"
+
+#: data/tutorial_data.gd
+msgid "Bereit: %s"
+msgstr "就绪：%s"
+
+#: data/tutorial_data.gd
+msgid "Der gelbe Balken ist voll. Verwandle dich!"
+msgstr "黄色槽已满，变身吧！"
+
+#: data/tutorial_data.gd
+msgid "Das war’s schon!"
+msgstr "就是这些！"
+
+#: data/tutorial_data.gd
+msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
+msgstr "所有按键都在暂停菜单的“操作”里。"
+
+#: data/tutorial_data.gd
+msgid "Alles wächst durch Benutzen"
+msgstr "一切随使用而成长"
+
+#: data/tutorial_data.gd
+msgid "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."
+msgstr "每条分支都随熟练度向上延伸。四处看看吧。"
+
+#: data/tutorial_data.gd
+msgid "Das nächste Symbol lockt"
+msgstr "下一个图标在召唤"
+
+#: data/tutorial_data.gd
+msgid "Es zeigt, was du bald kannst. Schließ den Skilltree und kämpf weiter."
+msgstr "它预示着你即将学会什么。关闭技能树继续战斗。"
+
+#: scripts/core/game_input.gd
+msgid "Leertaste"
+msgstr "空格"
+
+#: scripts/core/game_input.gd
+msgid "BAUM"
+msgstr "技能"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ←"
+msgstr "摇杆 ←"
+
+#: scripts/core/gamepad.gd
+msgid "Stick →"
+msgstr "摇杆 →"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↑"
+msgstr "摇杆 ↑"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↓"
+msgstr "摇杆 ↓"
+
+#: scripts/core/lang.gd
+msgid "Sprache"
+msgstr "语言"
+
+#: scripts/core/net.gd
+msgid "Verbindung fehlgeschlagen (%d)"
+msgstr "连接失败（%d）"
+
+#: scripts/core/net.gd
+msgid "Verbindung getrennt"
+msgstr "连接已断开"
+
+#: scripts/core/net.gd
+msgid "Raum nicht gefunden"
+msgstr "未找到房间"
+
+#: scripts/core/net.gd
+msgid "Raum ist schon voll (max. %d)"
+msgstr "房间已满（最多%d人）"
+
+#: scripts/core/net.gd
+msgid "Neue Spielversion: bitte die Seite neu laden"
+msgstr "游戏有新版本：请刷新页面"
+
+#: scripts/core/net.gd
+msgid "Fehler: "
+msgstr "错误： "
+
+#: scripts/core/net.gd
+msgid "Koop: %d Spieler (Raum %s, %d ms)"
+msgstr "联机：%d名玩家（房间%s，%d毫秒）"
+
+#: scripts/core/net.gd
+msgid "Raum %s: warte auf Mitspieler ..."
+msgstr "房间%s：等待其他玩家……"
+
+#: scripts/core/net.gd
+msgid "Koop: "
+msgstr "联机： "
+
+#: scripts/core/updater.gd
+msgid "Version: lokaler Build"
+msgstr "版本：本地构建"
+
+#: scripts/core/updater.gd
+msgid " · Update verfügbar"
+msgstr " · 有可用更新"
+
+#: scripts/enemies/boss.gd
+msgid "UNTERBROCHEN!"
+msgstr "打断！"
+
+#: scripts/enemies/boss_core.gd
+msgid "ENERGIE VOLL"
+msgstr "能量已满"
+
+#: scripts/enemies/boss_core.gd
+msgid "AUSGEWICHEN"
+msgstr "闪避"
+
+#: scripts/enemies/boss_core.gd
+msgid "IM BODEN"
+msgstr "地下"
+
+#: scripts/enemies/boss_core.gd
+msgid "KONTER!"
+msgstr "反击！"
+
+#: data/defense_data.gd
+msgid "ZERSTREUT"
+msgstr "驱散"
+
+#: data/defense_data.gd
+msgid "STANDFEST"
+msgstr "不动如山"
+
+#: data/defense_data.gd
+msgid "DURCHSCHAUT"
+msgstr "看破"
+
+#: data/defense_data.gd
+msgid "UNBEUGSAM"
+msgstr "不屈"
+
+#: data/defense_data.gd
+msgid "ABGEWEHRT"
+msgstr "抵挡"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ABWEHR GEBROCHEN"
+msgstr "防御击破"
+
+#: data/defense_data.gd
+msgid "WEGGESCHLEUDERT"
+msgstr "弹开"
+
+#: data/defense_data.gd
+msgid "ZURÜCKGESCHLEUDERT"
+msgstr "反弹"
+
+#: scripts/enemies/boss_core.gd
+msgid "PARIERT"
+msgstr "格挡"
+
+#: scripts/enemies/boss_core.gd
+msgid "GESCHÜTZT"
+msgstr "受保护"
+
+#: scripts/enemies/boss_core.gd
+msgid "LIHIN HÄLT FEST!"
+msgstr "莉欣抓住了！"
+
+#: scripts/enemies/boss_core.gd
+msgid "TAUSCH!"
+msgstr "替身！"
+
+#: scripts/enemies/boss_core.gd
+msgid "BENOMMEN!"
+msgstr "晕头转向！"
+
+#: scripts/enemies/boss_core.gd
+msgid "Schattenklon"
+msgstr "影分身"
+
+#: scripts/enemies/enemy.gd
+msgid "Elite"
+msgstr "精英"
+
+#: scripts/enemies/enemy.gd
+msgid "LV %d"
+msgstr "等级%d"
+
+#: scripts/enemies/enemy_body.gd
+msgid "VERBLASST"
+msgstr "消散"
+
+#: scripts/enemies/enemy_body.gd
+msgid "BLOCK"
+msgstr "格挡"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE GESTOHLEN"
+msgstr "能量被偷"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE ZURÜCK"
+msgstr "夺回能量"
+
+#: scripts/main.gd
+msgid "GAME OVER"
+msgstr "游戏结束"
+
+#: scripts/main.gd
+msgid "NEUER RUN"
+msgstr "新的一局"
+
+#: scripts/main.gd
+msgid "Evolution aktiviert!"
+msgstr "进化已激活！"
+
+#: scripts/main.gd
+msgid "Lauf nach rechts →"
+msgstr "向右跑 →"
+
+#: scripts/main.gd
+msgid "Erinnerungssplitter"
+msgstr "记忆碎片"
+
+#: scripts/main.gd
+msgid "%s  Meisterung %d"
+msgstr "%s  熟练度%d"
+
+#: scripts/main.gd
+msgid "neue Taste rechts"
+msgstr "右侧新按钮"
+
+#: scripts/main.gd
+msgid "Taste %s"
+msgstr "按键%s"
+
+#: scripts/main.gd
+msgid "Neue Tasten links: ↑ / ↓"
+msgstr "左侧新按钮：↑ / ↓"
+
+#: scripts/main.gd
+msgid "%s = hoch, %s = runter"
+msgstr "%s = 上升，%s = 下降"
+
+#: scripts/main.gd
+msgid "%s Stufe %d: %s"
+msgstr "%s等级%d：%s"
+
+#: scripts/main.gd
+msgid "Gegner: %d"
+msgstr "敌人：%d"
+
+#: scripts/main.gd
+msgid "GESCHAFFT"
+msgstr "完成"
+
+
+#: scripts/main.gd
+msgid "NÄCHSTE LEBENSLEISTE"
+msgstr "下一条生命槽"
+
+#: scripts/main.gd
+msgid "  ·  Level %d  ·  %d Gegner besiegt"
+msgstr "  ·  等级%d  ·  击败%d个敌人"
+
+#: scripts/main.gd
+msgid "STAGE %d GESCHAFFT!"
+msgstr "第%d关完成！"
+
+#: scripts/main.gd
+msgid "  ·  Der Gastgeber startet die nächste Stage"
+msgstr "  ·  由房主开始下一关"
+
+#: scripts/main.gd
+msgid "Nächste Stage"
+msgstr "下一关"
+
+#: scripts/main.gd
+msgid "Zur Vollversion"
+msgstr "获取完整版"
+
+#: scripts/main.gd
+msgid "Weiterspielen"
+msgstr "继续游玩"
+
+#: scripts/main.gd
+msgid "DEMO GESCHAFFT!"
+msgstr "试玩版通关！"
+
+#: scripts/main.gd
+msgid "Die Vollversion: 25 Bosse, fünf Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "完整版：25个首领、五种变身和联机。你的进度会保留。"
+
+#: scripts/main.gd
+msgid "Ab Stage %d"
+msgstr "从第%d关开始"
+
+#: scripts/main.gd
+msgid "Neuer Run"
+msgstr "新的一局"
+
+#: scripts/main.gd
+msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
+msgstr "到达第%d关  ·  保留等级%d和技能树  ·  起点：%s"
+
+#: scripts/main.gd
+msgid "Zurück, sobald eine Gruppe besiegt ist"
+msgstr "击败一组敌人后复活"
+
+#: scripts/main.gd
+msgid "ALLE K.O."
+msgstr "全员倒下"
+
+#: scripts/main.gd
+msgid "Die Stage startet neu"
+msgstr "本关重新开始"
+
+#: scripts/main.gd
+msgid "ZURÜCK!"
+msgstr "复活！"
+
+#: scripts/main.gd
+msgid "LEVEL %d"
+msgstr "等级%d"
+
+#: scripts/main.gd
+msgid "LEVEL UP!"
+msgstr "升级！"
+
+#: scripts/net/coop.gd
+msgid "MITSPIELER DA"
+msgstr "玩家加入"
+
+#: scripts/net/coop.gd
+msgid "Koop läuft  ·  Raum %s"
+msgstr "联机进行中  ·  房间%s"
+
+#: scripts/net/coop.gd
+msgid "ALLE MITSPIELER WEG"
+msgstr "其他玩家都离开了"
+
+#: scripts/net/coop.gd
+msgid "Du spielst allein weiter"
+msgstr "你将独自继续"
+
+#: scripts/net/coop.gd
+msgid "NEUER GASTGEBER"
+msgstr "新房主"
+
+#: scripts/net/coop.gd
+msgid "SPIELER %d IST WEG"
+msgstr "玩家%d已离开"
+
+#: scripts/player/player.gd
+msgid "Spieler %d  %s"
+msgstr "玩家%d  %s"
+
+#: scripts/player/player_body.gd
+msgid "Ausgewichen!"
+msgstr "闪避！"
+
+#: scripts/player/player_body.gd
+msgid "Abgestürzt"
+msgstr "坠落"
+
+#: scripts/player/player_body.gd
+msgid "TREFFER"
+msgstr "命中"
+
+#: scripts/player/player_body.gd
+msgid " WIRKT!"
+msgstr " 有效！"
+
+#: scripts/player/player_body.gd
+msgid ": RESISTENT"
+msgstr "：抵抗"
+
+#: scripts/player/player_body.gd
+msgid "BLOCK GEBROCHEN"
+msgstr "格挡被破除"
+
+#: scripts/player/skills.gd
+msgid "Alle Klone sind da"
+msgstr "分身已全部在场"
+
+#: scripts/player/skills.gd
+msgid "ZU STARK"
+msgstr "太强了"
+
+#: scripts/player/skills.gd
+msgid "AUSGESCHALTET"
+msgstr "击倒"
+
+#: scripts/player/skills.gd
+msgid "BETÄUBT"
+msgstr "眩晕"
+
+#: scripts/player/skills.gd
+msgid "Noch nicht gelernt"
+msgstr "尚未学会"
+
+#: scripts/player/skills.gd
+msgid "Die Klone sind schon in dir"
+msgstr "分身已在你体内"
+
+#: scripts/player/skills_base.gd
+msgid "Reine Energie!"
+msgstr "纯粹能量！"
+
+msgid "Glutstahl"
+msgstr "余烬钢"
+
+msgid "Tiefeneisen"
+msgstr "深海铁"
+
+msgid "Sonnenglas"
+msgstr "太阳玻璃"
+
+msgid "Kernholz"
+msgstr "心木"
+
+msgid "Rissglas"
+msgstr "裂隙玻璃"
+
+msgid "Splittermühle"
+msgstr "碎片磨坊"
+
+msgid "Schmelzofen"
+msgstr "熔炉"
+
+msgid "Echospeicher"
+msgstr "回响石"
+
+msgid "Eisenklinge"
+msgstr "铁刃"
+
+msgid "Eisenfäuste"
+msgstr "铁拳套"
+
+msgid "Stahlklinge"
+msgstr "钢刃"
+
+msgid "Stahlfäuste"
+msgstr "钢拳套"
+
+msgid "Glasschwert"
+msgstr "玻璃剑"
+
+msgid "Glasfäuste"
+msgstr "玻璃拳套"
+
+msgid "Glutschwert"
+msgstr "余烬剑"
+
+msgid "Glutfäuste"
+msgstr "余烬拳套"
+
+msgid "Flutklinge"
+msgstr "潮汐之刃"
+
+msgid "Ankerfäuste"
+msgstr "铁锚拳套"
+
+msgid "Sonnenklinge"
+msgstr "太阳之刃"
+
+msgid "Sonnenfäuste"
+msgstr "太阳拳套"
+
+msgid "Wurzelklinge"
+msgstr "树根之刃"
+
+msgid "Wurzelfäuste"
+msgstr "树根拳套"
+
+msgid "Himmelsklinge"
+msgstr "天空之刃"
+
+msgid "Himmelsfäuste"
+msgstr "天空拳套"
+
+msgid "Treffer setzen in Brand"
+msgstr "命中会点燃敌人"
+
+msgid "Doppelte Blutung"
+msgstr "流血效果翻倍"
+
+msgid "Mehr Rückstoß"
+msgstr "击退更强"
+
+msgid "Mehr Energie pro Treffer"
+msgstr "每次命中获得更多能量"
+
+msgid "Schnellere Hiebe"
+msgstr "攻击更快"
+
+msgid "Größere Reichweite"
+msgstr "攻击范围更大"
+
+msgid "Betäubt öfter"
+msgstr "更容易击晕"
+
+msgid "Mira"
+msgstr "米拉"
+
+msgid "Die große Eule"
+msgstr "大猫头鹰"
+
+msgid "Mira plustert sich auf und schuhut leise."
+msgstr "米拉抖松羽毛，轻轻地叫了一声。"
+
+msgid "Mira legt den Kopf schief. Fast ganz herum."
+msgstr "米拉歪了歪头，几乎转了一整圈。"
+
+msgid "Mira schließt die Augen und lässt sich kraulen."
+msgstr "米拉闭上眼睛，让人给她挠痒。"
+
+msgid "Danke fürs Retten."
+msgstr "谢谢你救了我。"
+
+msgid "Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."
+msgstr "她扯了扯守望者的斗篷。东西一样没少。"
+
+msgid "Woher kommt Mira?"
+msgstr "米拉从哪里来？"
+
+msgid "Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg."
+msgstr "裂隙出现的第二天早上，她就坐在井边，从此再没离开。"
+
+msgid "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens."
+msgstr "她腿上挂着一枚旧环，上面有教团的标记。"
+
+msgid "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L."
+msgstr "环上刻着一个名字，已经磨掉了，只看得出第一个字是“莉”。"
+
+msgid "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."
+msgstr "自从莉欣来过，米拉有时整夜守在守望之火旁。"
+
+msgid "Oda"
+msgstr "奥达"
+
+msgid "Die Dorfälteste"
+msgstr "村中长老"
+
+msgid "Setz ab, Wacht. Das Feuer reicht für alle."
+msgstr "坐下歇歇吧，守望者。火够大家一起烤。"
+
+msgid "Da ist ja die Wacht. Und noch an einem Stück."
+msgstr "守望者来了，而且还完完整整的。"
+
+msgid "Die Suppe ist dünn, aber sie ist heiß."
+msgstr "汤是稀了点，但是热的。"
+
+msgid "Wie geht es dem Dorf?"
+msgstr "村子怎么样？"
+
+msgid "Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte."
+msgstr "还在。那天夜里，我可不敢这么想。"
+
+msgid "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer."
+msgstr "一周盖了两个新屋顶！虚空可不喜欢新屋顶。"
+
+msgid "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt."
+msgstr "孩子们又在外面玩了。一个月前我可不信。"
+
+msgid "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben."
+msgstr "天是黑的，炉火却亮着。我们不走。"
+
+msgid "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."
+msgstr "闻到的是面包，不是烟。村子就该是这个味道。"
+
+msgid "Was gibt es Neues?"
+msgstr "有什么新消息？"
+
+msgid "Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier."
+msgstr "听说港口停着一支没有脸的舰队。这里的麻烦已经够我受了。"
+
+msgid "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter."
+msgstr "听说那些面具裂开了，后面还有人在说话。"
+
+msgid "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor."
+msgstr "听说最后那张面具下是个女人，年纪比我还大，想想看。"
+
+msgid "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt."
+msgstr "倒着的房子！就像有人凭记忆画了一座灰烬村。"
+
+msgid "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."
+msgstr "星星。我祖母讲过，我还以为她在骗人。"
+
+msgid "Wer war Vael für das Dorf?"
+msgstr "瓦尔对村子来说是谁？"
+
+msgid "Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen."
+msgstr "我们的师父。这里每个孩子都跟他学过怎么跌倒，也学过怎么站起来。"
+
+msgid "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte."
+msgstr "我在烟里听见了他的声音。那不是我认识的那个人。"
+
+msgid "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr."
+msgstr "他的说法有些不对劲。这种事我听得出来。"
+
+msgid "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht."
+msgstr "一个叛徒。亏我每年冬天都给他送汤。"
+
+msgid "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."
+msgstr "这里没人再提他的名字。剩下的，就留给裂隙吧。"
+
+msgid "Tilo"
+msgstr "蒂洛"
+
+msgid "Will später Wächter werden"
+msgstr "长大想当守望者"
+
+msgid "Die Wacht! Die echte Wacht!"
+msgstr "守望者！真正的守望者！"
+
+msgid "Ich habe heute schon dreimal gegen den Brunnen gewonnen!"
+msgstr "我今天已经打赢那口井三次了！"
+
+msgid "Pssst. Ich bin gerade ein Schatten."
+msgstr "嘘，我现在是影子。"
+
+msgid "Was übst du da?"
+msgstr "你在练什么？"
+
+msgid "Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine."
+msgstr "虚空斩！目前只能砍空气，还有一次砍断了晾衣绳。"
+
+msgid "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut."
+msgstr "现在练二段跳。第一段已经跳得很好了。"
+
+msgid "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin."
+msgstr "分身！姐姐说她只看到一个蒂洛，她没仔细看。"
+
+msgid "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion."
+msgstr "练习不逃跑。奥达说这是最难的一课。"
+
+msgid "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."
+msgstr "五条道路全练。我想冬天之前就能练完。"
+
+msgid "Hast du keine Angst?"
+msgstr "你不害怕吗？"
+
+msgid "Doch. Aber Mira passt auf, und die sieht im Dunkeln."
+msgstr "怕。不过有米拉守着，她在黑暗里也看得见。"
+
+msgid "Nur nachts. Und ein bisschen morgens."
+msgstr "只有晚上怕。早上也有一点点。"
+
+msgid "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem."
+msgstr "比以前少了。奥达说守望者也会怕，只是他们照样往前走。"
+
+msgid "Nein! Na ja. Der schwarze Himmel ist schon gemein."
+msgstr "不怕！好吧，黑色的天空还是有点讨厌。"
+
+msgid "Jetzt nicht mehr. Jetzt gibt es ja Sterne."
+msgstr "现在不怕了，现在有星星了。"
+
+msgid "Ilka"
+msgstr "伊尔卡"
+
+msgid "Heilerin"
+msgstr "治疗师"
+
+msgid "Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch."
+msgstr "坐下，卷起袖子。哦，是守望者。那就只卷袖子吧。"
+
+msgid "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt."
+msgstr "这药水难喝极了，说明它有效。"
+
+msgid "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."
+msgstr "斗篷又烧出洞了？我只治伤，不缝衣服。"
+
+msgid "Was ist in den Tränken?"
+msgstr "药水里有什么？"
+
+msgid "Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner."
+msgstr "灰烬草、泉水和余烬碎片，还有蜂蜜，不然没人肯喝。"
+
+msgid "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden."
+msgstr "港口解放以后还加了海带，味道并没有变好。"
+
+msgid "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen."
+msgstr "一滴沙漠的太阳油。请不要在火边打喷嚏。"
+
+msgid "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht."
+msgstr "还能长的都放了。在这样的天空下，也没多少了。"
+
+msgid "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."
+msgstr "蜂蜜，几乎全是蜂蜜。活着的人都没有抱怨过。"
+
+msgid "Wie geht es den Verletzten?"
+msgstr "伤员们怎么样？"
+
+msgid "Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund."
+msgstr "三个在睡，两个在骂人。会骂人的都能好。"
+
+msgid "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht."
+msgstr "有个人脸上已经长了半张面具，昨天他又笑了。"
+
+msgid "Die Betten sind leer. Ich habe vor Schreck durchgezählt."
+msgstr "床都空了，吓得我数了一遍。"
+
+msgid "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja."
+msgstr "他们都问同一件事：守望者会回来吗。我总是说会。"
+
+msgid "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."
+msgstr "最后一个今天回家了。我把牌子翻了过来：休息。"
+
+msgid "Jorun"
+msgstr "约伦"
+
+msgid "Müllerin und Tüftlerin"
+msgstr "磨坊主兼发明家"
+
+msgid "Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg."
+msgstr "别碰齿轮！哦，是守望者。那也别碰。"
+
+msgid "Hört sich das gesund an? Für mich hört sich das gesund an."
+msgstr "这声音正常吗？我听着挺正常的。"
+
+msgid "Früher habe ich Mehl gemahlen. Splitter stauben weniger."
+msgstr "以前我磨面粉。磨碎片灰还少些。"
+
+msgid "Wie funktioniert die Mühle?"
+msgstr "磨坊是怎么运转的？"
+
+msgid "Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig."
+msgstr "一群面具倒下，地里的余烬就会震动，震动带着轮子转。就这么简单。"
+
+msgid "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad."
+msgstr "守望者打得越多，它转得越快。守望者停，轮子也停。"
+
+msgid "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen."
+msgstr "说实话？装到第三个轮子我就不算了。"
+
+msgid "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen."
+msgstr "在黑色的天空下它转得比以往都好，我都有点担心了。"
+
+msgid "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."
+msgstr "就像普通磨坊，只不过风是被打败的面具。"
+
+msgid "Was wird als Nächstes gebaut?"
+msgstr "接下来要造什么？"
+
+msgid "Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt."
+msgstr "一座熔炉，等有人带铁来就造。石头我已经堆好了。"
+
+msgid "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an."
+msgstr "存放回响的东西。听着很疯狂，所以我今天就动手。"
+
+msgid "Größere Räder. Es gibt immer größere Räder."
+msgstr "更大的轮子。总会有更大的轮子。"
+
+msgid "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet."
+msgstr "会发光的东西。村子现在正需要会发光的东西。"
+
+msgid "Einen Backofen. Nur einen Backofen. Herrlich."
+msgstr "一个烤炉，就一个烤炉。真好。"
+
+msgid "Pim"
+msgstr "皮姆"
+
+msgid "Lehrling am Schmelzofen"
+msgstr "熔炉学徒"
+
+msgid "Vorsicht, heiß! Das hier auch. Und das da auch."
+msgstr "小心，烫！这个也烫，那个也烫。"
+
+msgid "Heute ist noch nichts explodiert. Fast nichts."
+msgstr "今天还没有东西爆炸。几乎没有。"
+
+msgid "Eisen rein, Klinge raus. Dazwischen bete ich."
+msgstr "铁放进去，刀拿出来，中间我祈祷。"
+
+msgid "Kann Pim das schon?"
+msgstr "皮姆已经会了吗？"
+
+msgid "Schwerter ja. Handschuhe ja. Suppe nein."
+msgstr "剑，会。拳套，会。汤，不会。"
+
+msgid "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg."
+msgstr "熔炉和我说好了：它负责发热，我负责躲远。"
+
+msgid "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!"
+msgstr "我打的第一把刀挂在奥达的厨房里，她用来切萝卜。真光荣！"
+
+msgid "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an."
+msgstr "在这样的天空下，熔炉是最亮的东西。我就让它一直烧着。"
+
+msgid "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."
+msgstr "布兰昨天点头了。点头了！我都记下来了。"
+
+msgid "Was braucht der Ofen?"
+msgstr "熔炉需要什么？"
+
+msgid "Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht."
+msgstr "余烬钢。强大的面具身上有，它们的首领身上更多。"
+
+msgid "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt."
+msgstr "港口的深海铁打出来更硬，就是嘶嘶响得像在生气。"
+
+msgid "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt."
+msgstr "太阳玻璃！只是千万不能掉地上，我现在知道了。"
+
+msgid "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."
+msgstr "时间。还有守望者在路上多打倒几群敌人，炉火就会更旺。"
+
+msgid "Brann"
+msgstr "布兰"
+
+msgid "Schmied"
+msgstr "铁匠"
+
+msgid "Hm. Zeig die Klinge. Hm. Das geht besser."
+msgstr "哦。让我看看刀。哦。还能更好。"
+
+msgid "Gutes Eisen lügt nicht. Leute schon."
+msgstr "好铁不说谎，人会。"
+
+msgid "Leise. Der Stahl hört zu."
+msgstr "小声点，钢在听。"
+
+msgid "Woher kommt Brann?"
+msgstr "布兰从哪里来？"
+
+msgid "Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus."
+msgstr "太阳要塞。太阳熄灭时，锻炉也熄了。"
+
+msgid "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht."
+msgstr "太阳要塞。我还不想回去，这里更需要我。"
+
+msgid "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel."
+msgstr "太阳要塞。他们现在在那里打勺子，漂亮的勺子。"
+
+msgid "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es."
+msgstr "连黑色的天空也不记得了，但铁砧记得。"
+
+msgid "Von hier. Das habe ich gestern beschlossen."
+msgstr "就是这里人。我昨天决定的。"
+
+msgid "Was macht eine gute Waffe aus?"
+msgstr "什么才算好武器？"
+
+msgid "Die Hand, die sie hält. Die Hälfte vom Rest bin ich."
+msgstr "握着它的手。剩下的一半是我。"
+
+msgid "Dass man sie weglegen kann."
+msgstr "能够把它放下。"
+
+msgid "Geduld. Jeder Schlag zu viel ist einer zu viel."
+msgstr "耐心。多敲一锤都是多余。"
+
+msgid "Dass sie am Ende noch ganz ist. Und der Mensch auch."
+msgstr "到最后它还完整，人也完整。"
+
+msgid "Sefa"
+msgstr "塞法"
+
+msgid "Schülerin aus dem Waldtempel"
+msgstr "森林神殿的学生"
+
+msgid "Hört die Wacht das auch? Der Stein summt."
+msgstr "守望者也听见了吗？石头在嗡嗡响。"
+
+msgid "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen."
+msgstr "每一击都会留下回响，只要接住它就行。"
+
+msgid "Bitte leise. Er ist gerade beim Zählen."
+msgstr "请小声，它正在数数。"
+
+msgid "Was speichert der Stein?"
+msgstr "石头里存着什么？"
+
+msgid "Übung."
+msgstr "练习。"
+
+msgid "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper."
+msgstr "守望者在战斗中学到的一部分。大部分始终留在身体里。"
+
+msgid "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel."
+msgstr "手和脚的记忆。脑袋忘得太多了。"
+
+msgid "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig."
+msgstr "还有虚空想让人忘记的事。所以它现在对我这么重要。"
+
+msgid "Alles, was die nächsten Schüler einmal brauchen."
+msgstr "以后的学生会需要的一切。"
+
+msgid "Wie war es im Tempel?"
+msgstr "神殿里是什么样的？"
+
+msgid "Still."
+msgstr "很安静。"
+
+msgid "Still. Dann kam die Nacht, und die Schatten sind ohne ihre Leute gegangen."
+msgstr "很安静。后来黑夜来了，影子丢下主人自己走了。"
+
+msgid "Leer. Nur nachts übt in der Halle jemand, und es klingt wie Meister Ren."
+msgstr "空荡荡的。只有夜里大厅中有人练功，听着像莲师父。"
+
+msgid "Er steht kopf, sagen die Boten. Ich hoffe, das ist nur der falsche Tempel."
+msgstr "信使说它倒过来了。希望那只是假的神殿。"
+
+msgid "Laut! Dreißig neue Schüler. Es ist wunderbar."
+msgstr "吵死了！来了三十个新学生，太好了。"
+
+msgid "Ha! Festen Boden mag ich nicht. Aber die Suppe ist gut."
+msgstr "哈！我不喜欢踩在陆地上，不过汤不错。"
+
+msgid "Die Wacht! Steht wie ein Mast. So gehört sich das."
+msgstr "守望者！站得像桅杆一样直，这才对。"
+
+msgid "Wie ist es ohne Maske?"
+msgstr "没有面具是什么感觉？"
+
+msgid "Leicht. Und laut. Ich hatte vergessen, wie laut Möwen sind."
+msgstr "轻松，也很吵。我都忘了海鸥有多吵。"
+
+msgid "Ein Rat für den Kampf?"
+msgstr "战斗上有什么建议？"
+
+msgid "Wenn die Flut kommt, nicht schieben. Stehen. Die Flut wird zuerst müde."
+msgstr "潮水来时，别去推，站住。先累的是潮水。"
+
+msgid "Ich habe das Licht einmal gestohlen. Heute trage ich Lampen."
+msgstr "我曾经偷走过光，如今我来提灯。"
+
+msgid "Die Sonne und ich haben uns ausgesprochen."
+msgstr "太阳和我已经把话说开了。"
+
+msgid "Bereut Sarukh etwas?"
+msgstr "萨鲁克有后悔的事吗？"
+
+msgid "Jeden Morgen, bis die Sonne aufgeht. Danach gibt es zu tun."
+msgstr "每天早上，直到太阳升起。然后就有事要忙了。"
+
+msgid "Energie ist wie Wasser in der Wüste. Wer sie hütet, muss nie um sie kämpfen."
+msgstr "能量就像沙漠里的水。懂得珍惜的人，永远不必去争。"
+
+msgid "Die Wacht geht leiser als früher. Gut."
+msgstr "守望者的脚步比以前轻了，很好。"
+
+msgid "Ich zähle die Schatten im Dorf. Es sind genau so viele wie Leute. Gut so."
+msgstr "我在数村里的影子，和人数一样多，这就好。"
+
+msgid "Woran denkt Ren?"
+msgstr "莲在想什么？"
+
+msgid "An den Tag, an dem die junge Wacht zum Orden kam. Sie hat zuerst nach dem Essen gefragt."
+msgstr "年轻的守望者来到教团的那天，第一句话就是问吃的。"
+
+msgid "Wer nur einen Pfad übt, dem kann man ihn versperren. Alle fünf versperrt niemand."
+msgstr "只练一条路的人，路会被堵住。五条路，谁也堵不完。"
+
+msgid "Tausend Jahre, und es riecht immer noch nach Holzfeuer."
+msgstr "一千年了，闻起来还是柴火的味道。"
+
+msgid "Sie backen hier Brot mit Körnern. Zu meiner Zeit gab es nur Brot mit Steinen."
+msgstr "这里的面包里有谷粒。我那时候，面包里只有石子。"
+
+msgid "Wie fühlt sich Freiheit an?"
+msgstr "自由是什么感觉？"
+
+msgid "Wie ein Zimmer, in dem man das Fenster wiederfindet."
+msgstr "就像在一间屋子里，重新找到了窗户。"
+
+msgid "Kennt Lihin Mira?"
+msgstr "莉欣认识米拉吗？"
+
+msgid "Es gab einmal eine Eule, die mich jeden Abend nach Hause gebracht hat. Es kann nicht dieselbe sein. Oder?"
+msgstr "从前有只猫头鹰，每天傍晚都送我回家。不可能是同一只吧？"
+
+msgid "Aufbrechen"
+msgstr "出发"
+
+msgid "Drei Dächer, ein Feuer, und alle rücken zusammen"
+msgstr "三片屋顶，一堆火，大家靠在一起"
+
+msgid "Hinter jedem Fenster brennt wieder Licht"
+msgstr "每扇窗后又亮起了灯"
+
+msgid "Zwischen den Ruinen wird gehämmert"
+msgstr "废墟之间响起了锤声"
+
+msgid "Das Dorf hat einen neuen Namen für die Wacht: Nachbar"
+msgstr "村里给守望者起了新称呼：邻居"
+
+msgid "Schwarzer Himmel, helle Fenster"
+msgstr "黑色的天空，明亮的窗"
+
+msgid "Brot, Kinderlachen und ein warmer Ofen"
+msgstr "面包、孩子的笑声和温暖的炉子"
+
+msgid "Nur einer pro Run"
+msgstr "每局只有一瓶"
+
+msgid "Gürtel ist voll"
+msgstr "腰带已满"
+
+msgid "TRANK"
+msgstr "药水"
+
+msgid "ASCHEHEIM"
+msgstr "灰烬村"
+
+msgid "Im Dorf fertig: %s"
+msgstr "村里已完成：%s"
+
+msgid "Ins Dorf"
+msgstr "前往村庄"
+
+msgid "Kein Trank mehr"
+msgstr "没有药水了"
+
+msgid "+%d HP"
+msgstr "+%d HP"
+
+msgid "DORF  ·  %s"
+msgstr "村庄  ·  %s"
+
+msgid "Dorf"
+msgstr "村庄"
+
+msgid "Heiltrank"
+msgstr "治疗药水"
+
+msgid "Heilt die Hälfte, im Dorf gibt es mehr"
+msgstr "恢复一半生命，村里可以买到"
+
+msgid "Am Gürtel: %d von %d  ·  heilt die Hälfte des Lebens"
+msgstr "腰带上：%d/%d  ·  恢复一半生命"
+
+msgid "Kaufen"
+msgstr "购买"
+
+msgid "Platz für %d Tränke"
+msgstr "可携带%d瓶药水"
+
+msgid "Gnadenlos: nur ein Trank pro Run"
+msgstr "无情：每局只有一瓶药水"
+
+msgid "Trankgürtel"
+msgstr "药水腰带"
+
+msgid "Größer geht es nicht"
+msgstr "已经最大"
+
+msgid "Mehr Platz ab Stage %d"
+msgstr "第%d关起可扩大"
+
+msgid "Erweitern"
+msgstr "扩大"
+
+msgid "Glutsplitter"
+msgstr "余烬碎片"
+
+msgid "Gemahlen: %d von %d"
+msgstr "已磨好：%d/%d"
+
+msgid "Abholen"
+msgstr "领取"
+
+msgid "Noch leer"
+msgstr "还是空的"
+
+msgid "%d Glutsplitter pro besiegter Gruppe, später mehr"
+msgstr "每击败一群敌人产出%d碎片，之后更多"
+
+msgid "Schmiedet einfache Waffen in %d besiegten Gruppen"
+msgstr "击败%d群敌人即可打造一件简单武器"
+
+msgid "Merkt sich %d %% der verdienten Meisterungs-EP"
+msgstr "记下所得熟练度经验的%d%%"
+
+msgid "  ·  Stufe %d von %d"
+msgstr "  ·  等级%d/%d"
+
+msgid "Fertig ausgebaut"
+msgstr "已完全升级"
+
+msgid "Verbessern"
+msgstr "升级"
+
+msgid "Bauen"
+msgstr "建造"
+
+msgid "Im Ofen, noch %d besiegte Gruppen"
+msgstr "在熔炉中，还需击败%d群敌人"
+
+msgid "Glüht noch"
+msgstr "还在烧"
+
+msgid "Fertig!"
+msgstr "完成！"
+
+msgid "+%d %% Schaden"
+msgstr "伤害+%d%%"
+
+msgid "Schmieden"
+msgstr "打造"
+
+msgid "Im Ofen"
+msgstr "在熔炉中"
+
+msgid "Ofen ist belegt"
+msgstr "熔炉正忙"
+
+msgid "Benutzen"
+msgstr "使用"
+
+msgid "In Benutzung"
+msgstr "使用中"
+
+msgid "Verfeinern"
+msgstr "精炼"
+
+msgid "Gespeichert: %d von %d EP"
+msgstr "已储存：%d/%d经验"
+
+msgid "Fließt ganz in eine Meisterung. Üben bringt immer mehr."
+msgstr "全部注入一项熟练度。练习总能得到更多。"
+
+msgid "Unten wählen"
+msgstr "在下方选择"
+
+msgid "Stufe %d"
+msgstr "等级%d"
+
+msgid "Bis bald"
+msgstr "再见"
+
+msgid "Mit %s reden"
+msgstr "和%s交谈"
+
+#: scripts/player/skills_base.gd
+msgid "Keine Energie!"
+msgstr "能量不足！"
+
+#: scripts/player/skills_evolution.gd
+msgid "Höchste Stufe"
+msgstr "最高阶段"
+
+#: scripts/player/skills_evolution.gd
+msgid "%s ab Meisterung %d"
+msgstr "%s需要熟练度%d"
+
+#: scripts/player/skills_evolution.gd
+msgid "Noch keine Evolution"
+msgstr "还没有进化"
+
+#: scripts/player/skills_evolution.gd
+msgid "Overdrive nicht voll"
+msgstr "超载槽未满"
+
+#: scripts/player/skills_evolution.gd
+msgid "Verwandlung beendet"
+msgstr "变身结束"
+
+#: scripts/player/skills_evolution.gd
+msgid "GNADENSTOSS"
+msgstr "致命一击"
+
+#: scripts/player/skills_kamehameha.gd
+msgid "Aufladen unterbrochen!"
+msgstr "蓄力被打断！"
+
+#: scripts/ui/hud.gd
+msgid "ENERGY"
+msgstr "能量"
+
+#: scripts/ui/hud.gd
+msgid "OVERDRIVE"
+msgstr "超载"
+
+#: scripts/ui/hud.gd
+msgid "  [%s] BEREIT!"
+msgstr "  [%s] 就绪！"
+
+#: scripts/ui/hud.gd
+msgid "  (%s halten = beenden)"
+msgstr "  （按住 %s = 结束）"
+
+#: scripts/ui/hud.gd
+msgid "%s (Meisterung %d)"
+msgstr "%s（熟练度%d）"
+
+#: scripts/ui/hud.gd
+msgid "STAGE %d  ·  %s"
+msgstr "第%d关  ·  %s"
+
+#: scripts/ui/hud.gd
+msgid "! WARNING !"
+msgstr "！ 警告 ！"
+
+#: scripts/ui/hud.gd
+msgid "Ein mächtiger Gegner nähert sich"
+msgstr "强敌正在接近"
+
+#: scripts/ui/hud.gd
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
+msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s：技能树  %s：暂停，所有按键见“操作”"
+
+#: scripts/ui/hud.gd
+msgid "Bitte Handy quer halten"
+msgstr "请将手机横放"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "代码已复制。请在另一台设备上按“粘贴代码”。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "联机中无法使用，请先离开联机。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "无法备份旧存档，因此未作任何更改。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "剪贴板为空，请先在另一台设备上复制代码。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "在另一台设备上粘贴此代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "已复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "分享"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "完成"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "在此粘贴另一台设备的代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "取消"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "存档"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "使用这个存档？"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "代码中："
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "本机现有："
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "现有存档将被替换，可在此处撤销。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "使用"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "在电脑和手机上接着玩：在此复制代码，"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "发给自己，再到另一台设备上粘贴。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "复制代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "粘贴代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "撤销"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "等级%d  ·  第%d关  ·  最高：第%d关  ·  第%d局"
+
+#: scripts/ui/menu_layer.gd
+msgid "AUREM"
+msgstr "AUREM"
+
+msgid "WATCH OF THE FIVE PATHS"
+msgstr "WATCH OF THE FIVE PATHS"
+
+#: scripts/ui/menu_layer.gd
+msgid "DEMO"
+msgstr "试玩版"
+
+#: scripts/ui/menu_layer.gd
+msgid "Run %d  ·  Level %d  ·  Rekord: Stage %d"
+msgstr "第%d局  ·  等级%d  ·  最高：第%d关"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tippen zum Starten (Vollbild)"
+msgstr "点击开始（全屏）"
+
+#: scripts/ui/menu_layer.gd
+msgid "%s zum Starten"
+msgstr "按 %s 开始"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
+msgstr "左侧：移动  ·  右侧：攻击、跳跃、冲刺、技能、U"
+
+#: scripts/ui/menu_layer.gd
+msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
+msgstr "右上“技能” = 技能树  ·  II = 暂停"
+
+#: scripts/ui/menu_layer.gd
+msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "移动 摇杆  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgstr "进化 %s  ·  技能树 %s  ·  暂停 %s  ·  所有按键：暂停后选“操作”"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mit Freunden spielen"
+msgstr "与好友一起玩"
+
+#: scripts/ui/menu_layer.gd
+msgid "PAUSE"
+msgstr "暂停"
+
+#: scripts/ui/menu_layer.gd
+msgid "Skilltree"
+msgstr "技能树"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter"
+msgstr "继续"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: aus"
+msgstr "声音：关"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: an"
+msgstr "声音：开"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop"
+msgstr "联机"
+
+#: scripts/ui/menu_layer.gd
+msgid "Steuerung"
+msgstr "操作"
+
+#: saves
+msgid "Leicht"
+msgstr "简单"
+
+#: saves
+msgid "Gegner halten weniger aus und treffen schwächer. Für die Story."
+msgstr "敌人更脆弱，攻击更轻。适合体验剧情。"
+
+#: saves
+msgid "Mittel"
+msgstr "中等"
+
+#: saves
+msgid "So ist das Spiel gedacht."
+msgstr "游戏的标准体验。"
+
+#: saves
+msgid "Schwer"
+msgstr "困难"
+
+#: saves
+msgid "Gegner halten mehr aus und treffen härter. Bosse sind schneller."
+msgstr "敌人更耐打，攻击更重。首领更快。"
+
+#: saves
+msgid "Gnadenlos"
+msgstr "无情"
+
+#: saves
+msgid "Jeder Fehler tut weh. Keine Heilung nach besiegten Gruppen, mehr Elitegegner."
+msgstr "每个失误都很痛。击败敌群后不回血，精英敌人更多。"
+
+#: saves
+msgid "SCHWIERIGKEIT"
+msgstr "难度"
+
+#: saves
+msgid "Gilt für diesen Spielstand und lässt sich später nicht mehr ändern."
+msgstr "只用于这个存档，之后不能更改。"
+
+#: saves
+msgid "Spiel beginnen"
+msgstr "开始游戏"
+
+#: saves
+msgid "Spielstände"
+msgstr "存档"
+
+#: saves
+msgid "Leer"
+msgstr "空"
+
+#: saves
+msgid "Neues Spiel beginnen"
+msgstr "开始新游戏"
+
+#: saves
+msgid "Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "第%d关  ·  最高：第%d关  ·  第%d局"
+
+#: saves
+msgid "%d:%02d Std."
+msgstr "%d:%02d 小时"
+
+#: saves
+msgid "Level %d"
+msgstr "等级%d"
+
+#: saves
+msgid "SPIELSTÄNDE"
+msgstr "存档列表"
+
+#: saves
+msgid "Jeder Spielstand hat seinen eigenen Fortschritt. Die Errungenschaften gelten für alle."
+msgstr "每个存档的进度各自独立。成就对所有存档通用。"
+
+#: saves
+msgid "Geladen ✓"
+msgstr "已载入 ✓"
+
+#: saves
+msgid "Wirklich löschen?"
+msgstr "真的要删除吗？"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick"
+msgstr "摇杆"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick ↑↓"
+msgstr "摇杆 ↑↓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links und rechts"
+msgstr "左右移动"
+
+#: scripts/ui/menu_layer.gd
+msgid "JUMP"
+msgstr "跳跃"
+
+#: scripts/ui/menu_layer.gd
+msgid "Länger drücken = höher, in der Luft nochmal"
+msgstr "按得越久跳得越高，空中可再跳"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herunterfallen"
+msgstr "落下"
+
+#: scripts/ui/menu_layer.gd
+msgid "Auf einer Plattform drücken"
+msgstr "站在平台上时按下"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hoch und runter, Landen beendet den Flug"
+msgstr "上升和下降，落地结束飞行"
+
+#: scripts/ui/menu_layer.gd
+msgid "DASH"
+msgstr "冲刺"
+
+#: scripts/ui/menu_layer.gd
+msgid "Dash"
+msgstr "冲刺"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schnell ausweichen, auch in der Luft"
+msgstr "快速闪避，空中也可以"
+
+#: scripts/ui/menu_layer.gd
+msgid "ATK"
+msgstr "攻击"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mehrmals drücken für die 3er-Kombo"
+msgstr "连续按下打出三段连击"
+
+#: scripts/ui/menu_layer.gd
+msgid "STIL"
+msgstr "风格"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stil wechseln"
+msgstr "切换风格"
+
+#: scripts/ui/menu_layer.gd
+msgid "Riss durch alle Gegner, halten = aufladen"
+msgstr "贯穿所有敌人的裂痕，按住 = 蓄力"
+
+#: scripts/ui/menu_layer.gd
+msgid "Antippen = Lichtpfeil, halten = aufladen"
+msgstr "点按 = 光箭，按住 = 蓄力"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kugel schiebt Gegner, halten = aufladen"
+msgstr "球体推动敌人，按住 = 蓄力"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone kämpfen mit"
+msgstr "分身与你并肩作战"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
+msgstr "击倒弱者，眩晕同级的敌人"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zielen"
+msgstr "瞄准"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, Daumen seitlich = schräg"
+msgstr "使用技能时按住，拇指偏向一侧 = 斜向"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, auch schräg"
+msgstr "使用技能时按住，也可斜向"
+
+#: scripts/ui/menu_layer.gd
+msgid "AUF"
+msgstr "解散"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone auflösen"
+msgstr "解散分身"
+
+#: scripts/ui/menu_layer.gd
+msgid "Alle Klone verschwinden"
+msgstr "所有分身消失"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, wenn der Balken voll ist"
+msgstr "槽满时变身"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, im Modus halten = abschalten"
+msgstr "变身，变身中按住 = 解除"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten = Stufe wählen, im Modus: abschalten"
+msgstr "按住 = 选择阶段，变身中：解除"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution"
+msgstr "进化"
+
+#: scripts/ui/menu_layer.gd
+msgid "Pause"
+msgstr "暂停"
+
+#: scripts/ui/menu_layer.gd
+msgid "Menü öffnen"
+msgstr "打开菜单"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton"
+msgstr "声音"
+
+#: scripts/ui/menu_layer.gd
+msgid "An und aus"
+msgstr "开启和关闭"
+
+#: scripts/ui/menu_layer.gd
+msgid "STEUERUNG"
+msgstr "操作"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neue Fähigkeiten stehen hier, sobald du sie kannst."
+msgstr "学会新能力后，会显示在这里。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zurück"
+msgstr "返回"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial überspringen"
+msgstr "跳过教程"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial wiederholen"
+msgstr "重新观看教程"
+
+#: scripts/ui/menu_layer.gd
+msgid "KOOP  ·  BIS %d SPIELER"
+msgstr "联机  ·  最多%d名玩家"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link kopiert / geteilt"
+msgstr "链接已复制 / 已分享"
+
+#: scripts/ui/menu_layer.gd
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu."
+msgstr "每人保留自己的进度。倒下的人在击败下一组敌人后复活。全员倒下 = 本关重来。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Spiel starten"
+msgstr "开始游戏"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter spielen"
+msgstr "继续游戏"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link teilen"
+msgstr "分享链接"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop verlassen"
+msgstr "离开联机"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link einfügen"
+msgstr "粘贴链接"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nochmal"
+msgstr "重试"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+msgstr "剪贴板中没有邀请链接。请复制链接后重试。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Das ist dein eigener Raum."
+msgstr "这是你自己的房间。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch frei"
+msgstr "空闲"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid " (Höchstlevel der Demo)"
+msgstr "（试玩版等级上限）"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Skills"
+msgstr "技能"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Evolutionen"
+msgstr "进化"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Überblick"
+msgstr "总览"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "ab %d"
+msgstr "需%d级"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%d von %d Symbolen"
+msgstr "图标%d/%d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch %d Skills zu lernen"
+msgstr "还有%d个技能可学"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch 1 Skill zu lernen"
+msgstr "还有1个技能可学"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Im Mahlstrom: an"
+msgstr "在漩流中：开"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Im Mahlstrom: aus"
+msgstr "在漩流中：关"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch verborgen"
+msgstr "尚未揭示"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mehr gibt es in der Vollversion"
+msgstr "完整版中还有更多内容"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
+msgstr "选择更多进化来融合。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Ihr eigener Strang beginnt weiter oben."
+msgstr "它自己的分支从更上方开始。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Stufe %d von 3"
+msgstr "阶段%d/3"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s ab Meisterung %d, du bist auf %d."
+msgstr "%s需要熟练度%d，你现在是%d。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Wirkt von selbst."
+msgstr "自动生效。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Verborgene Fusion"
+msgstr "隐藏的融合"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Verborgene Verbindung"
+msgstr "隐藏的联结"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Öffnet sich mit %s auf %d und %s auf %d."
+msgstr "当%s达到%d且%s达到%d时开启。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Du bist auf %d und %d."
+msgstr "你现在是%d和%d。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Kreuzungen offen: %d von %d"
+msgstr "已开启的交汇点：%d/%d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Alle laufen gleichzeitig."
+msgstr "全部同时生效。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Für diese Fusion müssen alle offen sein."
+msgstr "此融合需要它们全部开启。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Hierher legen"
+msgstr "放到这里"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Das bringt Erfahrung"
+msgstr "经验来源"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch %d Punkte bis Lv %d"
+msgstr "还差%d点到等级%d"
+
+#: scripts/ui/touch_controls.gd
+msgid "%d Klone"
+msgstr "%d个分身"
+
+#: scripts/ui/touch_controls.gd
+msgid "Faust"
+msgstr "拳"
+
+#: scripts/ui/touch_controls.gd
+msgid "NEU"
+msgstr "新"
+
+#: scripts/world/sky_shard.gd
+msgid "Leerenkristall"
+msgstr "虚空水晶"
+
+#: scripts/world/watchfire.gd
+msgid "Wachfeuer entzündet"
+msgstr "守望之火已点燃"
+
+#: data/challenge_data.gd
+msgid "Unberührt"
+msgstr "毫发无伤"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss, ohne Schaden zu nehmen"
+msgstr "不受任何伤害击败首领"
+
+#: data/challenge_data.gd
+msgid "Ohne Schaden"
+msgstr "无伤"
+
+#: data/challenge_data.gd
+msgid "Reine Technik"
+msgstr "纯粹技艺"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss nur mit deiner Kombo"
+msgstr "只用连击击败首领"
+
+#: data/challenge_data.gd
+msgid "Nur Kombo"
+msgstr "仅连击"
+
+#: data/challenge_data.gd
+msgid "Eilmarsch"
+msgstr "急行军"
+
+#: data/challenge_data.gd
+msgid "Schaffe die Stage in höchstens %s"
+msgstr "在%s内通关"
+
+#: data/challenge_data.gd
+msgid "Turmsteiger"
+msgstr "登塔者"
+
+#: data/challenge_data.gd
+msgid "Sammle alle Leerenkristalle der Stage"
+msgstr "收集本关所有虚空水晶"
+
+#: data/challenge_data.gd
+msgid "Elitejagd"
+msgstr "精英围攻"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Elite-Gegner"
+msgstr "精英敌人大幅增加"
+
+#: data/challenge_data.gd
+msgid "Eile"
+msgstr "疾速"
+
+#: data/challenge_data.gd
+msgid "Gegner sind 30 % schneller"
+msgstr "敌人速度提高30%"
+
+#: data/challenge_data.gd
+msgid "Übermacht"
+msgstr "寡不敌众"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Gegner, die weniger aushalten"
+msgstr "敌人更多，但更脆弱"
+
+#: data/challenge_data.gd
+msgid "Keine Rast"
+msgstr "不得喘息"
+
+#: data/challenge_data.gd
+msgid "Keine Heilung nach besiegten Gruppen"
+msgstr "击败敌群后不再恢复生命"
+
+#: data/challenge_data.gd
+msgid "Dürre"
+msgstr "枯竭"
+
+#: data/challenge_data.gd
+msgid "Energie kommt nur halb so schnell zurück"
+msgstr "能量恢复速度减半"
+
+#: data/challenge_data.gd
+msgid "Zähe Haut"
+msgstr "皮糙肉厚"
+
+#: data/challenge_data.gd
+msgid "Gegner halten 50 % mehr aus"
+msgstr "敌人生命提高50%"
+
+#: data/challenge_data.gd
+msgid "Glasklinge"
+msgstr "琉璃之刃"
+
+#: data/challenge_data.gd
+msgid "Du teilst doppelt aus und steckst 50 % mehr ein"
+msgstr "造成双倍伤害，受到的伤害增加50%"
+
+#: data/challenge_data.gd
+msgid "Federleicht"
+msgstr "身轻如燕"
+
+#: data/challenge_data.gd
+msgid "Du springst viel höher und fällst langsamer"
+msgstr "跳得更高，下落更慢"
+
+#: data/challenge_data.gd
+msgid "Überfluss"
+msgstr "充盈"
+
+#: data/challenge_data.gd
+msgid "Energie kommt dreimal so schnell zurück"
+msgstr "能量恢复速度变为三倍"
+
+#: data/challenge_data.gd
+msgid "Overdrive füllt sich doppelt so schnell"
+msgstr "Overdrive积攒速度翻倍"
+
+#: scripts/main.gd
+msgid "Tagesstage %s  ·  %s"
+msgstr "每日关卡 %s  ·  %s"
+
+#: scripts/main.gd
+msgid "Weiter nach rechts →"
+msgstr "继续向右 →"
+
+#: scripts/main.gd
+msgid "Zeit %s"
+msgstr "用时 %s"
+
+#: scripts/main.gd
+msgid "Neue Bestzeit!"
+msgstr "新的最佳时间！"
+
+#: scripts/main.gd
+msgid "Bestzeit %s"
+msgstr "最佳时间 %s"
+
+#: scripts/main.gd
+msgid "%d Tage in Folge"
+msgstr "连续%d天"
+
+#: scripts/ui/menu_layer.gd
+msgid "TAGESSTAGE NEU STARTEN?"
+msgstr "重新开始每日关卡？"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sie beginnt wieder ganz von vorne."
+msgstr "将从头重新开始。"
+
+#: scripts/main.gd
+msgid "TAGESSTAGE GESCHAFFT!"
+msgstr "每日关卡完成！"
+
+#: scripts/main.gd
+msgid "Zur Story"
+msgstr "返回剧情"
+
+#: scripts/main.gd
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben"
+msgstr "每日关卡持续到午夜  ·  等级和技能树会保留"
+
+#: scripts/main.gd
+msgid "Neue Evolution, wähle sie im Skilltree"
+msgstr "新的进化，可在技能树中选择"
+
+#: scripts/main.gd
+msgid "Neue Fusion, lege sie im Skilltree auf eine Taste"
+msgstr "新的融合，可在技能树中设置按键"
+
+#: scripts/main.gd
+msgid "Neuer Skill, %s"
+msgstr "新技能，%s"
+
+#: scripts/main.gd
+msgid "Mehr Schaden und Leben"
+msgstr "伤害和生命提高"
+
+#: scripts/ui/challenge_screen.gd
+msgid "HERAUSFORDERUNGEN"
+msgstr "挑战目标"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage"
+msgstr "每日关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Jeden Tag eine neue Zufallsstage"
+msgstr "每天一个全新的随机关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Besiege zuerst den Boss von Stage 1"
+msgstr "请先击败第1关的首领"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Heute geschafft  ·  Bestzeit %s"
+msgstr "今日已完成  ·  最佳时间 %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Der erste Sieg des Tages gibt viel XP"
+msgstr "每天首次胜利可获得大量XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tage in Folge: %d  ·  Insgesamt geschafft: %d"
+msgstr "连续天数：%d  ·  累计完成：%d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Morgen wartet eine andere. Deine Story-Stage bleibt gespeichert."
+msgstr "明天会有新的关卡。你的剧情进度会保留。"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage spielen"
+msgstr "开始每日关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d"
+msgstr "第%d关"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Je Herausforderung +%d XP"
+msgstr "每项挑战 +%d XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "  ·  Bestzeit %s"
+msgstr "  ·  最佳时间 %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Insgesamt geschafft: %d von %d"
+msgstr "累计完成：%d / %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d spielen"
+msgstr "开始第%d关"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Nur allein spielbar, nicht im Koop"
+msgstr "仅限单人，合作模式不可用"
+
+#: scripts/ui/hud.gd
+msgid "TAGESSTAGE  ·  %s"
+msgstr "每日关卡  ·  %s"
+
+#: scripts/ui/hud.gd
+msgid "Neu im Skilltree"
+msgstr "技能树有新内容"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herausforderungen"
+msgstr "挑战"
+
+#: scripts/ui/menu_layer.gd
+msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "  ·  等级%d  ·  第%d局  ·  最高：第%d关"
+
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "其中没有完整的存档代码。"
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "该代码来自更新的版本，请先更新游戏。"
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "该代码有问题。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "存档已损坏，已载入最近的备份。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "转移存档"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "开始新的一局？"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben."
+msgstr "第%d关到此结束，将从第%d关重新开始。等级和技能树保留。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "从最近的检查点开始，会先询问"
+
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "游戏崩溃"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "游戏错误"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d 次"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "位置"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "游戏状态"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "设备"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "此前："
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "已保存一个错误（暂停后查看错误报告）"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "游戏已崩溃。你上次保存的进度不会丢失。"
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "重新加载"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "上次游戏意外结束。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "新的错误报告：查看"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "错误报告 (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "仅保存在此设备上，不会发送任何内容。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "没有错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "已复制 ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "删除"
+
+#: data/achievement_data.gd
+msgid "Erste Wacht"
+msgstr "初次守望"
+
+#: data/achievement_data.gd
+msgid "Besiege deine erste Gruppe"
+msgstr "击败第一组敌人"
+
+#: data/achievement_data.gd
+msgid "Asche und Glut"
+msgstr "灰与烬"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 1"
+msgstr "通过第1关"
+
+#: data/achievement_data.gd
+msgid "Hinter dem Riss"
+msgstr "裂隙彼端"
+
+#: data/achievement_data.gd
+msgid "Beende den ersten Akt"
+msgstr "完成第一幕"
+
+#: data/achievement_data.gd
+msgid "Echos verstummen"
+msgstr "回响沉寂"
+
+#: data/achievement_data.gd
+msgid "Beende den zweiten Akt"
+msgstr "完成第二幕"
+
+#: data/achievement_data.gd
+msgid "Das Erbe der Wächterin"
+msgstr "守望者的遗产"
+
+#: data/achievement_data.gd
+msgid "Beende den dritten Akt"
+msgstr "完成第三幕"
+
+#: data/achievement_data.gd
+msgid "Beim Namen genannt"
+msgstr "直呼其名"
+
+#: data/achievement_data.gd
+msgid "Beende den vierten Akt"
+msgstr "完成第四幕"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 25"
+msgstr "通过第25关"
+
+#: data/achievement_data.gd
+msgid "Ohne Ablösung"
+msgstr "无人换岗"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 50"
+msgstr "通过第50关"
+
+#: data/achievement_data.gd
+msgid "Leere vertreiben"
+msgstr "驱散虚空"
+
+#: data/achievement_data.gd
+msgid "Besiege 100 Gegner"
+msgstr "击败100名敌人"
+
+#: data/achievement_data.gd
+msgid "Tausend Schatten"
+msgstr "千影"
+
+#: data/achievement_data.gd
+msgid "Besiege 1000 Gegner"
+msgstr "击败1000名敌人"
+
+#: data/achievement_data.gd
+msgid "Niemand kommt vorbei"
+msgstr "无人可过"
+
+#: data/achievement_data.gd
+msgid "Besiege 10000 Gegner"
+msgstr "击败10000名敌人"
+
+#: data/achievement_data.gd
+msgid "Maskenbrecher"
+msgstr "碎面者"
+
+#: data/achievement_data.gd
+msgid "Besiege 10 Bosse"
+msgstr "击败10个首领"
+
+#: data/achievement_data.gd
+msgid "Schrecken der Masken"
+msgstr "面具的克星"
+
+#: data/achievement_data.gd
+msgid "Besiege 50 Bosse"
+msgstr "击败50个首领"
+
+#: data/achievement_data.gd
+msgid "Im Fluss"
+msgstr "行云流水"
+
+#: data/achievement_data.gd
+msgid "Lande 50 Treffer in Folge"
+msgstr "连续命中50次"
+
+#: data/achievement_data.gd
+msgid "Unaufhaltsam"
+msgstr "势不可挡"
+
+#: data/achievement_data.gd
+msgid "Lande 200 Treffer in Folge"
+msgstr "连续命中200次"
+
+#: data/achievement_data.gd
+msgid "Wieder aufgestanden"
+msgstr "再次站起"
+
+#: data/achievement_data.gd
+msgid "Beginne einen neuen Run"
+msgstr "开始新的一局"
+
+#: data/achievement_data.gd
+msgid "Kein Kratzer"
+msgstr "毫发未损"
+
+#: data/achievement_data.gd
+msgid "Besiege einen Boss, ohne Schaden zu nehmen"
+msgstr "不受伤害击败一个首领"
+
+#: data/achievement_data.gd
+msgid "Besiege die Bosse von 10 Stages ohne Schaden"
+msgstr "无伤击败10个关卡的首领"
+
+#: data/achievement_data.gd
+msgid "Nichts ausgelassen"
+msgstr "一项不落"
+
+#: data/achievement_data.gd
+msgid "Schaffe alle Herausforderungen einer Stage"
+msgstr "完成一关的所有挑战"
+
+#: data/achievement_data.gd
+msgid "Nie zufrieden"
+msgstr "永不满足"
+
+#: data/achievement_data.gd
+msgid "Schaffe 25 Herausforderungen"
+msgstr "完成25项挑战"
+
+#: data/achievement_data.gd
+msgid "Tagwache"
+msgstr "白日守望"
+
+#: data/achievement_data.gd
+msgid "Schaffe eine Tagesstage"
+msgstr "完成一次每日关卡"
+
+#: data/achievement_data.gd
+msgid "Sieben Tage Wacht"
+msgstr "七日守望"
+
+#: data/achievement_data.gd
+msgid "Schaffe die Tagesstage an 7 Tagen in Folge"
+msgstr "连续7天完成每日关卡"
+
+#: data/achievement_data.gd
+msgid "Gemeinsam auf Wacht"
+msgstr "并肩守望"
+
+#: data/achievement_data.gd
+msgid "Besiege im Koop einen Boss"
+msgstr "联机击败一个首领"
+
+#: data/achievement_data.gd
+msgid "Lehrling der Wacht"
+msgstr "守望学徒"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 10"
+msgstr "达到10级"
+
+#: data/achievement_data.gd
+msgid "Hüter der Wacht"
+msgstr "守望卫士"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 50"
+msgstr "达到50级"
+
+#: data/achievement_data.gd
+msgid "Legende von Aurem"
+msgstr "奥雷姆传说"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 100"
+msgstr "达到100级"
+
+#: data/achievement_data.gd
+msgid "Alle Pfade gegangen"
+msgstr "走遍诸道"
+
+#: data/achievement_data.gd
+msgid "Riss in der Luft"
+msgstr "撕裂长空"
+
+#: data/achievement_data.gd
+msgid "Lerne den Leerenschnitt"
+msgstr "学会虚空斩"
+
+#: data/achievement_data.gd
+msgid "Licht am Horizont"
+msgstr "地平线之光"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenlanze"
+msgstr "学会太阳之枪"
+
+#: data/achievement_data.gd
+msgid "Im Auge des Sturms"
+msgstr "身处风眼"
+
+#: data/achievement_data.gd
+msgid "Lerne den Mahlstrom"
+msgstr "学会漩流"
+
+#: data/achievement_data.gd
+msgid "Nie mehr allein"
+msgstr "不再孤单"
+
+#: data/achievement_data.gd
+msgid "Schalte die Schattenwacht frei"
+msgstr "解锁暗影守望"
+
+#: data/achievement_data.gd
+msgid "Eiserner Blick"
+msgstr "铁之凝视"
+
+#: data/achievement_data.gd
+msgid "Lerne den Willen der Wacht"
+msgstr "学会守望意志"
+
+#: data/achievement_data.gd
+msgid "Fünf Elemente"
+msgstr "五大元素"
+
+#: data/achievement_data.gd
+msgid "Lerne alle Elemente des Mahlstroms"
+msgstr "学会漩流的全部元素"
+
+#: data/achievement_data.gd
+msgid "Schwarze Glut"
+msgstr "漆黑余火"
+
+#: data/achievement_data.gd
+msgid "Lerne die Schwarzglut"
+msgstr "学会黑色余烬"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenform"
+msgstr "学会太阳形态"
+
+#: data/achievement_data.gd
+msgid "Tief verwurzelt"
+msgstr "根深蒂固"
+
+#: data/achievement_data.gd
+msgid "Lerne die Wurzelwacht"
+msgstr "学会根须守望"
+
+#: data/achievement_data.gd
+msgid "Steigende Flut"
+msgstr "潮水上涨"
+
+#: data/achievement_data.gd
+msgid "Lerne die Flutform"
+msgstr "学会潮汐形态"
+
+#: data/achievement_data.gd
+msgid "Zwei Formen, ein Wille"
+msgstr "双形一心"
+
+#: data/achievement_data.gd
+msgid "Fusioniere zwei Evolutionen"
+msgstr "融合两种进化"
+
+#: data/achievement_data.gd
+msgid "Kein Boden mehr"
+msgstr "离地而起"
+
+#: data/achievement_data.gd
+msgid "Lerne zu fliegen"
+msgstr "学会飞行"
+
+#: data/achievement_data.gd
+msgid "Klingenmeister"
+msgstr "剑刃大师"
+
+#: data/achievement_data.gd
+msgid "Schwertkampf auf Meisterung 50"
+msgstr "剑术熟练度达到50"
+
+#: data/achievement_data.gd
+msgid "Eisenfaust"
+msgstr "铁拳"
+
+#: data/achievement_data.gd
+msgid "Faustkampf auf Meisterung 50"
+msgstr "拳术熟练度达到50"
+
+#: data/achievement_data.gd
+msgid "Vollendung"
+msgstr "臻于完美"
+
+#: data/achievement_data.gd
+msgid "Bringe eine Meisterung auf 100"
+msgstr "将一项熟练度提升到100"
+
+#: data/achievement_data.gd
+msgid "Wächter der fünf Pfade"
+msgstr "五道守望者"
+
+#: data/achievement_data.gd
+msgid "Bringe fünf Meisterungen auf 100"
+msgstr "将五项熟练度提升到100"
+
+#: scripts/core/achievements.gd
+msgid "%d Errungenschaften nachgetragen"
+msgstr "已补记%d项成就"
+
+#: scripts/core/achievements.gd
+msgid "Pausenmenü: Errungenschaften"
+msgstr "暂停菜单：成就"
+
+#: scripts/ui/achievement_toast.gd
+msgid "+%d weitere Errungenschaften"
+msgstr "另有%d项成就"
+
+#: scripts/ui/achievement_toast.gd
+msgid "Errungenschaft"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "Errungenschaften"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "ERRUNGENSCHAFTEN"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "Beenden"
+msgstr "退出"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d von %d"
+msgstr "%d / %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Seite %d / %d"
+msgstr "第%d / %d页"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch geheim"
+msgstr "尚未揭晓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Lv %d"
+msgstr "等级%d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sehen, was als Nächstes kommt"
+msgstr "看看接下来有什么"
+
+#: data/achievement_data.gd
+msgid "Nichts vergessen"
+msgstr "未曾遗忘"
+
+#: data/achievement_data.gd
+msgid "Finde alle Erinnerungssplitter"
+msgstr "找到全部记忆碎片"
+
+#: data/achievement_data.gd
+msgid "Öffne jede Kreuzung im Skilltree"
+msgstr "打开技能树中的所有交汇点"
+
+#: data/achievement_data.gd
+msgid "Zwischen Tag und Nacht"
+msgstr "昼夜之间"
+
+#: data/achievement_data.gd
+msgid "Lerne das Zwielicht"
+msgstr "学会暮光"
+
+#: scripts/core/updater.gd
+msgid "Update verfügbar: herunterladen"
+msgstr "有可用更新：下载"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: neu laden"
+msgstr "新版本：重新加载"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: jetzt neu starten"
+msgstr "新版本：立即重启"
+
+#: scripts/core/updater.gd
+msgid "Update wird geladen: %d %%"
+msgstr "正在下载更新：%d%%"
+
+#: data/weave_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
+msgstr "空中的裂隙，贯穿敌人。按住 = 更大更强，用↑ / ↓瞄准。"
+
+#: data/weave_data.gd
+msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
+msgstr "轻按发射光箭，按住后松开射出光束。立刻再次按住：持续光束。"
+
+#: data/weave_data.gd
+msgid "Wirbelkugel, schiebt Gegner und mahlt den vordersten. Halten = größer und stärker."
+msgstr "旋转的漩涡球，推动敌人并碾磨最前面的一个。按住 = 更大更强。"
+
+#: data/weave_data.gd
+msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
+msgstr "召唤与你并肩作战的分身。熟练度越高，数量越多。"
+
+#: data/weave_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke."
+msgstr "无伤害的冲击波：淘汰较弱者，使势均力敌者眩晕。"
+
+#: data/weave_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
+msgstr "光芒注入刀刃：剑的攻击范围+50%。"
+
+#: data/weave_data.gd
+msgid "Strudelwacht"
+msgstr "漩涡守望"
+
+#: data/weave_data.gd
+msgid "Jeder Klon wirft eine kleine Wirbelkugel mit."
+msgstr "每个分身也会投出一个小漩涡球。"
+
+#: data/weave_data.gd
+msgid "Willensfaust"
+msgstr "意志之拳"
+
+#: data/weave_data.gd
+msgid "Der Aufwärtshaken löst eine kleine Druckwelle aus."
+msgstr "上勾拳释放一道小冲击波。"
+
+#: data/weave_data.gd
+msgid "Schattenschnitt"
+msgstr "暗影斩"
+
+#: data/weave_data.gd
+msgid "Klone wiederholen deinen Leerenschnitt."
+msgstr "分身会重复你的虚空斩。"
+
+#: data/weave_data.gd
+msgid "Bannstrudel"
+msgstr "束缚漩涡"
+
+#: data/weave_data.gd
+msgid "Der Mahlstrom betäubt, was er loslässt."
+msgstr "漩流会使被放开的敌人眩晕。"
+
+#: data/weave_data.gd
+msgid "Sonnenspeicher"
+msgstr "太阳储能"
+
+#: data/weave_data.gd
+msgid "Treffer mit der Sonnenlanze geben Energie zurück."
+msgstr "太阳之枪命中时会返还能量。"
+
+#: data/weave_data.gd
+msgid "Spiegelsonne"
+msgstr "镜中之日"
+
+#: data/weave_data.gd
+msgid "Klone lenken deinen Strahl auf weitere Gegner."
+msgstr "分身会将你的光束引向其他敌人。"
+
+#: data/weave_data.gd
+msgid "Richterhieb"
+msgstr "裁决之击"
+
+#: data/weave_data.gd
+msgid "Nach der Druckwelle trifft der nächste Schnitt doppelt."
+msgstr "释放冲击波后，下一次斩击伤害翻倍。"
+
+#: data/weave_data.gd
+msgid "Wirbelfaust"
+msgstr "漩涡之拳"
+
+#: data/weave_data.gd
+msgid "Der letzte Schlag der Kombo stößt eine kleine Wirbelkugel ab."
+msgstr "连击的最后一击会射出一个小漩涡球。"
+
+#: data/weave_data.gd
+msgid "Aufwind"
+msgstr "上升气流"
+
+#: data/weave_data.gd
+msgid "Springen und Dashen lädt Energie auf."
+msgstr "跳跃和冲刺会恢复能量。"
+
+#: data/weave_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP."
+msgstr "持续光环：推开敌人，恢复生命。"
+
+#: data/weave_data.gd
+msgid "Der Dash endet mit einer Explosion."
+msgstr "冲刺结束时发生爆炸。"
+
+#: data/weave_data.gd
+msgid "Schattensprung"
+msgstr "暗影跃"
+
+#: data/weave_data.gd
+msgid "Beim Dash bleibt ein Schatten stehen, der einmal zuschlägt."
+msgstr "冲刺时会留下一个影子，它会攻击一次。"
+
+#: data/weave_data.gd
+msgid "Fließender Wechsel"
+msgstr "流畅切换"
+
+#: data/weave_data.gd
+msgid "Wechsel zwischen Schwert und Faust mitten in der Kombo, der nächste Treffer zählt doppelt."
+msgstr "在连击中切换剑与拳，下一击伤害翻倍。"
+
+#: data/weave_data.gd
+msgid "Geisterwacht"
+msgstr "幽灵守望"
+
+#: data/weave_data.gd
+msgid "Auch Klone lösen eine kleine Druckwelle aus."
+msgstr "分身也会释放一道小冲击波。"
+
+#: data/weave_data.gd
+msgid "Sonnensturm"
+msgstr "太阳风暴"
+
+#: data/weave_data.gd
+msgid "Der Strahl reißt einen Wirbel mit, der Gegner hineinzieht."
+msgstr "光束带动漩涡，将敌人卷入其中。"
+
+#: data/weave_data.gd
+msgid "Rissklinge"
+msgstr "裂隙之刃"
+
+#: data/weave_data.gd
+msgid "Jeder fünfte Schwerthieb schickt einen kleinen Leerenschnitt los."
+msgstr "每第五次挥剑会放出一道小虚空斩。"
+
+#: data/weave_data.gd
+msgid "Nachtflut"
+msgstr "夜潮"
+
+#: data/weave_data.gd
+msgid "Sommerwald"
+msgstr "夏日森林"
+
+#: data/weave_data.gd
+msgid "Glutklinge"
+msgstr "余烬之刃"
+
+#: data/weave_data.gd
+msgid "Verwandelt brennen Schwerttreffer nach."
+msgstr "变身时，剑击会使敌人持续燃烧。"
+
+#: data/weave_data.gd
+msgid "Gezeitensonne"
+msgstr "潮汐之日"
+
+#: data/weave_data.gd
+msgid "Aschenwald"
+msgstr "灰烬森林"
+
+#: data/weave_data.gd
+msgid "Zwielichtsprung"
+msgstr "暮光跃"
+
+#: data/weave_data.gd
+msgid "Jeder Luftsprung lässt einen Schatten auf Gegner los."
+msgstr "每次空中跳跃都会放出影子攻击敌人。"
+
+#: data/weave_data.gd
+msgid "Kampfmeister"
+msgstr "战斗大师"
+
+#: data/weave_data.gd
+msgid "Beide Stile teilen sich ihre Kombo-Abschlüsse."
+msgstr "两种风格共享连击终结技。"
+
+#: data/weave_data.gd
+msgid "Dämmerlicht"
+msgstr "微光"
+
+#: data/weave_data.gd
+msgid "Lavaflut"
+msgstr "熔岩潮"
+
+#: data/weave_data.gd
+msgid "Wurzelfaust"
+msgstr "树根之拳"
+
+#: data/weave_data.gd
+msgid "Faustschläge halten Gegner mit Wurzeln fest."
+msgstr "拳击会用树根缠住敌人。"
+
+#: data/weave_data.gd
+msgid "Schwerelos"
+msgstr "失重"
+
+#: data/weave_data.gd
+msgid "In der Luft kosten Skills weniger Energie."
+msgstr "在空中，技能消耗的能量更少。"
+
+#: data/weave_data.gd
+msgid "Glutschatten"
+msgstr "余烬之影"
+
+#: data/weave_data.gd
+msgid "Tiefenwurzel"
+msgstr "深根"
+
+#: data/weave_data.gd
+msgid "Ewiger Tag"
+msgstr "永恒之日"
+
+#: data/weave_data.gd
+msgid "Volle Energie verlängert die Sonnenform."
+msgstr "能量全满时延长太阳形态。"
+
+#: data/weave_data.gd
+msgid "Weltenbrand"
+msgstr "世界之火"
+
+#: data/weave_data.gd
+msgid "Schattenhain"
+msgstr "暗影树林"
+
+#: data/weave_data.gd
+msgid "Brandungsfaust"
+msgstr "浪涌之拳"
+
+#: data/weave_data.gd
+msgid "Faustschläge laden den Schild der Flutform auf."
+msgstr "拳击会为潮汐形态的护盾充能。"
+
+#: data/weave_data.gd
+msgid "%s und %s laufen gleichzeitig."
+msgstr "%s和%s同时生效。"
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit dem Schwert."
+msgstr "你的剑术连击。"
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit den Fäusten."
+msgstr "你的拳术连击。"
+
+#: data/weave_data.gd
+msgid "Du springst immer höher."
+msgstr "你会越跳越高。"
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet."
+msgstr "挥砍射出剑波，冲刺可斩击。"
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff."
+msgstr "分身与你合为一体，重复每次攻击。"
+
+#: data/weave_data.gd
+msgid "Mehr Energie, und sie kommt schneller zurück."
+msgstr "能量更多，恢复更快。"
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen."
+msgstr "护盾与冲击波。"
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden."
+msgstr "技能不消耗能量，伤害提高。"
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich."
+msgstr "减速敌人并治疗你。"
+
+#: scripts/player/skills_forms.gd
+msgid "Letzter Funke!"
+msgstr "最后的火花！"
+
+#: scripts/player/skills_links.gd
+msgid "Doppelt!"
+msgstr "双倍！"
+
+#: data/boss_data.gd
+msgid "Aus Lihins Wachfeuer gestiegen"
+msgstr "从莉欣的守望之火中诞生"
+
+#: data/ending_data.gd
+msgid "Lihin, Korrag, Sarukh und Ren hüten vier davon. Das fünfte hütet die Wacht."
+msgstr "莉欣、科拉格、萨鲁克和莲守护其中四堆。第五堆由守望军守护。"
+
+#: data/ending_data.gd
+msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
+msgstr "只有一人留在了裂隙里。没有人再提起他的名字。"
+
+#: data/ending_data.gd
+msgid "Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne."
+msgstr "莉欣坐在灰烬村的火边，数着新生的星星。"
+
+#: data/ending_data.gd
+msgid "Die drei Meister"
+msgstr "三位大师"
+
+#: data/enemy_data.gd
+msgid "Strohpuppe"
+msgstr "稻草人"
+
+#: data/prologue_data.gd
+msgid "Die Sonne steht schon über dem Tempel. Die Wacht schläft lange."
+msgstr "太阳都升到神殿上头了。守望军真能睡。"
+
+#: data/prologue_data.gd
+msgid "Ein Wächter wartet nicht auf eine Treppe."
+msgstr "守望者不会等别人搭好楼梯。"
+
+#: data/prologue_data.gd
+msgid "Und wenn der Boden aufhört, geht es eben ohne ihn weiter."
+msgstr "脚下没了路，那就不靠路往前走。"
+
+#: data/prologue_data.gd
+msgid "Gut. Beim ersten Mal bin ich hineingefallen."
+msgstr "很好。我第一次可是掉下去了。"
+
+#: data/prologue_data.gd
+msgid "Erste Lektion: Die Klinge schützt."
+msgstr "第一课：刀刃是用来守护的。"
+
+#: data/prologue_data.gd
+msgid "Stahl oder Faust, das ist gleich. Hauptsache, es steht jemand davor."
+msgstr "用剑还是用拳都一样。重要的是有人挡在前面。"
+
+#: data/prologue_data.gd
+msgid "Jetzt ein Schnitt, der nicht beim ersten Gegner aufhört."
+msgstr "接下来，是一道不会停在第一个敌人身上的斩击。"
+
+#: data/prologue_data.gd
+msgid "Drei auf einmal. Andere brauchen dafür einen ganzen Sommer."
+msgstr "一次三个。别人要练上一整个夏天。"
+
+#: data/prologue_data.gd
+msgid "Ren würde das eleganter erklären. Aber Ren ist nicht hier."
+msgstr "莲会讲得更优雅。可莲不在这里。"
+
+#: data/prologue_data.gd
+msgid "Das Tor war ohnehin alt."
+msgstr "反正那扇门也旧了。"
+
+#: data/prologue_data.gd
+msgid "Sarukh lehrt nur das Licht, Korrag nur die Kraft. Die Wacht braucht alles."
+msgstr "萨鲁克只教光，科拉格只教力。守望军全都需要。"
+
+#: data/prologue_data.gd
+msgid "Das hat man bis ans Meer gesehen."
+msgstr "这道光，连海边都看得见。"
+
+#: data/prologue_data.gd
+msgid "Wer allein ist, muss eben mehrere sein."
+msgstr "孤身一人的话，那就变成好几个。"
+
+msgid "Den Pfad des Schattens lehrt hier sonst niemand mehr."
+msgstr "影之道，这里已经没有别人传授了。"
+
+#: data/prologue_data.gd
+msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
+msgstr "莲的学生们想较量一下。从两边来。"
+
+#: data/prologue_data.gd
+msgid "Sie werden Ren davon erzählen. Ungern."
+msgstr "他们会把这事告诉莲的。虽然很不情愿。"
+
+#: data/prologue_data.gd
+msgid "Manchmal reicht es, nicht zu weichen."
+msgstr "有时候，不后退就够了。"
+
+#: data/prologue_data.gd
+msgid "Jetzt alle Puppen auf einmal."
+msgstr "现在，所有稻草人一起来。"
+
+#: data/prologue_data.gd
+msgid "Alle fünf Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "五道齐备。已经很久很久没有人承载过了。"
+
+#: data/prologue_data.gd
+msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
+msgstr "稻草打够了。守望者也要经得起守望者的考验。"
+
+#: data/prologue_data.gd
+msgid "Gut. Stark genug. Fast."
+msgstr "很好。够强了。差不多。"
+
+#: data/prologue_data.gd
+msgid "Letzte Lektion, morgen: Ein Wächter geht am Ende allein."
+msgstr "最后一课，明天再上：守望者终究要独行。"
+
+#: data/prologue_data.gd
+msgid "Geh zu Vael, er wartet auf dem Übungsplatz."
+msgstr "去找维尔，他在练习场等你。"
+
+#: data/prologue_data.gd
+msgid "Spring auf die Stufe. Länger drücken heißt höher springen."
+msgstr "跳上台阶。按得越久，跳得越高。"
+
+#: data/prologue_data.gd
+msgid "Doppelsprung"
+msgstr "二段跳"
+
+#: data/prologue_data.gd
+msgid "In der Luft nochmal drücken: So kommst du auf die Mauer."
+msgstr "在空中再按一次，就能跳上墙头。"
+
+#: data/prologue_data.gd
+msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder auf."
+msgstr "技能消耗能量（蓝色槽）。击中目标可以恢复。"
+
+#: data/prologue_data.gd
+msgid "Ein Schnitt geht durch alle drei Puppen. Gehalten wird er stärker."
+msgstr "一斩可以穿过全部三个稻草人。按住会更强。"
+
+#: data/prologue_data.gd
+msgid "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker."
+msgstr "把沉重的稻草人推过大门。按住会更强。"
+
+#: data/prologue_data.gd
+msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
+msgstr "短按：光箭射中你面前的稻草人。"
+
+#: data/prologue_data.gd
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
+msgstr "按住蓄力，松开发射。击中门后的稻草人。"
+
+#: data/prologue_data.gd
+msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
+msgstr "召唤你的分身。它会与你并肩作战，直到能量耗尽。"
+
+#: data/prologue_data.gd
+msgid "Rens Schüler"
+msgstr "莲的学生"
+
+#: data/prologue_data.gd
+msgid "Besiege alle. Dein Klon hält dir den Rücken frei."
+msgstr "击败所有人。分身会守住你的背后。"
+
+#: data/prologue_data.gd
+msgid "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf."
+msgstr "等它们靠近，然后一次挡住至少三个。"
+
+#: data/prologue_data.gd
+msgid "Der Übungskampf"
+msgstr "切磋"
+
+#: data/prologue_data.gd
+msgid "Zeig alles, was du gelernt hast. Leuchtet ein „!“ auf, weich aus."
+msgstr "拿出你学到的一切。看到“!”亮起时，赶快闪避。"
+
+#: data/prologue_data.gd
+msgid "Prolog  ·  Der letzte Unterricht"
+msgstr "序章  ·  最后的授课"
+
+#: data/prologue_data.gd
+msgid "Der Waldtempel, wenige Tage vor dem Riss."
+msgstr "森林神殿，裂隙出现的几天前。"
+
+#: data/prologue_data.gd
+msgid "Überspringen geht jederzeit im Pausenmenü."
+msgstr "可随时在暂停菜单中跳过。"
+
+#: data/prologue_data.gd
+msgid "In dieser Nacht verlässt Vael den Tempel. Niemand sieht ihn gehen."
+msgstr "那天夜里，维尔离开了神殿。没有人看见。"
+
+#: data/prologue_data.gd
+msgid "Ren folgt seiner Spur. Dann Korrag, dann Sarukh."
+msgstr "莲循着他的踪迹而去。然后是科拉格，再然后是萨鲁克。"
+
+#: data/prologue_data.gd
+msgid "Beim nächsten Neumond reißt über Aurem der Himmel auf."
+msgstr "下一个新月之夜，奥瑞姆的天空裂开了。"
+
+#: data/prologue_data.gd
+msgid "Die Wacht steht allein davor, so wie Vael es gelehrt hat."
+msgstr "守望军独自站在它面前，正如维尔所教。"
+
+#: data/story_data.gd
+msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegelstein."
+msgstr "维尔，守望军的老师，戴着面具，守着第一块封印石。"
+
+#: data/story_data.gd
+msgid "Siegelstein 1/5 zurückerobert. Vael nickt und verschwindet."
+msgstr "夺回封印石 1/5。维尔点了点头，消失了。"
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
+msgstr "四位大师走进裂隙，是为了救自己的学生。维尔是这么说的。"
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere in sich."
+msgstr "尼希尔的面具之下是莉欣。千年来，她一直把虚空封在体内。"
+
+#: data/story_data.gd
+msgid "Nur wer alle fünf Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "只有精通五道的人才能接替她。维尔知道这一点。"
+
+#: data/story_data.gd
+msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
+msgstr "石板上的名字，是他的笔迹。"
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die letzte Lektion!"
+msgstr "维尔拔剑出鞘。最后一课！"
+
+#: data/story_data.gd
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/5)."
+msgstr "维尔逃入裂隙。莉欣的意志已获自由（1/5）。"
+
+#: data/story_data.gd
+msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "三位大师守住后方，剩下的要靠守望军自己。"
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
+msgstr "它有维尔的架势。是他教给它的。"
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/5 entzündet. Lihin hält es am Brennen."
+msgstr "点燃守望之火 1/5。莉欣守着它不灭。"
+
+#: data/story_data.gd
+msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
+msgstr "灰烬村守着莉欣的火，她走在最前面。没有人独自进入裂隙。"
+
+#: data/story_data.gd
+msgid "Vael öffnet der Leere die letzte Tür. Dann holt sie ihn."
+msgstr "维尔为虚空打开了最后一扇门。然后它带走了他。"
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Lihins Wachfeuer flackert."
+msgstr "虚空挤压着新的封印，莉欣的守望之火在摇曳。"
+
+#: data/story_data.gd
+msgid "Lihin hält das Feuer. Den Rest hält die Wacht."
+msgstr "莉欣守着火，其余的由守望军来守。"
+
+#: data/story_data.gd
+msgid "Lihins Feuer wirft lange Schatten."
+msgstr "莉欣的火投下长长的影子。"
+
+#: data/story_data.gd
+msgid "Lihins Wachfeuer brennt weiter."
+msgstr "莉欣的守望之火继续燃烧。"
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Ren die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "在森林神殿，莲教导新一代守望者。从一开始就讲出全部真相。"
+
+#: data/story_data.gd
+msgid "Ren nickt der Wacht zu."
+msgstr "莲向守望军点头。"
+
+#: data/story_data.gd
+msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte es reichen.“"
+msgstr "“守望军学得很快，比之前所有人都快。这一次也许够了。”"
+
+#: data/story_data.gd
+msgid "„Fünf Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“五道集于一身。至今只有一位女子承载过。”"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch, letzte Seite"
+msgstr "维尔的练习册，最后一页"
+
+#: data/story_data.gd
+msgid "„Ein Gefäß muss nicht einverstanden sein. Es muss nur halten.“"
+msgstr "“容器不需要同意，只需要撑得住。”"
+
+#: data/story_data.gd
+msgid "Lihin, am Wachfeuer"
+msgstr "莉欣，在守望之火旁"
+
+#: data/story_data.gd
+msgid "„Vaels letzte Lektion hieß: allein. Die streiche ich.“"
+msgstr "“维尔的最后一课是：独行。这一课，我划掉了。”"
+
+#: data/tutorial_data.gd
+msgid "Dein Skilltree"
+msgstr "你的技能树"
+
+#: data/tutorial_data.gd
+msgid "Öffne ihn, dort siehst du, was noch in dir steckt."
+msgstr "打开它，看看你还有哪些潜力。"
+
+#: data/tutorial_data.gd
+msgid "Dein Skill: %s"
+msgstr "你的技能：%s"
+
+#: scripts/enemies/straw_puppet.gd
+msgid "ZU SCHWACH"
+msgstr "太弱了"
+
+#: scripts/ui/chronicle.gd
+msgid "Prolog spielen"
+msgstr "游玩序章"
+
+#: scripts/ui/hud.gd
+msgid "PROLOG  ·  %s"
+msgstr "序章  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Prolog"
+msgstr "序章"
+
+#: scripts/world/objects/cellar.gd
+msgid "Geheimer Fund"
+msgstr "秘密发现"
+
+#: scripts/world/places/rift_fall.gd
+msgid "Perfekter Fall!"
+msgstr "完美坠落!"
+
+#: scripts/world/places/fork.gd
+msgid "Perfekter Lauf!"
+msgstr "完美奔跑！"
+
+#: scripts/world/objects/treasure.gd
+msgid "Meisterung wächst"
+msgstr "熟练度提升"
+
+#: scripts/ui/world_map.gd
+msgid "Weltkarte"
+msgstr "世界地图"
+
+#: scripts/ui/world_map.gd
+msgid "Boss: %s"
+msgstr "首领：%s"
+
+#: scripts/ui/world_map.gd
+msgid "Boss noch nicht besiegt"
+msgstr "首领尚未击败"
+
+#: scripts/ui/world_map.gd
+msgid "Geheimnisse: %d von %d"
+msgstr "秘密：%d / %d"
+
+#: scripts/ui/world_map.gd
+msgid "Erinnerungen dieses Akts: %d von %d"
+msgstr "本幕的记忆：%d / %d"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  %s"
+msgstr "+%d HP  ·  %s"
+
+#: scripts/world/stage_director.gd
+msgid "Gleich geht es weiter"
+msgstr "马上继续"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter durch das Tor"
+msgstr "穿过传送门前进"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach oben ↑"
+msgstr "继续向上 ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach unten ↓"
+msgstr "继续向下 ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Weiter nach links"
+msgstr "← 继续向左"
+
+#: scripts/world/stage_director.gd
+msgid "Klettere nach oben ↑"
+msgstr "向上攀登 ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Spring nach unten ↓"
+msgstr "向下跳 ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Lauf nach links"
+msgstr "← 向左跑"
+
+#: scripts/core/net.gd
+msgid "Raum %s  ·  %d Spieler"
+msgstr "房间 %s  ·  %d 名玩家"
+
+#: scripts/ui/menu_layer.gd
+msgid "Blocken"
+msgstr "格挡"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spiel"
+msgstr "对局"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kräfte"
+msgstr "能力"
+
+#: scripts/ui/versus_screen.gd
+msgid "Dein Kämpfer"
+msgstr "你的角色"
+
+#: scripts/ui/versus_screen.gd
+msgid "Verlassen"
+msgstr "离开"
+
+#: scripts/ui/versus_screen.gd
+msgid "Los geht's"
+msgstr "开始"
+
+#: scripts/ui/versus_screen.gd
+msgid "  (Enter)"
+msgstr "  （回车）"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s geht nur mit %d Spielern"
+msgstr "%s 只能 %d 人游玩"
+
+#: scripts/ui/versus_screen.gd
+msgid "Es läuft gerade ein Kampf. Beim nächsten bist du dabei."
+msgstr "对局正在进行，下一局你就能加入。"
+
+#: scripts/ui/versus_screen.gd
+msgid "  ·  Der Gastgeber startet"
+msgstr "  ·  由房主开始"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s  ·  %s Spieler"
+msgstr "%s  ·  %s 人"
+
+#: scripts/ui/versus_screen.gd
+msgid "Andere Map"
+msgstr "换张地图"
+
+#: scripts/ui/versus_screen.gd
+msgid "Du"
+msgstr "你"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spieler %d"
+msgstr "玩家 %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Gilt für alle. 100 % = Meisterung 100, 0 % = ohne diese Kraft."
+msgstr "对所有人生效。100 % = 熟练度 100，0 % = 没有该能力。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Alle %d %%"
+msgstr "全部 %d %%"
+
+#: scripts/ui/versus_screen.gd
+msgid "Stil"
+msgstr "风格"
+
+#: scripts/ui/versus_screen.gd
+msgid "Deine zwei Wachten: halte %s und blocke, dann richtet diese Kraft nichts aus."
+msgstr "你的两种守势：按住 %s 格挡，对应的能力就伤不到你。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kampf beenden"
+msgstr "结束对局"
+
+#: scripts/ui/versus_screen.gd
+msgid "Versus verlassen"
+msgstr "退出对战"
+
+#: scripts/ui/versus_screen.gd
+msgid "Der Kampf läuft weiter, du bist angreifbar."
+msgstr "对局仍在继续，你会受到攻击。"
+
+#: scripts/versus/guard.gd
+msgid "HALTUNG GEBROCHEN"
+msgstr "架势崩溃"
+
+#: scripts/versus/match.gd
+msgid "%s BESIEGT"
+msgstr "击败 %s"
+
+#: scripts/versus/match.gd
+msgid "KÄMPFT!"
+msgstr "开战！"
+
+#: scripts/versus/match.gd
+msgid "RUNDE AN %s"
+msgstr "%s 赢下本回合"
+
+#: scripts/versus/match.gd
+msgid "UNENTSCHIEDEN"
+msgstr "平局"
+
+#: scripts/versus/versus_hud.gd
+msgid "Warte auf Mitspieler ..."
+msgstr "正在等待其他玩家 ..."
+
+#: scripts/versus/versus_hud.gd
+msgid "Ausgeschieden, du schaust zu"
+msgstr "你已出局，正在观战"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück in %d"
+msgstr "%d 秒后复活"
+
+#: scripts/versus/versus_hud.gd
+msgid "Noch %d"
+msgstr "剩余 %d 人"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s ist gefallen"
+msgstr "%s 倒下了"
+
+#: scripts/versus/versus_hud.gd
+msgid "HALTUNG"
+msgstr "架势"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zwei Wachten für die nächste Runde"
+msgstr "为下一回合选两种守势"
+
+#: scripts/versus/versus_hud.gd
+msgid "TEAM %s GEWINNT"
+msgstr "%s 队获胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "DU GEWINNST"
+msgstr "你赢了"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s GEWINNT"
+msgstr "%s 获胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "Siege"
+msgstr "胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "Gefallen"
+msgstr "倒下"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück zur Aufstellung in %d"
+msgstr "%d 秒后返回房间"
+
+#: data/versus_data.gd
+msgid "Duell"
+msgstr "决斗"
+
+#: data/versus_data.gd
+msgid "Einer gegen einen. Wer zuerst drei Runden gewinnt."
+msgstr "一对一，先赢三回合者胜。"
+
+#: data/versus_data.gd
+msgid "Alle gegen alle"
+msgstr "大乱斗"
+
+#: data/versus_data.gd
+msgid "Fünf Minuten, die meisten Siege zählen."
+msgstr "五分钟，胜场最多者获胜。"
+
+#: data/versus_data.gd
+msgid "Wachfeuer"
+msgstr "守望之火"
+
+#: data/versus_data.gd
+msgid "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte."
+msgstr "两队争夺五处火焰，占住的火焰会持续得分。"
+
+#: data/versus_data.gd
+msgid "Letzte Wacht"
+msgstr "最后的守望"
+
+#: data/versus_data.gd
+msgid "Ein Leben. Der Riss frisst die Karte von außen auf."
+msgstr "只有一条命，裂隙会从外向内吞掉地图。"
+
+#: data/versus_data.gd
+msgid "Sonne"
+msgstr "太阳"
+
+#: data/versus_data.gd
+msgid "Mond"
+msgstr "月亮"
+
+#: data/versus_data.gd
+msgid "Klingenwacht"
+msgstr "剑之守势"
+
+#: data/versus_data.gd
+msgid "Der Leerenschnitt zersplittert an deinem Block"
+msgstr "虚空斩会在你的格挡上碎裂"
+
+#: data/versus_data.gd
+msgid "Spiegelwacht"
+msgstr "镜之守势"
+
+#: data/versus_data.gd
+msgid "Dein Block wirft die Sonnenlanze zurück"
+msgstr "你的格挡会反射太阳之枪"
+
+#: data/versus_data.gd
+msgid "Wurzelstand"
+msgstr "根之守势"
+
+#: data/versus_data.gd
+msgid "Der Mahlstrom schiebt dich nicht und löst sich auf"
+msgstr "漩流推不动你，还会消散"
+
+#: data/versus_data.gd
+msgid "Klarer Blick"
+msgstr "明目"
+
+#: data/versus_data.gd
+msgid "Du erkennst Klone, dein Block löst sie auf"
+msgstr "你能认出分身，格挡会让它们消失"
+
+#: data/versus_data.gd
+msgid "Ruhiger Geist"
+msgstr "静心"
+
+#: data/versus_data.gd
+msgid "Wille der Wacht betäubt dich nicht, auch ohne Block"
+msgstr "即使不格挡，守望意志也无法击晕你"
+
+#: data/versus_maps.gd
+msgid "2 bis 4"
+msgstr "2 到 4"
+
+#: data/versus_maps.gd
+msgid "4 bis 8"
+msgstr "4 到 8"
+
+#: data/versus_maps.gd
+msgid "8 bis 12"
+msgstr "8 到 12"
+
+#: data/versus_maps.gd
+msgid "Dorfplatz"
+msgstr "村庄广场"
+
+#: data/versus_maps.gd
+msgid "Zwei Dächer, die unter dir wegbrechen"
+msgstr "两座会在脚下塌掉的屋顶"
+
+#: data/versus_maps.gd
+msgid "Sturmdeck"
+msgstr "风暴甲板"
+
+#: data/versus_maps.gd
+msgid "Brecher spülen alle weg, die unten stehen"
+msgstr "巨浪会冲走站在低处的人"
+
+#: data/versus_maps.gd
+msgid "Throntreppe"
+msgstr "王座阶梯"
+
+#: data/versus_maps.gd
+msgid "Wer oben steht, füllt den Overdrive schneller"
+msgstr "站在最高处的人 Overdrive 积攒更快"
+
+#: data/versus_maps.gd
+msgid "Spiegelsaal"
+msgstr "镜厅"
+
+#: data/versus_maps.gd
+msgid "Schlag einen Spiegel, und er wirft einen Lichtstrahl"
+msgstr "击打镜子，它会射出一道光"
+
+#: data/versus_maps.gd
+msgid "Tempel der Türen"
+msgstr "万门神殿"
+
+#: data/versus_maps.gd
+msgid "Türen führen jede Minute woandershin"
+msgstr "每过一分钟，门就通向别处"
+
+#: data/versus_maps.gd
+msgid "Sinkende Flotte"
+msgstr "沉没舰队"
+
+#: data/versus_maps.gd
+msgid "Drei Schiffe, eins davon sinkt immer wieder"
+msgstr "三艘船，总有一艘在下沉"
+
+#: data/versus_maps.gd
+msgid "Glockenstadt"
+msgstr "钟之城"
+
+#: data/versus_maps.gd
+msgid "Gassen und Dächer, eine Glocke betäubt alle in der Nähe"
+msgstr "小巷与屋顶，钟声会击晕附近所有人"
+
+#: data/versus_maps.gd
+msgid "Riesenbaum"
+msgstr "巨树"
+
+#: data/versus_maps.gd
+msgid "Pilze schleudern dich in die Krone"
+msgstr "蘑菇会把你弹上树冠"
+
+#: data/versus_maps.gd
+msgid "Zerbrochener Himmel"
+msgstr "破碎天空"
+
+#: data/versus_maps.gd
+msgid "Inseln, Wind und Risse, die den Rand verbinden"
+msgstr "岛屿、狂风，还有连接两端的裂隙"
+
+#: scripts/ui/menu_layer.gd
+msgid "Versus"
+msgstr "对战"
+
+#: scripts/versus/match.gd
+msgid "Bot %d"
+msgstr "电脑 %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Bots: %d"
+msgstr "电脑：%d"
+
+#: scripts/ui/versus_screen.gd
+msgid "%d ms direkt"
+msgstr "%d 毫秒 直连"
+
+#: scripts/core/net.gd
+msgid "Verbinde mit dem Spielserver ..."
+msgstr "正在连接游戏服务器……"
+
+#: scripts/ui/friends_screen.gd
+msgid "In diesem Raum ist gerade niemand."
+msgstr "这个房间里现在没有人。"
+
+#: scripts/ui/friends_screen.gd
+msgid "Der Raum antwortet nicht. Bitte nochmal versuchen."
+msgstr "房间没有回应，请重试。"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum öffnen, bis %d Spieler"
+msgstr "开设房间，最多%d人"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zusammen durch die Story"
+msgstr "一起闯剧情"
+
+#: scripts/ui/friends_screen.gd
+msgid "Gegeneinander, auch mit Bots"
+msgstr "互相对战，也可加机器人"
+
+#: scripts/ui/friends_screen.gd
+msgid "Join"
+msgstr "加入"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zu Freunden in den Raum"
+msgstr "进入好友的房间"
+
+#: scripts/ui/friends_screen.gd
+msgid "Nur die Raumnummer eingeben"
+msgstr "只需输入房间号"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raumnummer eingeben"
+msgstr "输入房间号"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum gefunden, gleich geht es los ..."
+msgstr "已找到房间，马上开始……"
+
+#: scripts/ui/friends_screen.gd
+msgid "← Löschen"
+msgstr "← 删除"
+
+#: scripts/ui/friends_screen.gd
+msgid "Beitreten"
+msgstr "加入房间"
+
+#: scripts/ui/menu_layer.gd
+msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
+msgstr "好友在“加入”中输入此房间号（玩家 %d，最多 %d）："
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum %s"
+msgstr "房间 %s"
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum öffnen"
+msgstr "开设房间"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "好友通过“加入”输入房间号进来，空位由机器人补上。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Mit Bots geht es trotzdem"
+msgstr "仍可与机器人对战"
+
+#: scripts/core/net.gd
+msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
+msgstr "没有此房间号的开放房间，或房间已满"
+
+#: data/mastery_data.gd:296
+msgid "Antippen"
+msgstr "轻按"
+
+#: data/mastery_data.gd:296
+msgid "Aufgeladen, mehr je länger"
+msgstr "蓄力，越久越多"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "新手"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "熟练"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "大师"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "分身上限"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "分身实力"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten, im letzten Moment drücken = Parade"
+msgstr "按住格挡，最后一刻按下 = 弹反"
+
+#: data/tutorial_data.gd
+msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
+msgstr "按住可挡住正面的攻击。在最后一刻按下：完全不受伤害。"
+
+#: data/achievement_data.gd
+msgid "Verflochten"
+msgstr "交织"
+
+#: data/achievement_data.gd
+msgid "Öffne im Skilltree die erste Kreuzung"
+msgstr "打开技能树中的第一个交汇点"
+
+#: data/mastery_data.gd
+msgid "Flinke Klone"
+msgstr "敏捷分身"
+
+#: data/mastery_data.gd
+msgid "Skills der Klone laden 30 % schneller auf"
+msgstr "分身的技能冷却加快30%"
+
+#: data/mastery_data.gd
+msgid "Die Schatten treffen auch den nächsten Gegner daneben, halb so stark"
+msgstr "影子还会击中旁边最近的敌人，威力减半"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächste Stufe ab %s %d, du bist auf %d."
+msgstr "下一阶段需要%s %d，你现在是%d。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe erreicht."
+msgstr "已达到最高阶段。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf deiner Taste"
+msgstr "在你的按键上"
+
+#: data/seal_data.gd
+msgid "Besiege den Boss, ohne dich zu verwandeln"
+msgstr "不变身击败首领"
+
+#: data/seal_data.gd
+msgid "Ohne Verwandlung"
+msgstr "不变身"
+
+#: data/seal_data.gd
+msgid "Siegel"
+msgstr "封印"
+
+#: data/seal_data.gd
+msgid "Ein Teil deiner Attacken wirkt nicht"
+msgstr "你的部分攻击无效"
+
+#: data/seal_data.gd
+msgid "Die Leere kennt den Schnitt der Wacht und schließt sich hinter ihm."
+msgstr "虚空认得守望军的斩击，裂口随即合拢。"
+
+#: data/seal_data.gd
+msgid "Hier verschluckt die Leere jeden Strahl."
+msgstr "在这里，虚空吞没每一道光。"
+
+#: data/seal_data.gd
+msgid "Hier steht die Luft still. Nichts will sich drehen."
+msgstr "这里的空气静止不动，什么都转不起来。"
+
+#: data/seal_data.gd
+msgid "Hier wirft niemand einen Schatten."
+msgstr "在这里，谁都没有影子。"
+
+#: data/seal_data.gd
+msgid "Hier hört niemand auf einen fremden Willen."
+msgstr "在这里，谁也不听从他人的意志。"
+
+#: data/seal_data.gd
+msgid "Die Leere erinnert sich an alte Wunden. Manches wirkt hier nicht mehr."
+msgstr "虚空记得旧日的伤口。有些招式在这里不再有效。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur die Klinge fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕刀刃。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur Faust und Wille fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕拳头与意志。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur das Licht fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕光。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur den Strudel fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕漩涡。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat alle Kräfte gelernt, nur die der Schatten nicht."
+msgstr "虚空学会了一切力量，唯独不懂影子。"
+
+#: data/seal_data.gd
+msgid "Die Leere trinkt jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "虚空饮尽一切力量，只剩钢铁与拳头。"
+
+#: data/seal_data.gd
+msgid "Die Leere nagt an den Kräften der Wacht, immer wieder an anderen."
+msgstr "虚空啃噬守望军的力量，不断换着目标。"
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt alles Licht. Kein Strahl bleibt übrig."
+msgstr "能量大师萨鲁克饮尽一切光芒，一道光也没有留下。"
+
+#: data/story_data.gd
+msgid "Im alten Tempel gehorchen die Schatten niemandem mehr, auch nicht der Wacht."
+msgstr "古老神殿里的影子不再听命于任何人，连守望军也不例外。"
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht ihr Lehrer. Den Schnitt, den er lehrte, fängt er ab."
+msgstr "裂缝中传来守望军老师的声音。他教过的斩击，他都能接下。"
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Glocken übertönen den Willen, die Flut jeden Strudel."
+msgstr "科拉格的舰队回来了。钟声盖过意志，潮水吞没漩涡。"
+
+#: data/story_data.gd
+msgid "Was die Wacht im Tempel lernte, stiehlt ihr dort ein Schatten, Stück für Stück."
+msgstr "守望军在神殿学到的一切，正被一道影子一点点偷走。"
+
+#: data/story_data.gd
+msgid "Vaels letzte Lektion: Hier zählt nur die Klinge!"
+msgstr "维尔的最后一课：这里只有刀刃算数！"
+
+#: data/story_data.gd
+msgid "Korrags Prüfung: Hier zählen nur Faust und Wille!"
+msgstr "科拉格的考验：这里只有拳头与意志算数！"
+
+#: data/story_data.gd
+msgid "Sarukhs Prüfung: Hier zählt nur das Licht!"
+msgstr "萨鲁克的考验：这里只有光算数！"
+
+#: data/story_data.gd
+msgid "Rens Prüfung: Hier zählt nur der Strudel!"
+msgstr "莲的考验：这里只有漩涡算数！"
+
+#: data/story_data.gd
+msgid "Nur Stahl, Fäuste und Schatten kommen hier noch durch!"
+msgstr "这里只有钢铁、拳头与影子还能奏效！"
+
+#: data/story_data.gd
+msgid "Die Leere trank den Hafen leer, dazu jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "虚空饮干了港口，也饮尽了一切力量。只剩钢铁与拳头。"
+
+#: data/story_data.gd
+msgid "Eine schwarze Sonne steht über der Feste. Licht und Schatten gehorchen nur ihr."
+msgstr "黑色的太阳悬在要塞上空。光与影只听命于它。"
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Auch die Wacht vergisst, was sie kann."
+msgstr "在森林神殿，世界忘记了自己。守望军也忘记了自己的本领。"
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst und nimmt alles. Nur die Feuer geben es zurück."
+msgstr "虚空本身在那里等待，夺走一切。只有守望之火能将其归还。"
+
+#: data/seal_data.gd
+msgid "VERSCHLUCKT"
+msgstr "被吞没"

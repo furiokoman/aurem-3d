@@ -1,30 +1,30 @@
-class_name Afterimage
-extends Node3D
-## Standbild einer Figur, das verblasst (Dash).
+extends Paint
+## Dash afterimage ("Rissschritt shadow"): a fading silhouette of the player.
 
-const LIFE := 0.24
-
-var _mat: StandardMaterial3D
+var lifetime := 0.25
+var facing := 1.0
+var color := Color(0.45, 0.8, 1.0)
 var _t := 0.0
 
 
-static func of(rig: Rig, root: Node3D, color: Color) -> void:
-	if root == null:
-		return
-	var a := Afterimage.new()
-	a._mat = Kit.light(color)
-	root.add_child(a)
-	for v in rig.visuals():
-		var m := MeshInstance3D.new()
-		m.mesh = v.mesh
-		m.material_override = a._mat
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		a.add_child(m)
-		m.global_transform = v.global_transform
+func _ready() -> void:
+	z_index = -1
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	_mat.albedo_color.a = 0.3 * (1.0 - _t / LIFE)
-	if _t >= LIFE:
+	if _t >= lifetime:
 		queue_free()
+	if GameFeel.on_screen(global_position):
+		queue_redraw()
+
+
+func _draw() -> void:
+	var a := (1.0 - _t / lifetime) * 0.5
+	var c := Color(color, a)
+	Ink.poly(self, PackedVector2Array([
+		Vector2(-13, -64), Vector2(13, -64), Vector2(16, -26), Vector2(-16, -26),
+	]), c)
+	Ink.line(self, Vector2(-5, -30), Vector2(-8, 0), c, 8.0)
+	Ink.line(self, Vector2(5, -30), Vector2(8, 0), c, 8.0)
+	Ink.disc(self, Vector2(0, -76), 12.0, c)
