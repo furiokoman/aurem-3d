@@ -7775,3 +7775,15 @@ msgstr "Paste number"
 #: 3D
 msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
 msgstr "No room number in the clipboard. Copy the number, then try again."
+
+#: 3D
+msgid "Linksklick"
+msgstr "Left click"
+
+#: 3D
+msgid "Rechtsklick"
+msgstr "Right click"
+
+#: 3D
+msgid "Mittelklick"
+msgstr "Middle click"

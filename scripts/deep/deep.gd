@@ -232,7 +232,14 @@ static func fly(n: Node2D, v: Vector2, delta: float) -> void:
 static func slide(n: CharacterBody2D) -> void:
 	if not flat:
 		_mind_planks(n)
+	var at := n.global_position
+	var v := n.velocity
 	_slide(n)
+	# The physics server can answer with NaN (wedged between moving bodies);
+	# a figure would be gone for good, so it stays where it was.
+	if not n.global_position.is_finite() or not n.velocity.is_finite():
+		n.global_position = at
+		n.velocity = Vector2.ZERO
 
 
 ## Neben einer Plattform fällt der Spieler vorbei; alle anderen rücken auf sie.

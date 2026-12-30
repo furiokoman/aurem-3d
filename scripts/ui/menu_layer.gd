@@ -895,6 +895,8 @@ func _control_rows(tab: String) -> Array:
 	var rows := []
 	var add := func(actions: Array, touch_label: String, title: String, desc: String) -> void:
 		var caps: Array = [touch_label] if touch else GameInput.key_names(actions).slice(0, 4)   # room for 4 keys
+		if not touch and GameInput.MOUSE_NAMES.has(actions[0]):
+			caps = caps + [GameInput.MOUSE_NAMES[actions[0]]]
 		if pad:
 			caps = ["Stick"] if actions[0] == "move_forward" else [Gamepad.label(actions[0])]
 		rows.append([caps, title, desc])

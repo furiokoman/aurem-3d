@@ -768,6 +768,7 @@ func _stages_of_evolutions() -> void:
 			main.player.skills.power_down()
 			await _frames(10)
 			check(not main.player.skills.has_mode(mode), "%s ends" % mode)
+			check(main.player.global_position.is_finite(), "the player is still in the world")
 		_kill_all(main.director)
 		await _frames(20)
 	_godmode = false
@@ -1478,7 +1479,7 @@ func _options() -> void:
 	check(inp.keys.attack == [KEY_Y] and opt.capturing.is_empty(), "attack is on Y")
 	opt._press("key:attack:0")
 	await _key(KEY_K)
-	check(inp.keys.attack == [KEY_K] and inp.keys.skill_1 == [KEY_Y], "a used key is swapped")
+	check(inp.keys.attack == [KEY_K] and inp.keys.skill_1 == [KEY_1, KEY_Y], "a used key is swapped")
 	opt._press("key:attack:0")
 	await _key(KEY_ESCAPE)
 	check(main.menu.screen == "options" and inp.keys.attack == [KEY_K], "Esc cancels")

@@ -7775,3 +7775,15 @@ msgstr "Pegar número"
 #: 3D
 msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
 msgstr "No hay número de sala en el portapapeles. Copia el número y prueba otra vez."
+
+#: 3D
+msgid "Linksklick"
+msgstr "Clic izquierdo"
+
+#: 3D
+msgid "Rechtsklick"
+msgstr "Clic derecho"
+
+#: 3D
+msgid "Mittelklick"
+msgstr "Clic central"

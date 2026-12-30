@@ -271,7 +271,7 @@ func _caps(s: Dictionary) -> Array:
 		return ["Stick"]
 	var actions: Array = [_first_skill()[0]] if s.get("id", "") == "skill" else s.actions
 	return actions.map(func(a: String) -> String:
-		return tr(main.touch.button(a).label) if touch else SkillData.key_label(a))
+		return tr(main.touch.button(a).label) if touch else tr(GameInput.MOUSE_NAMES[a]) if GameInput.MOUSE_NAMES.has(a) and not Gamepad.active else SkillData.key_label(a))
 
 
 ## Pulsing frame around the thing a hint is about.

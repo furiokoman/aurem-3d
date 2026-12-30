@@ -7775,3 +7775,15 @@ msgstr "粘贴号码"
 #: 3D
 msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
 msgstr "剪贴板里没有房间号。请先复制号码再试。"
+
+#: 3D
+msgid "Linksklick"
+msgstr "左键"
+
+#: 3D
+msgid "Rechtsklick"
+msgstr "右键"
+
+#: 3D
+msgid "Mittelklick"
+msgstr "中键"

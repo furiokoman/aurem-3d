@@ -21,17 +21,18 @@ const BINDINGS := {
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
 	"guard":      [KEY_E],         # block and parry
-	# One key per skill (shown via SkillData.key_label)
-	"skill_1":    [KEY_K],
-	"skill_2":    [KEY_L],
-	"skill_3":    [KEY_I],
-	"skill_4":    [KEY_O],
-	"skill_5":    [KEY_P],
+	# One key per skill (shown via SkillData.key_label): the digits for
+	# the left hand while the right one has the mouse, the letters as in 2D.
+	"skill_1":    [KEY_1, KEY_K],
+	"skill_2":    [KEY_2, KEY_L],
+	"skill_3":    [KEY_3, KEY_I],
+	"skill_4":    [KEY_4, KEY_O],
+	"skill_5":    [KEY_5, KEY_P],
 	"potion":     [KEY_F],         # a Heiltrank from the belt
 	"lock":       [KEY_Q],         # keep an enemy in view
 	"switch_style": [KEY_G],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
-	"ultimate":   [KEY_U],
+	"ultimate":   [KEY_V, KEY_U],
 	"skill_tree": [KEY_TAB],
 	"restart":    [KEY_R],
 	"pause":      [KEY_ESCAPE],
@@ -41,6 +42,7 @@ const BINDINGS := {
 
 ## Mouse buttons on top of the keys; the mouse itself turns the camera.
 const MOUSE := {"attack": MOUSE_BUTTON_LEFT, "guard": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
+const MOUSE_NAMES := {"attack": "Linksklick", "guard": "Rechtsklick", "lock": "Mittelklick"}
 
 
 ## Keys in use (same form as BINDINGS), changed by rebind() and Settings.
@@ -168,7 +170,7 @@ static func load_keys(saved: Dictionary) -> void:
 			out[action] = saved[action]
 	# Saved before there was the key for potions: it takes a free one.
 	if not saved.is_empty() and not saved.has("potion"):
-		for code: int in [KEY_F, KEY_H, KEY_G, KEY_V, KEY_C]:
+		for code: int in [KEY_F, KEY_H, KEY_N, KEY_B, KEY_M]:
 			if not saved.values().any(func(l: Variant) -> bool: return l is Array and l.has(code)):
 				out.potion = [code]
 				break
