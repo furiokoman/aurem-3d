@@ -91,7 +91,7 @@ func _can_paste() -> bool:
 func _paste() -> void:
 	var room: String = Net.room_from_text(DisplayServer.clipboard_get())
 	if room == "":
-		_note = "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+		_note = "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
 		return
 	_code = room
 	_go()
@@ -192,7 +192,7 @@ func _draw_join(vp: Vector2) -> void:
 		y += step.y
 	var list := [["join_back", "Zurück", Color(0.6, 0.8, 1.0)]]
 	if _can_paste():
-		list.append(["join_paste", "Link einfügen", Color(1.0, 0.85, 0.35)])
+		list.append(["join_paste", "Nummer einfügen", Color(1.0, 0.85, 0.35)])
 	list.append(["join_go", "Beitreten", GREEN if _code.length() >= MIN_LENGTH else Color(0.5, 0.55, 0.6)])
 	var w := step.x * 10.0 / list.size()
 	for i in list.size():

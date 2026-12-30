@@ -80,7 +80,7 @@ var _reports_from := "title"
 var _report_i := 0
 var _copied_t := 0.0
 var _shared_t := 0.0
-## Note under the room code after "Link einfügen" (app only), and how long it shows.
+## Note under the room code after "Nummer einfügen" (app only), and how long it shows.
 var _paste_note := ""
 var _paste_t := 0.0
 var _t := 0.0
@@ -709,7 +709,7 @@ func _draw_title(vp: Vector2) -> void:
 	_text(Vector2(vp.x * 0.5, vp.y * 0.62), start_text, 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
-		Lang.t("Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_left", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
+		Lang.t("Laufen %s%s%s%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_forward", "move_left", "move_back", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
 		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
@@ -1086,11 +1086,12 @@ func _draw_coop(vp: Vector2) -> void:
 		var fs := 18
 		while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
 			fs -= 1
-		_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
+		if link != Net.code:
+			_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
 		if _paste_t > 0.0:
 			_text(Vector2(vp.x * 0.5, 284), _paste_note, 18, Color(1.0, 0.75, 0.4), 3)
 		elif _shared_t > 0.0:
-			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
+			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt" if link != Net.code else "Kopiert ✓", 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
 		var go_label := "Weiter spielen" if _coop_from == "pause" else "Spiel starten"
 		# In the middle of a run the app can also join the room of a copied
@@ -1098,14 +1099,14 @@ func _draw_coop(vp: Vector2) -> void:
 		var paste := _coop_from == "pause" and not OS.has_feature("web") and not Net.partner
 		var n := 4.0 if paste else 3.0
 		var x0 := vp.x * 0.5 - (bw * n + 12.0 * (n - 1.0)) * 0.5
-		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
+		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen" if link != Net.code else "Nummer kopieren", Color(1.0, 0.85, 0.35))
 		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
 		if _coop_from == "pause":
 			_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
 		else:
 			_button("coop_back", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
 		if paste:
-			_button("coop_paste", Rect2(x0 + (bw + 12.0) * 3.0, by, bw, 54), "Link einfügen", Color(0.6, 0.8, 1.0))
+			_button("coop_paste", Rect2(x0 + (bw + 12.0) * 3.0, by, bw, 54), "Nummer einfügen", Color(0.6, 0.8, 1.0))
 	else:
 		var x0 := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
 		if Net.state == Net.State.ERROR:
@@ -1172,7 +1173,7 @@ func _join_from_clipboard() -> void:
 	var room := Net.room_from_text(DisplayServer.clipboard_get())
 	_paste_t = 3.0
 	if room == "":
-		_paste_note = "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+		_paste_note = "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
 		return
 	if room == Net.code:
 		_paste_note = "Das ist dein eigener Raum."

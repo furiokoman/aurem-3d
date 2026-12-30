@@ -33,6 +33,9 @@ const MAX_PLAYERS := 12
 const COOP_PLAYERS := 8
 
 const RELAY_URL := "wss://spiel.tail2d6d06.ts.net/ws"
+## Beide Spiele teilen sich den Server. Räume des 3D-Spiels beginnen mit einer
+## 3: das 2D-Spiel findet sie nicht, und umgekehrt sagt join() Bescheid.
+const MARK := "3"
 const GAME_URL := "https://furiokoman.github.io/side-scroller-rpg/"
 ## The relay only accepts this origin (browsers send it; native test
 ## builds have to set it themselves).
@@ -134,8 +137,11 @@ func room_from_text(text: String) -> String:
 	return t.to_upper() if re.search(t) else ""
 
 
-## Link a friend opens to join this room.
+## Was ein Freund bekommt: die Raumnummer. Einen Link gibt es nicht, das
+## 3D-Spiel läuft nicht im Browser.
 func invite_link() -> String:
+	if not OS.has_feature("web"):
+		return code
 	var base := GAME_URL
 	if OS.has_feature("web"):
 		var v = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
@@ -151,7 +157,13 @@ func host() -> void:
 
 func join(room: String) -> void:
 	joining = true
-	_connect("%s?v=2&raum=%s" % [_url, room.strip_edges().to_upper()])
+	room = room.strip_edges().to_upper()
+	if room.begins_with(MARK):
+		room = room.substr(MARK.length())
+	elif _url == RELAY_URL:
+		_fail("Das ist ein Raum des 2D-Spiels, hier geht nur 3D")
+		return
+	_connect("%s?v=2&raum=%s" % [_url, room])
 
 
 func leave() -> void:
@@ -251,7 +263,7 @@ func _process(delta: float) -> void:
 func _on_msg(m: Dictionary) -> void:
 	match String(m.get("t", "")):
 		"raum":
-			code = String(m.get("code", ""))
+			code = MARK + String(m.get("code", ""))
 			spieler = int(m.get("spieler", 1))
 			host_id = int(m.get("host", spieler))
 			_set_state(State.ROOM)

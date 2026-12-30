@@ -48,6 +48,8 @@ func _ready() -> void:
 		sha = String(info.SHA)
 		build = int(info.BUILD)
 		version = String(info.get_script_constant_map().get("VERSION", ""))
+	if sha != "":
+		print("Aurem 3D, Build %d" % build)   # der Test unter Windows liest das
 	var pc := SelfUpdate.wanted()
 	if sha == "" or not (OS.has_feature("web") or OS.has_feature("android") or pc):
 		set_process(false)

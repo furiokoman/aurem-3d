@@ -71,6 +71,7 @@ func _tabs() -> Array:
 	out.append(["sound", "Ton"])
 	out.append(["keys", "Touch" if GameInput.touch_device() else "Maus & Tastatur"])
 	out.append(["pad", "Gamepad"])
+	out.append(["camera", "Kamera"])
 	out.append(["access", "Barrierefreiheit"])
 	return out
 
@@ -102,6 +103,10 @@ func _rows() -> Array:
 				rows.append(["touch_size", "Größe", "Wie groß die Knöpfe sind", [0.85, 1.0, 1.15], ["Klein", "Normal", "Groß"]])
 				rows.append(["touch_opacity", "Sichtbarkeit", "Wie deutlich die Knöpfe zu sehen sind", PERCENT.slice(3), []])
 				rows.append(["touch_mirror", "Seiten tauschen", "Laufen rechts, angreifen links"] + on_off)
+		"camera":
+			rows.append(["look_speed", "Tempo", "Wie schnell Maus und rechter Stick die Kamera drehen", [0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5], ["40 %", "60 %", "80 %", "100 %", "125 %", "150 %", "200 %", "250 %"]])
+			rows.append(["look_inverted", "Hoch und runter tauschen", "Maus nach vorn schaut nach unten"] + on_off)
+			rows.append(["follow_view", "Kamera folgt", "Dreht sich beim Laufen langsam hinter dich"] + on_off)
 		"access":
 			rows.append(["color_filter", "Farbenblind-Modus", "Verschiebt Farben, die schwer zu unterscheiden sind",
 				Settings.COLOR_FILTERS, ["Aus", "Rotschwäche", "Grünschwäche", "Blauschwäche"]])

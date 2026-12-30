@@ -6,16 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Espada/Puño  %s %s %s %s %s: Habilidades  %s: Retirar clones  %s: Evolución  %s: Árbol"
-
-#: options
 msgid "%s / %s / Klick zum Starten"
 msgstr "%s / %s / clic para empezar"
-
-#: options
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "Correr %s/%s  ·  Saltar %s  ·  Dash %s  ·  Combo %s"
 
 #: options
 msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
@@ -28,10 +20,6 @@ msgstr "Opciones"
 #: options
 msgid "OPTIONEN"
 msgstr "OPCIONES"
-
-#: options
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "Mantén junto a una habilidad, con %s / %s en diagonal"
 
 #: options
 msgid "Knöpfe ändern"
@@ -63,14 +51,6 @@ msgstr "Izquierda"
 #: options
 msgid "Nach rechts"
 msgstr "Derecha"
-
-#: options
-msgid "Nach oben / zielen"
-msgstr "Arriba / apuntar"
-
-#: options
-msgid "Nach unten / fallen"
-msgstr "Abajo / caer"
 
 #: options
 msgid "Ton an / aus"
@@ -3849,10 +3829,6 @@ msgid "Laufen"
 msgstr "Correr"
 
 #: data/tutorial_data.gd
-msgid "Geh nach rechts, dort warten die ersten Gegner."
-msgstr "Ve a la derecha, allí esperan los primeros enemigos."
-
-#: data/tutorial_data.gd
 msgid "Springen"
 msgstr "Saltar"
 
@@ -4105,10 +4081,6 @@ msgid "Evolution aktiviert!"
 msgstr "¡Evolución activada!"
 
 #: scripts/main.gd
-msgid "Lauf nach rechts →"
-msgstr "Corre hacia la derecha →"
-
-#: scripts/main.gd
 msgid "Erinnerungssplitter"
 msgstr "Fragmento de recuerdo"
 
@@ -4143,7 +4115,6 @@ msgstr "Enemigos: %d"
 #: scripts/main.gd
 msgid "GESCHAFFT"
 msgstr "SUPERADA"
-
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -5347,14 +5318,6 @@ msgid "Stick"
 msgstr "Stick"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stick ↑↓"
-msgstr "Stick ↑↓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Links und rechts"
-msgstr "Izquierda y derecha"
-
-#: scripts/ui/menu_layer.gd
 msgid "JUMP"
 msgstr "SALTO"
 
@@ -5421,18 +5384,6 @@ msgstr "Los clones luchan contigo"
 #: scripts/ui/menu_layer.gd
 msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "Elimina a los débiles, aturde a tus iguales"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zielen"
-msgstr "Apuntar"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, Daumen seitlich = schräg"
-msgstr "Mantén junto a una habilidad, pulgar al lado = diagonal"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, auch schräg"
-msgstr "Mantén junto a una habilidad, también en diagonal"
 
 #: scripts/ui/menu_layer.gd
 msgid "AUF"
@@ -5527,16 +5478,8 @@ msgid "Koop verlassen"
 msgstr "Salir del coop"
 
 #: scripts/ui/menu_layer.gd
-msgid "Link einfügen"
-msgstr "Pegar enlace"
-
-#: scripts/ui/menu_layer.gd
 msgid "Nochmal"
 msgstr "Reintentar"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
-msgstr "No hay enlace de invitación en el portapapeles. Cópialo e inténtalo otra vez."
 
 #: scripts/ui/menu_layer.gd
 msgid "Das ist dein eigener Raum."
@@ -5793,10 +5736,6 @@ msgstr "El Overdrive se llena el doble de rápido"
 #: scripts/main.gd
 msgid "Tagesstage %s  ·  %s"
 msgstr "Etapa diaria %s  ·  %s"
-
-#: scripts/main.gd
-msgid "Weiter nach rechts →"
-msgstr "Sigue hacia la derecha →"
 
 #: scripts/main.gd
 msgid "Zeit %s"
@@ -6441,10 +6380,6 @@ msgstr "Nueva versión: reiniciar ahora"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Descargando actualización: %d %%"
-
-#: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
-msgstr "Una grieta en el aire que atraviesa enemigos. Mantener = más grande y fuerte, apunta con ↑ / ↓."
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
@@ -7114,20 +7049,12 @@ msgid "Weiter nach unten ↓"
 msgstr "Sigue hacia abajo ↓"
 
 #: scripts/world/stage_director.gd
-msgid "← Weiter nach links"
-msgstr "← Sigue a la izquierda"
-
-#: scripts/world/stage_director.gd
 msgid "Klettere nach oben ↑"
 msgstr "Trepa hacia arriba ↑"
 
 #: scripts/world/stage_director.gd
 msgid "Spring nach unten ↓"
 msgstr "Salta hacia abajo ↓"
-
-#: scripts/world/stage_director.gd
-msgid "← Lauf nach links"
-msgstr "← Corre a la izquierda"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"
@@ -7740,3 +7667,111 @@ msgstr "Allí espera el propio Vacío y lo quita todo. Solo las hogueras lo devu
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "TRAGADO"
+
+#: 3D
+msgid "Geh nach vorn, dort warten die ersten Gegner."
+msgstr "Avanza, allí esperan los primeros enemigos."
+
+#: 3D
+msgid "Strg"
+msgstr "Ctrl"
+
+#: 3D
+msgid "In alle Richtungen, die Maus dreht die Kamera"
+msgstr "En todas direcciones, el ratón gira la cámara"
+
+#: 3D
+msgid "ZIEL"
+msgstr "FIJAR"
+
+#: 3D
+msgid "Gegner anvisieren"
+msgstr "Fijar enemigo"
+
+#: 3D
+msgid "Kamera und Angriffe bleiben auf ihm"
+msgstr "La cámara y los ataques lo siguen"
+
+#: 3D
+msgid "Nach vorn"
+msgstr "Adelante"
+
+#: 3D
+msgid "Hochfliegen"
+msgstr "Volar hacia arriba"
+
+#: 3D
+msgid "Runter / fallen"
+msgstr "Bajar / caer"
+
+#: 3D
+msgid "Weiter den Weg entlang"
+msgstr "Sigue el camino"
+
+#: 3D
+msgid "Weiter den Weg zurück"
+msgstr "Vuelve por el camino"
+
+#: 3D
+msgid "Lauf den Weg entlang"
+msgstr "Corre por el camino"
+
+#: 3D
+msgid "Lauf den Weg zurück"
+msgstr "Corre de vuelta por el camino"
+
+#: 3D
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."
+msgstr "Una grieta en el aire que atraviesa enemigos. Mantener = más grande y fuerte. Vuela hacia donde miras."
+
+#: 3D
+msgid "Kamera"
+msgstr "Cámara"
+
+#: 3D
+msgid "Tempo"
+msgstr "Velocidad"
+
+#: 3D
+msgid "Wie schnell Maus und rechter Stick die Kamera drehen"
+msgstr "La rapidez con que el ratón y el stick derecho giran la cámara"
+
+#: 3D
+msgid "Hoch und runter tauschen"
+msgstr "Invertir arriba y abajo"
+
+#: 3D
+msgid "Maus nach vorn schaut nach unten"
+msgstr "Mover el ratón hacia delante mira hacia abajo"
+
+#: 3D
+msgid "Kamera folgt"
+msgstr "La cámara te sigue"
+
+#: 3D
+msgid "Dreht sich beim Laufen langsam hinter dich"
+msgstr "Gira despacio detrás de ti al correr"
+
+#: 3D
+msgid "%s%s%s%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s%s%s%s: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Espada/Puño  %s %s %s %s %s: Habilidades  %s: Retirar clones  %s: Evolución  %s: Árbol"
+
+#: 3D
+msgid "Laufen %s%s%s%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Correr %s%s%s%s  ·  Saltar %s  ·  Dash %s  ·  Combo %s"
+
+#: 3D
+msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
+msgstr "Esa es una sala del juego 2D, aquí solo funciona el 3D"
+
+#: 3D
+msgid "Nummer kopieren"
+msgstr "Copiar número"
+
+#: 3D
+msgid "Nummer einfügen"
+msgstr "Pegar número"
+
+#: 3D
+msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
+msgstr "No hay número de sala en el portapapeles. Copia el número y prueba otra vez."

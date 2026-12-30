@@ -121,7 +121,7 @@ func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0
 
 
 ## Funken bei jemandem, in seiner Tiefe.
-func spark_at(n: Node2D, pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
+func spark_at(n: Node, pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
 	var was := Deep.enter_at(pos.x, Deep.z(n), Vector2.RIGHT)
 	hit_spark(pos, direction, color, size)
 	Deep.leave(was)

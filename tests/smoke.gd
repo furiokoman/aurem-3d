@@ -253,6 +253,8 @@ func _play_goal(main: Node, pro: Node) -> void:
 			for e: Variant in foes:
 				if is_instance_valid(e) and e.ai != e.AI.DEAD:
 					x = e.global_position.x - 50.0 * signf(e.global_position.x - p.global_position.x)
+					if not Deep.flat:   # they come from all sides
+						p.depth = move_toward(p.depth, e.depth, 25.0)
 					break
 			tap = ["attack", "attack", "attack", "skill_1"].pick_random()
 		"will":
@@ -468,6 +470,7 @@ func _village() -> void:
 		check(main.village._people.size() == here.size(), "everybody is there")
 		for who: Dictionary in here:
 			main.player.global_position = Vector2(who.x, -2.0)
+			main.player.depth = main.village._people.filter(func(v: Node) -> bool: return v.def.id == who.id)[0].depth
 			await _frames(3)
 			check(not main.village._near.is_empty(), "somebody is near %s" % who.id)
 			main._on_village_talk(who)
@@ -487,6 +490,7 @@ func _village() -> void:
 		check(_gs.village.embers < 5000 and _gs.village.embers >= 0, "something was bought")
 		# With the attack button, and out through the gate.
 		main.player.global_position = Vector2(data.PEOPLE[1].x, -2.0)
+		main.player.depth = main.village._people.filter(func(v: Node) -> bool: return v.def.id == data.PEOPLE[1].id)[0].depth
 		await _frames(20)
 		await _tap("attack", 3)
 		await _frames(3)

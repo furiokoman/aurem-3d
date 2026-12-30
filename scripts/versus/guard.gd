@@ -346,6 +346,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# The two Wachten over the name, for everyone to see.
 	WardSign.row(self, Vector2(0, -140), wards.map(func(w: String) -> String: return V.WARDS[w].kind), 19.0, 0.0, 0.9, MapGen.text_y())
+	if View.drawing == self:
+		_draw_shield()
+		return
 	if active:
 		var f: float = player.facing
 		var full := posture / V.POSTURE
@@ -375,3 +378,33 @@ func _draw() -> void:
 ## so what one has learned in the story counts here.
 static func sign_of(ci, id: String, at: Vector2, size: float, alpha := 1.0) -> void:
 	WardSign.row(ci, at, [V.WARDS[id].kind], size, 0.0, alpha, MapGen.text_y())
+
+
+## In 3D: eine gewölbte Wand aus Licht vor der Figur.
+func _draw_shield() -> void:
+	var mid := Vector3(0, -44, 0)
+	if active:
+		var full := posture / V.POSTURE
+		var c := Color(1.0, 0.45, 0.35).lerp(Color(0.75, 0.88, 1.0), clampf(full * 1.4, 0.0, 1.0))
+		if _flash > 0.0:
+			c = _flash_c
+		var f := Vector3(player.facing, 0, 0)
+		var z := Vector3(0, 0, 1)
+		for i in 5:
+			var tip := lerpf(-0.75, 0.75, i / 4.0)
+			var out := (f * cos(tip) + Vector3(0, sin(tip), 0)).normalized()
+			sketch.arc3(mid + Vector3(0, sin(tip), 0) * 44.0, f, z, 46.0 * cos(tip), -1.05, 1.05, 1.6 + _flash * 7.0, Color(c, 0.85), 10)
+			sketch.arc3(mid, out, z, 43.0, -1.0, 1.0, 6.0, Color(c, 0.16), 8)
+		for i in wards.size():
+			var w: Color = V.WARDS[wards[i]].color
+			var s := -1.0 if i == 0 else 1.0
+			sketch.arc3(mid, f, z, 52.0, s * 0.15, s * 1.0, 1.4, Color(w, 0.8), 8)
+	if _broken > 0.0:
+		for i in 3:
+			var a := _t * 5.0 + i * TAU / 3.0
+			sketch.ball3(Vector3(cos(a) * 20.0, -100, sin(a) * 20.0), Vector3.ONE * 4.0, Color(1.0, 0.85, 0.4))
+	if _parry_fx > 0.0:
+		var k := 1.0 - _parry_fx / 0.35
+		var calm := 0.4 if Settings.reduce_flashes else 1.0
+		var ax: Array = sketch.eye_axes()
+		sketch.arc3(mid, ax[0], ax[1], 24.0 + 50.0 * k, 0, TAU, 3.0 * (1.0 - k) + 0.6, Color(1.0, 0.95, 0.7, (1.0 - k) * calm), 26)

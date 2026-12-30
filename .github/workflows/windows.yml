@@ -50,15 +50,19 @@ jobs:
           unzip -q -j /tmp/templates.tpz templates/version.txt templates/windows_release_x86_64.exe templates/linux_release.x86_64 -d "$T"
           rm /tmp/godot.zip /tmp/templates.tpz
 
-      - name: Regeltest mit Bot
-        run: |
-          ~/godot/godot --headless --import
-          timeout 300 ~/godot/godot --headless --audio-driver Dummy --fixed-fps 60 res://tests/smoke.tscn
+      - name: Übersetzungen vollständig
+        run: python3 tests/check_translations.py
+
+      - name: Alle Regeln, auf einer Linie wie im 2D-Spiel
+        run: tests/run_smoke.sh ~/godot/godot
+
+      - name: Alle Regeln, mit freier Bewegung
+        run: SMOKE_DEEP=1 tests/run_smoke.sh ~/godot/godot
 
       - name: Exportieren
         run: |
           mkdir -p build/windows build/older
-          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build_info.gd
+          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\nconst VERSION := "1.%s"\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" > build_info.gd
           ~/godot/godot --headless --export-release Windows build/windows/Aurem3D.exe
           (cd build/windows && zip -q ../Aurem3D-Windows.zip Aurem3D.exe)
           # Dasselbe Spiel mit älterer Nummer, nur für den Update-Test.

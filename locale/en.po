@@ -6,16 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
-
-#: options
 msgid "%s / %s / Klick zum Starten"
 msgstr "%s / %s / click to start"
-
-#: options
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "Run %s/%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
 
 #: options
 msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
@@ -28,10 +20,6 @@ msgstr "Options"
 #: options
 msgid "OPTIONEN"
 msgstr "OPTIONS"
-
-#: options
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "Hold with a skill, add %s / %s = diagonal"
 
 #: options
 msgid "Knöpfe ändern"
@@ -63,14 +51,6 @@ msgstr "Move left"
 #: options
 msgid "Nach rechts"
 msgstr "Move right"
-
-#: options
-msgid "Nach oben / zielen"
-msgstr "Up / aim"
-
-#: options
-msgid "Nach unten / fallen"
-msgstr "Down / drop"
 
 #: options
 msgid "Ton an / aus"
@@ -3849,10 +3829,6 @@ msgid "Laufen"
 msgstr "Run"
 
 #: data/tutorial_data.gd
-msgid "Geh nach rechts, dort warten die ersten Gegner."
-msgstr "Go right, the first enemies are waiting there."
-
-#: data/tutorial_data.gd
 msgid "Springen"
 msgstr "Jump"
 
@@ -4105,10 +4081,6 @@ msgid "Evolution aktiviert!"
 msgstr "Evolution activated!"
 
 #: scripts/main.gd
-msgid "Lauf nach rechts →"
-msgstr "Run to the right →"
-
-#: scripts/main.gd
 msgid "Erinnerungssplitter"
 msgstr "Memory shard"
 
@@ -4143,7 +4115,6 @@ msgstr "Enemies: %d"
 #: scripts/main.gd
 msgid "GESCHAFFT"
 msgstr "CLEARED"
-
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -5347,14 +5318,6 @@ msgid "Stick"
 msgstr "Stick"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stick ↑↓"
-msgstr "Stick ↑↓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Links und rechts"
-msgstr "Left and right"
-
-#: scripts/ui/menu_layer.gd
 msgid "JUMP"
 msgstr "JUMP"
 
@@ -5421,18 +5384,6 @@ msgstr "Clones fight at your side"
 #: scripts/ui/menu_layer.gd
 msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "Takes out the weak, stuns your equals"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zielen"
-msgstr "Aim"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, Daumen seitlich = schräg"
-msgstr "Hold with a skill, thumb sideways = diagonal"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, auch schräg"
-msgstr "Hold with a skill, also diagonally"
 
 #: scripts/ui/menu_layer.gd
 msgid "AUF"
@@ -5527,16 +5478,8 @@ msgid "Koop verlassen"
 msgstr "Leave co-op"
 
 #: scripts/ui/menu_layer.gd
-msgid "Link einfügen"
-msgstr "Paste link"
-
-#: scripts/ui/menu_layer.gd
 msgid "Nochmal"
 msgstr "Try again"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
-msgstr "No invite link in the clipboard. Copy the link, then try again."
 
 #: scripts/ui/menu_layer.gd
 msgid "Das ist dein eigener Raum."
@@ -5793,10 +5736,6 @@ msgstr "Overdrive fills twice as fast"
 #: scripts/main.gd
 msgid "Tagesstage %s  ·  %s"
 msgstr "Daily stage %s  ·  %s"
-
-#: scripts/main.gd
-msgid "Weiter nach rechts →"
-msgstr "Keep going right →"
 
 #: scripts/main.gd
 msgid "Zeit %s"
@@ -6441,10 +6380,6 @@ msgstr "New version: restart now"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Downloading update: %d%%"
-
-#: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
-msgstr "A rift in the air that pierces enemies. Hold = bigger and stronger, aim with ↑ / ↓."
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
@@ -7114,20 +7049,12 @@ msgid "Weiter nach unten ↓"
 msgstr "Keep going down ↓"
 
 #: scripts/world/stage_director.gd
-msgid "← Weiter nach links"
-msgstr "← Keep going left"
-
-#: scripts/world/stage_director.gd
 msgid "Klettere nach oben ↑"
 msgstr "Climb up ↑"
 
 #: scripts/world/stage_director.gd
 msgid "Spring nach unten ↓"
 msgstr "Jump down ↓"
-
-#: scripts/world/stage_director.gd
-msgid "← Lauf nach links"
-msgstr "← Run left"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"
@@ -7740,3 +7667,111 @@ msgstr "There the Void itself waits and takes everything. Only the fires give it
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "SWALLOWED"
+
+#: 3D
+msgid "Geh nach vorn, dort warten die ersten Gegner."
+msgstr "Head forward, the first enemies are waiting there."
+
+#: 3D
+msgid "Strg"
+msgstr "Ctrl"
+
+#: 3D
+msgid "In alle Richtungen, die Maus dreht die Kamera"
+msgstr "In every direction, the mouse turns the camera"
+
+#: 3D
+msgid "ZIEL"
+msgstr "LOCK"
+
+#: 3D
+msgid "Gegner anvisieren"
+msgstr "Lock on to enemy"
+
+#: 3D
+msgid "Kamera und Angriffe bleiben auf ihm"
+msgstr "Camera and attacks stay on it"
+
+#: 3D
+msgid "Nach vorn"
+msgstr "Move forward"
+
+#: 3D
+msgid "Hochfliegen"
+msgstr "Fly up"
+
+#: 3D
+msgid "Runter / fallen"
+msgstr "Down / drop"
+
+#: 3D
+msgid "Weiter den Weg entlang"
+msgstr "Keep following the path"
+
+#: 3D
+msgid "Weiter den Weg zurück"
+msgstr "Go back along the path"
+
+#: 3D
+msgid "Lauf den Weg entlang"
+msgstr "Run along the path"
+
+#: 3D
+msgid "Lauf den Weg zurück"
+msgstr "Run back along the path"
+
+#: 3D
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."
+msgstr "A rift in the air that pierces enemies. Hold = bigger and stronger. Flies where you look."
+
+#: 3D
+msgid "Kamera"
+msgstr "Camera"
+
+#: 3D
+msgid "Tempo"
+msgstr "Speed"
+
+#: 3D
+msgid "Wie schnell Maus und rechter Stick die Kamera drehen"
+msgstr "How fast the mouse and right stick turn the camera"
+
+#: 3D
+msgid "Hoch und runter tauschen"
+msgstr "Invert up and down"
+
+#: 3D
+msgid "Maus nach vorn schaut nach unten"
+msgstr "Pushing the mouse forward looks down"
+
+#: 3D
+msgid "Kamera folgt"
+msgstr "Camera follows"
+
+#: 3D
+msgid "Dreht sich beim Laufen langsam hinter dich"
+msgstr "Slowly turns behind you while you run"
+
+#: 3D
+msgid "%s%s%s%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s%s%s%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
+
+#: 3D
+msgid "Laufen %s%s%s%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Run %s%s%s%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
+
+#: 3D
+msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
+msgstr "That is a room of the 2D game, only 3D works here"
+
+#: 3D
+msgid "Nummer kopieren"
+msgstr "Copy number"
+
+#: 3D
+msgid "Nummer einfügen"
+msgstr "Paste number"
+
+#: 3D
+msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
+msgstr "No room number in the clipboard. Copy the number, then try again."

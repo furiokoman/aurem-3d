@@ -317,10 +317,10 @@ func goal() -> Vector2:
 	return best
 
 
-## "Weiter nach rechts →" and so on, for the banner after a group.
+## "Weiter den Weg entlang" and so on, for the banner after a group.
 func way_text() -> String:
 	if not _layout.has("layered"):
-		return "Weiter nach rechts →"
+		return "Weiter den Weg entlang"
 	var from := player.global_position
 	var to := goal()
 	if from.distance_to(to) < 420.0 and not open_groups().is_empty():
@@ -339,18 +339,18 @@ func way_text() -> String:
 	var d := at - from
 	if absf(d.y) > absf(d.x) * 0.8:
 		return "Weiter nach oben ↑" if d.y < 0.0 else "Weiter nach unten ↓"
-	return "Weiter nach rechts →" if d.x > 0.0 else "← Weiter nach links"
+	return "Weiter den Weg entlang" if d.x > 0.0 else "Weiter den Weg zurück"
 
 
 ## First line of what to do, on the chapter card.
 func start_text() -> String:
 	var way: Array = _layout.get("path", [])
 	if not _layout.has("layered") or way.size() < 4:
-		return "Lauf nach rechts →"
+		return "Lauf den Weg entlang"
 	var d: Vector2 = way[mini(6, way.size() - 1)] - Vector2(_layout.start)
 	if absf(d.y) > absf(d.x) * 1.2:
 		return "Klettere nach oben ↑" if d.y < 0.0 else "Spring nach unten ↓"
-	return "Lauf nach rechts →" if d.x > 0.0 else "← Lauf nach links"
+	return "Lauf den Weg entlang" if d.x > 0.0 else "Lauf den Weg zurück"
 
 
 ## Whoever hasn't moved on for a while sees a small light that flies ahead.

@@ -6,16 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
-
-#: options
 msgid "%s / %s / Klick zum Starten"
 msgstr "按 %s / %s / 点击开始"
-
-#: options
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
 
 #: options
 msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
@@ -28,10 +20,6 @@ msgstr "选项"
 #: options
 msgid "OPTIONEN"
 msgstr "选项"
-
-#: options
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "使用技能时按住，加 %s / %s 为斜向"
 
 #: options
 msgid "Knöpfe ändern"
@@ -63,14 +51,6 @@ msgstr "向左"
 #: options
 msgid "Nach rechts"
 msgstr "向右"
-
-#: options
-msgid "Nach oben / zielen"
-msgstr "向上 / 瞄准"
-
-#: options
-msgid "Nach unten / fallen"
-msgstr "向下 / 落下"
 
 #: options
 msgid "Ton an / aus"
@@ -3849,10 +3829,6 @@ msgid "Laufen"
 msgstr "移动"
 
 #: data/tutorial_data.gd
-msgid "Geh nach rechts, dort warten die ersten Gegner."
-msgstr "向右走，第一批敌人在那里等着。"
-
-#: data/tutorial_data.gd
 msgid "Springen"
 msgstr "跳跃"
 
@@ -4105,10 +4081,6 @@ msgid "Evolution aktiviert!"
 msgstr "进化已激活！"
 
 #: scripts/main.gd
-msgid "Lauf nach rechts →"
-msgstr "向右跑 →"
-
-#: scripts/main.gd
 msgid "Erinnerungssplitter"
 msgstr "记忆碎片"
 
@@ -4143,7 +4115,6 @@ msgstr "敌人：%d"
 #: scripts/main.gd
 msgid "GESCHAFFT"
 msgstr "完成"
-
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -5347,14 +5318,6 @@ msgid "Stick"
 msgstr "摇杆"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stick ↑↓"
-msgstr "摇杆 ↑↓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Links und rechts"
-msgstr "左右移动"
-
-#: scripts/ui/menu_layer.gd
 msgid "JUMP"
 msgstr "跳跃"
 
@@ -5421,18 +5384,6 @@ msgstr "分身与你并肩作战"
 #: scripts/ui/menu_layer.gd
 msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "击倒弱者，眩晕同级的敌人"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zielen"
-msgstr "瞄准"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, Daumen seitlich = schräg"
-msgstr "使用技能时按住，拇指偏向一侧 = 斜向"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, auch schräg"
-msgstr "使用技能时按住，也可斜向"
 
 #: scripts/ui/menu_layer.gd
 msgid "AUF"
@@ -5527,16 +5478,8 @@ msgid "Koop verlassen"
 msgstr "离开联机"
 
 #: scripts/ui/menu_layer.gd
-msgid "Link einfügen"
-msgstr "粘贴链接"
-
-#: scripts/ui/menu_layer.gd
 msgid "Nochmal"
 msgstr "重试"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
-msgstr "剪贴板中没有邀请链接。请复制链接后重试。"
 
 #: scripts/ui/menu_layer.gd
 msgid "Das ist dein eigener Raum."
@@ -5793,10 +5736,6 @@ msgstr "Overdrive积攒速度翻倍"
 #: scripts/main.gd
 msgid "Tagesstage %s  ·  %s"
 msgstr "每日关卡 %s  ·  %s"
-
-#: scripts/main.gd
-msgid "Weiter nach rechts →"
-msgstr "继续向右 →"
 
 #: scripts/main.gd
 msgid "Zeit %s"
@@ -6441,10 +6380,6 @@ msgstr "新版本：立即重启"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "正在下载更新：%d%%"
-
-#: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
-msgstr "空中的裂隙，贯穿敌人。按住 = 更大更强，用↑ / ↓瞄准。"
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
@@ -7114,20 +7049,12 @@ msgid "Weiter nach unten ↓"
 msgstr "继续向下 ↓"
 
 #: scripts/world/stage_director.gd
-msgid "← Weiter nach links"
-msgstr "← 继续向左"
-
-#: scripts/world/stage_director.gd
 msgid "Klettere nach oben ↑"
 msgstr "向上攀登 ↑"
 
 #: scripts/world/stage_director.gd
 msgid "Spring nach unten ↓"
 msgstr "向下跳 ↓"
-
-#: scripts/world/stage_director.gd
-msgid "← Lauf nach links"
-msgstr "← 向左跑"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"
@@ -7740,3 +7667,111 @@ msgstr "虚空本身在那里等待，夺走一切。只有守望之火能将其
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "被吞没"
+
+#: 3D
+msgid "Geh nach vorn, dort warten die ersten Gegner."
+msgstr "向前走，第一批敌人在那里等着。"
+
+#: 3D
+msgid "Strg"
+msgstr "Ctrl"
+
+#: 3D
+msgid "In alle Richtungen, die Maus dreht die Kamera"
+msgstr "可向任意方向移动，鼠标转动视角"
+
+#: 3D
+msgid "ZIEL"
+msgstr "锁定"
+
+#: 3D
+msgid "Gegner anvisieren"
+msgstr "锁定敌人"
+
+#: 3D
+msgid "Kamera und Angriffe bleiben auf ihm"
+msgstr "视角和攻击都会跟随目标"
+
+#: 3D
+msgid "Nach vorn"
+msgstr "向前"
+
+#: 3D
+msgid "Hochfliegen"
+msgstr "向上飞"
+
+#: 3D
+msgid "Runter / fallen"
+msgstr "下降 / 落下"
+
+#: 3D
+msgid "Weiter den Weg entlang"
+msgstr "沿着路继续前进"
+
+#: 3D
+msgid "Weiter den Weg zurück"
+msgstr "沿着路往回走"
+
+#: 3D
+msgid "Lauf den Weg entlang"
+msgstr "沿着路奔跑"
+
+#: 3D
+msgid "Lauf den Weg zurück"
+msgstr "沿着路往回跑"
+
+#: 3D
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."
+msgstr "撕裂空气的裂隙，可贯穿敌人。按住 = 更大更强。朝你看的方向飞去。"
+
+#: 3D
+msgid "Kamera"
+msgstr "视角"
+
+#: 3D
+msgid "Tempo"
+msgstr "速度"
+
+#: 3D
+msgid "Wie schnell Maus und rechter Stick die Kamera drehen"
+msgstr "鼠标和右摇杆转动视角的速度"
+
+#: 3D
+msgid "Hoch und runter tauschen"
+msgstr "上下反转"
+
+#: 3D
+msgid "Maus nach vorn schaut nach unten"
+msgstr "鼠标前推时向下看"
+
+#: 3D
+msgid "Kamera folgt"
+msgstr "视角跟随"
+
+#: 3D
+msgid "Dreht sich beim Laufen langsam hinter dich"
+msgstr "奔跑时慢慢转到你身后"
+
+#: 3D
+msgid "%s%s%s%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s%s%s%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
+
+#: 3D
+msgid "Laufen %s%s%s%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "移动 %s%s%s%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
+
+#: 3D
+msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
+msgstr "这是2D游戏的房间，这里只能加入3D房间"
+
+#: 3D
+msgid "Nummer kopieren"
+msgstr "复制号码"
+
+#: 3D
+msgid "Nummer einfügen"
+msgstr "粘贴号码"
+
+#: 3D
+msgid "Keine Raumnummer in der Zwischenablage. Nummer kopieren, dann nochmal."
+msgstr "剪贴板里没有房间号。请先复制号码再试。"

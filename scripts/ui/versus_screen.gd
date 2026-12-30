@@ -142,7 +142,7 @@ func _draw_bottom(vp: Vector2) -> void:
 	var keys := not GameInput.touch_ui() and not Gamepad.active
 	var list := [["vs_back", "Verlassen" if Net.in_room() else "Zurück", BLUE]]
 	if Net.in_room():
-		list.append(["vs_share", "Link teilen", GOLD])
+		list.append(["vs_share", "Link teilen" if OS.has_feature("web") else "Nummer kopieren", GOLD])
 	elif Net.state != Net.State.CONNECTING:
 		list.append(["vs_invite", "Raum öffnen", GOLD])
 	# Against bots nobody has to wait for the own room.
@@ -156,7 +156,7 @@ func _draw_bottom(vp: Vector2) -> void:
 	var line := ""
 	var c := Color(0.85, 0.88, 1.0)
 	if _menu._shared_t > 0.0:
-		line = "Link kopiert / geteilt"
+		line = "Link kopiert / geteilt" if OS.has_feature("web") else "Kopiert ✓"
 		c = Color(0.5, 1.0, 0.6)
 	elif not Versus.fits():
 		line = Lang.t("%s geht nur mit %d Spielern") % [Lang.t(V.MODES[Versus.room.mode].name), V.MODES[Versus.room.mode].max]
