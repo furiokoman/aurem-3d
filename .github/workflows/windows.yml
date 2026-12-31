@@ -1,5 +1,5 @@
-# Baut bei jeder Änderung auf main die Windows-Version, testet sie auch auf
-# einem echten Windows und veröffentlicht sie als Release "pc-latest".
+# Baut bei jeder Änderung auf main die Versionen für Windows und Linux (Steam
+# Deck), testet sie, Windows auch auf einem echten Windows, und veröffentlicht sie als Release "pc-latest".
 # Installierte Spiele laden sie von dort selbst (scripts/core/updater.gd).
 # Die App für Android kommt danach als Release "apk-latest" dazu, mit derselben
 # Nummer. Pull Requests bauen und testen nur.
@@ -68,13 +68,31 @@ jobs:
 
       - name: Exportieren
         run: |
-          mkdir -p build/windows build/older
+          mkdir -p build/windows build/linux build/older
           printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\nconst VERSION := "1.%s"\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" > build_info.gd
           ~/godot/godot --headless --export-release Windows build/windows/Aurem3D.exe
           (cd build/windows && zip -q ../Aurem3D-Windows.zip Aurem3D.exe)
+          ~/godot/godot --headless --export-release Linux build/linux/Aurem3D.x86_64
+          cp tools/linux/aurem3d-start.sh icon.png build/linux/
+          mkdir -p build/linux-zip
+          (cd build/linux && zip -q ../linux-zip/Aurem3D-Linux.zip Aurem3D.x86_64 aurem3d-start.sh icon.png)
           # Dasselbe Spiel mit älterer Nummer, nur für den Update-Test.
           printf 'extends RefCounted\nconst SHA := "older"\nconst BUILD := 0\n' > build_info.gd
           ~/godot/godot --headless --export-release Windows build/older/Aurem3D.exe
+          ~/godot/godot --headless --export-release Linux build/older/Aurem3D.x86_64
+
+      - name: Linux startet, und ein älterer Build aktualisiert sich selbst
+        run: |
+          build/linux/Aurem3D.x86_64 --headless --quit-after 300 | tee log.txt
+          grep -q "Build $GITHUB_RUN_NUMBER" log.txt
+          if grep -v "still in use at exit" log.txt | grep -E "SCRIPT ERROR|^ERROR"; then exit 1; fi
+          tests/run_update.sh build/older/Aurem3D.x86_64 build/linux-zip "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+          tests/run_start.sh build/older/Aurem3D.x86_64 build/linux-zip "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: build/linux-zip/Aurem3D-Linux.zip
 
       - uses: actions/upload-artifact@v4
         with:
@@ -128,21 +146,27 @@ jobs:
         with:
           name: windows
           path: build
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: build
       - name: Veröffentlichen
         run: |
           python3 tools/version.py build "https://github.com/${GITHUB_REPOSITORY}/releases/download/pc-latest" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
           cat > notes.md <<EOF
-          Neueste Windows-Version (Build ${GITHUB_RUN_NUMBER}).
+          Neueste Version für Windows und Linux (Build ${GITHUB_RUN_NUMBER}).
 
-          Aurem3D-Windows.zip herunterladen, in einen eigenen Ordner entpacken und Aurem3D.exe starten. Windows warnt beim ersten Start vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“.
+          **Windows:** Aurem3D-Windows.zip herunterladen, in einen eigenen Ordner entpacken und Aurem3D.exe starten. Windows warnt beim ersten Start vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“.
+
+          **Linux und Steam Deck:** Aurem3D-Linux.zip in einen eigenen Ordner entpacken und aurem3d-start.sh starten.
 
           Danach hält sich das Spiel selbst aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
           EOF
-          gh release view pc-latest > /dev/null 2>&1 || gh release create pc-latest --target "$GITHUB_SHA" --title "Aurem 3D für Windows" --notes-file notes.md
-          gh release edit pc-latest --notes-file notes.md
+          gh release view pc-latest > /dev/null 2>&1 || gh release create pc-latest --target "$GITHUB_SHA" --title "Aurem 3D für Windows und Linux" --notes-file notes.md
+          gh release edit pc-latest --title "Aurem 3D für Windows und Linux" --notes-file notes.md
           # Erst das Spiel, dann die Nummer: Passt etwas noch nicht zusammen,
           # merkt das Spiel es an der Prüfsumme und versucht es später wieder.
-          gh release upload pc-latest build/Aurem3D-Windows.zip --clobber
+          gh release upload pc-latest build/Aurem3D-Windows.zip build/Aurem3D-Linux.zip --clobber
           gh release upload pc-latest build/version.json --clobber
 
   # Pull Requests bauen die APK mit einem Wegwerf-Schlüssel, zur Probe. Auf main

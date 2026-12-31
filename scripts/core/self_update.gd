@@ -1,6 +1,6 @@
 class_name SelfUpdate
 extends Node
-## Hält die Windows-Version aktuell. Übernommen aus dem 2D-Spiel. Kind des
+## Hält die Versionen für Windows und Linux aktuell. Übernommen aus dem 2D-Spiel. Kind des
 ## Autoloads "Updater", der herausfindet, ob es einen neueren Build gibt.
 ##
 ##   1. download() lädt das Zip des neuen Builds im Hintergrund neben das
