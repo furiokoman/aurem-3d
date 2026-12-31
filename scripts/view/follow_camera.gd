@@ -143,13 +143,23 @@ func turn(by: Vector2) -> void:
 	_idle = 0.0
 
 
+var _ask_mouse := 0
+
+
 ## Die Maus gehört der Kamera, solange gespielt wird.
 func _mind_mouse() -> void:
 	var want := Input.MOUSE_MODE_VISIBLE
 	if is_instance_valid(View.main) and View.main.has_method("playing") and View.main.playing() and not get_tree().paused and get_window().has_focus() and not GameInput.touch_device():
 		want = Input.MOUSE_MODE_CAPTURED
-	if Input.mouse_mode != want:
-		Input.mouse_mode = want
+	if Input.mouse_mode == want:
+		return
+	# Der Browser gibt die Maus erst nach einem Klick her. Jedes Bild zu fragen
+	# kostet nur Zeit und füllt seine Fehlerliste.
+	if want == Input.MOUSE_MODE_CAPTURED and OS.has_feature("web"):
+		if Time.get_ticks_msec() < _ask_mouse:
+			return
+		_ask_mouse = Time.get_ticks_msec() + 700
+	Input.mouse_mode = want
 
 
 func follow(delta: float) -> void:
