@@ -21,7 +21,7 @@ const LATE_STAGES := [26, 33, 47, 60]
 const SKILL_ACTIONS := ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5"]
 
 const REAL := ["_fresh_player", "_prologue", "_ending", "_daily_stage", "_boss", "_obstacles", "_secrets", "_groups", "_groups_follow",
-	"_arenas", "_mixes", "_village", "_menu_ways", "_versus_clones", "_versus_room", "_versus_defence", "_versus_modes", "_versus_maps", "_friends"]
+	"_arenas", "_mixes", "_village", "_menu_ways", "_versus_clones", "_versus_room", "_versus_defence", "_versus_modes", "_versus_maps", "_friends", "_coop_strength"]
 
 var _started := false
 var _failed := 0
@@ -69,7 +69,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _obstacles, _secrets, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways, _to_title]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _obstacles, _secrets, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _coop_strength, _economy, _village, _menu_ways, _to_title]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -3227,6 +3227,70 @@ func _versus_room() -> void:
 	vs.room = kept[0]
 	vs.mine = kept[1]
 	vs._save()
+
+
+## Co-op: enemies get stronger with the number of players, as the host wants.
+func _coop_strength() -> void:
+	print("SMOKE co-op strength")
+	var net := root.get_node("Net")
+	var data: GDScript = load("res://data/coop_data.gd")
+	_gs.reset()
+	_gs.set_difficulty("normal")
+	var main := await _load_stage(3)
+	main.director._spawn_boss()
+	await _frames(3)
+	var boss: Node = main.hud.boss
+	var e: Node = main.director.make("grunt")
+	main.director.add_child(e)
+	e.ai = e.AI.IDLE
+	var far: Node = main.director.groups._members.back()[0]
+	far.doze(true)
+	var asleep: float = far.max_hp
+	var alone: float = boss.max_hp
+	var grunt: float = e.max_hp
+	var hit: int = boss.damage()
+	net.state = net.State.ROOM
+	net.spieler = 1
+	net.host_id = 1
+	net.partner = true
+	for id in range(2, 13):
+		net._add_peer(id)
+	check(net.player_count() == 12 and net.COOP_PLAYERS == 12, "twelve fit into a co-op room")
+	var colors := {}
+	for id in range(1, 13):
+		colors[main.player._player_hair(id)] = true
+	check(colors.size() == 12, "and all look different")
+	for id: String in ["off", "low", "mid", "high"]:
+		data.choose(id)
+		boss.hp = boss.max_hp * 0.5
+		main.coop._physics_process(0.01)
+		var k: float = 1.0 + 11.0 * data.LEVELS[id].hp
+		check(absf(boss.max_hp / alone - k) < 0.01 and absf(e.max_hp / grunt - k) < 0.01, "%s: HP times %.2f, got %.2f" % [id, k, boss.max_hp / alone])
+		check(absf(far.max_hp / asleep - k) < 0.01, "%s: also whoever is far away" % id)
+		check(absf(boss.hp / boss.max_hp - 0.5) < 0.01, "%s: what was lost stays lost" % id)
+		check(absf(boss.damage() - hit * (1.0 + 11.0 * data.LEVELS[id].damage)) <= 1.0, "%s: damage %d, alone %d" % [id, boss.damage(), hit])
+	var late: Node = main.director.make("grunt")
+	main.director.add_child(late)
+	check(absf(late.max_hp - e.max_hp) < 1.0, "who comes later is as strong")
+	main._set_paused(true)
+	main.menu._press("coop")
+	await _frames(3)
+	main.menu._press("coop_str_low")
+	check(data.current() == "low" and main.menu._buttons.has("coop_str_high"), "the host chooses it in the menu")
+	net.host_id = 2
+	data.room = "high"
+	await _frames(3)
+	main.menu._press("coop_str_off")
+	check(data.current() == "high" and not main.menu._buttons.has("coop_str_off"), "a guest has the host's")
+	net.host_id = 1
+	main._set_paused(false)
+	for id in range(2, 13):
+		net._drop_peer(id)
+	net.partner = false
+	main.coop._physics_process(0.01)
+	check(absf(boss.max_hp / alone - 1.0) < 0.01, "alone again as before")
+	data.choose(data.DEFAULT)
+	net.leave()
 
 
 ## Title > friends > co-op / versus / join, and the window for the room number.

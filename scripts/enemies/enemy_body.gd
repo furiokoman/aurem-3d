@@ -32,6 +32,8 @@ var level_mult := 1.0       # stage scaling for HP / damage
 
 var hp := 0.0
 var max_hp := 0.0
+## Co-op: what is in max_hp already for the number of players (CoopData).
+var _party_k := 1.0
 var facing := -1.0
 var ai := AI.IDLE
 var stunned := 0.0:        # extra stun from skills (Wille etc.)
@@ -201,6 +203,8 @@ func _ready() -> void:
 	max_hp = data.hp * level_mult * EnemyData.hp_surge(GameState.stage) * DifficultyData.val("hp")
 	if not type_key in ["boss", "decoy"]:
 		max_hp *= StageData.mod("enemy_hp")
+	_party_k = 1.0 if net_puppet else CoopData.val("hp")
+	max_hp *= _party_k
 	hp = max_hp
 	_poise_left = data.poise
 	player = get_tree().get_first_node_in_group("player")
@@ -228,7 +232,20 @@ func level() -> int:
 
 
 func damage() -> int:
-	return int(round(data.damage * level_mult))
+	return int(round(data.damage * level_mult * CoopData.val("damage")))
+
+
+## Co-op: players came or went. What is lost of the HP stays lost.
+func fit_party(k: float) -> void:
+	if net_puppet or ai == AI.DEAD or is_equal_approx(k, _party_k):
+		return
+	_scale_hp(k / _party_k)
+	_party_k = k
+
+
+func _scale_hp(by: float) -> void:
+	max_hp *= by
+	hp *= by
 
 
 # ---------------------------------------------------------------------------
@@ -678,7 +695,7 @@ func _explode_now(pos: Vector2, parent: Node) -> void:
 		return   # the host decides the damage in co-op
 	for pl in tree.get_nodes_in_group("targets"):
 		if Deep.at(pl).distance_to(pos) < 130.0:
-			pl.take_hit(int(round(float(data.damage) * level_mult)), Vector2(signf(Deep.at(pl).x - pos.x) * 400.0, -300.0))
+			pl.take_hit(int(round(float(data.damage) * level_mult * CoopData.val("damage"))), Vector2(signf(Deep.at(pl).x - pos.x) * 400.0, -300.0))
 
 
 func _death_burst() -> void:

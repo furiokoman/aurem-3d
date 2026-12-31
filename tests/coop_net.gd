@@ -3,7 +3,11 @@ extends SceneTree
 ## once with ROLE=host and once with ROLE=guest ROOM=code. The guest runs ahead
 ## and then to the boss, the host beats the first group. Both print the number
 ## of enemies that is left, every two seconds: it has to be the same.
+## Works with up to eleven guests at once.
 ##   STAGE=7 SECONDS=40
+
+
+var CoopStrength: GDScript
 
 
 func _initialize() -> void:
@@ -16,6 +20,7 @@ func _env(key: String, other: String) -> String:
 
 
 func _run() -> void:
+	CoopStrength = load("res://data/coop_data.gd")
 	var gs := root.get_node("GameState")
 	var net := root.get_node("Net")
 	root.get_node("Sfx").muted = true
@@ -56,12 +61,13 @@ func _run() -> void:
 		if not hosting:
 			var way: Array = d._layout.path
 			var k := clampi(int(t / 25.0 * way.size()), 0, way.size() - 1)
-			if t > 4.0 and t < 25.0 and main.player.global_position.distance_to(way[k]) > 250.0:
-				main.player.global_position = way[k] + Vector2(0, -4)
+			if t > 4.0 and t < 25.0 and main.player.spot().distance_to(way[k]) > 250.0:
+				main.player.set_spot(way[k] + Vector3(0, -4, 0))
 		if t >= next:
 			next += 2
 			var here := get_nodes_in_group("enemies")
-			print("COOP %s t=%d left=%d nodes=%d near=%d x=%d beaten=%s boss=%s fight=%s" % ["host " if hosting else "guest", int(t), d.groups.left(), here.size(),
+			print("COOP %s t=%d left=%d nodes=%d near=%d x=%d beaten=%s boss=%s fight=%s players=%d colour=%s hp=%d%% fps=%d" % ["host " if hosting else "guest", int(t), d.groups.left(), here.size(),
 				here.filter(func(e: Node) -> bool: return e.visible and absf(e.global_position.x - main.player.global_position.x) < 900.0).size(),
-				int(main.player.global_position.x), beaten, is_instance_valid(main.hud.boss), d.fighting()])
+				int(main.player.global_position.x), beaten, is_instance_valid(main.hud.boss), d.fighting(),
+				net.player_count(), main.player._own_color().to_html(false), roundi(CoopStrength.factor("hp", net.player_count()) * 100.0), Engine.get_frames_per_second()])
 	quit(0)
