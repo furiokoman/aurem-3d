@@ -33,10 +33,6 @@ const STUN := {"melee": 0.2, "getsuga": 0.28, "ki": 0.08, "lance": 0.25, "lance_
 const FROM_COOP := ["fx", "obj"]
 const MODE_BITS := ["bankai", "super_saiyan", "sage", "dusk", "gear"]
 const EFFECT_EVERY := 80             # ms between two effects on the same figure
-## Below this many pictures per second for SLOW_TIME seconds the device saves
-## on effects for the rest of the match (GameFeel.light).
-const SLOW_FPS := 45.0
-const SLOW_TIME := 2.0
 ## A device that is behind may catch up this many steps per picture. More, and
 ## the steps themselves take so long that it never gets out of it again.
 const MAX_STEPS := 4
@@ -67,7 +63,6 @@ var taken := {}
 
 var _ready_ids := {}
 var _state_t := 0.0
-var _slow_t := 0.0
 var _steps_before := 8
 var _caps := {}
 var _effect_at := {}
@@ -698,16 +693,6 @@ func _physics_process(delta: float) -> void:
 		_host(delta)
 	elif phase == "end" and phase_t > END_TIME + 3.0:
 		Versus.end()   # the host's last word got lost
-
-
-func _process(delta: float) -> void:
-	if phase != "fight" or GameFeel.light:
-		return
-	# (delta can be long after a hiccup: one alone doesn't count for much.)
-	_slow_t = maxf(0.0, _slow_t + (minf(delta, 0.1) if delta > 1.0 / SLOW_FPS else -2.0 * delta))
-	if _slow_t > SLOW_TIME:
-		GameFeel.light = true
-		Settings.save_pixels = true
 
 
 ## Nobody moves before the start and after the end.

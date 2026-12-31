@@ -31,9 +31,8 @@ var _worn := ""
 var _bands: Array = []
 var _swing_k := 0.0
 var _cast := 0.0
-var _shadows: Array[Node3D] = []
+var _shadows: Array[MeshInstance3D] = []
 var _path: Array[Vector3] = []
-var _halo_rings: Array[MeshInstance3D] = []
 var _spin := 0.0
 
 
@@ -108,18 +107,20 @@ func _look_now() -> Dictionary:
 
 
 func _clothes() -> void:
+	# Nachsehen, ob sich etwas geändert hat, reicht alle paar Bilder.
+	if _worn != "" and (Engine.get_process_frames() + get_instance_id()) % 6 != 0:
+		return
 	var l := _look_now()
 	var k := str(l)
 	if k == _worn:
 		return
 	_worn = k
-	for m in find_children("*", "MeshInstance3D", true, false):
-		if not m.top_level:
-			m.queue_free()
 	for b: Node in _bands:
 		b.queue_free()
 	_bands.clear()
-	_halo_rings.clear()
+	for old in _shadows:
+		old.queue_free()
+	_shadows.clear()
 	hair = l.hair
 	if fresh("hero" + k):
 		_sew(l)
@@ -796,39 +797,14 @@ func _night_shadows(_delta: float, on_: bool) -> void:
 	if _path.size() > 60:
 		_path.pop_back()
 	while _shadows.size() < n:
-		var m := Kit.light(Color(0.16, 0.12, 0.36, 0.55))
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-		var s := still(m)
-		s.top_level = true
-		add_child(s)
-		_shadows.append(s)
-	var parts := visuals().filter(func(v: Node) -> bool: return v.get_parent() != j.halo)
+		var dark := copy(Color(0.16, 0.12, 0.36, 0.55), false, j.halo)
+		dark.top_level = true
+		add_child(dark)
+		_shadows.append(dark)
+	var rows := bone_rows(j.halo)
 	for i in _shadows.size():
-		var s := _shadows[i]
-		if s.get_child_count() != parts.size():
-			s.queue_free()
-			_shadows.remove_at(i)
-			return
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var back: Vector3 = _path[mini((i + 1) * 4, _path.size() - 1)] - position
 		var off := Basis(Vector3.UP, yaw) * Vector3(side * (0.45 + 0.28 * (i / 2)), 0, 0.35 + 0.12 * i) + back * 0.6
-		s.global_transform = Transform3D.IDENTITY
-		for k in parts.size():
-			var c: Node3D = s.get_child(k)
-			c.global_transform = parts[k].global_transform.translated(off)
-
-
-## Standbild: dieselben Netze in derselben Haltung, mit eigenem Material.
-func still(m: Material) -> Node3D:
-	var n := Node3D.new()
-	var inv := global_transform.affine_inverse()
-	for v in visuals():
-		if v.get_parent() == j.halo or v == trail:
-			continue
-		var c := MeshInstance3D.new()
-		c.mesh = v.mesh
-		c.material_override = m
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		c.transform = inv * v.global_transform
-		n.add_child(c)
-	return n
+		_shadows[i].material_override.set_shader_parameter("bones", rows)
+		_shadows[i].global_transform = global_transform.translated(off)

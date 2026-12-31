@@ -195,6 +195,19 @@ func _connect(url: String) -> void:
 	_set_state(State.CONNECTING)
 
 
+## Smaller messages: leaves out what the receiver assumes anyway (`plain`, the
+## defaults in its net_apply) and writes whole numbers without ".0". Versions
+## before this one read them just the same.
+static func slim(d: Dictionary, plain: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in d:
+		var v: Variant = d[k]
+		if plain.has(k) and plain[k] == v:
+			continue
+		out[k] = int(v) if v is float and is_finite(v) and v == floorf(v) and absf(v) < 1e15 else v
+	return out
+
+
 func send(msg: Dictionary) -> void:
 	if not is_coop() or _ws == null or _keeper != null:
 		return

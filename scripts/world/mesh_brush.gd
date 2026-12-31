@@ -31,7 +31,7 @@ var quads: Array[Array] = []
 ## Puts everything on the canvas item, once per offset. A repeating backdrop
 ## draws the same shapes several times side by side.
 func commit(ci, offsets: Array = [Vector2.ZERO]) -> void:
-	if _idx.is_empty() and blocks.is_empty() and poles.is_empty() and balls.is_empty() and lathes.is_empty() and lamps.is_empty() and fires.is_empty():
+	if empty():
 		return
 	if "sketch" in ci:
 		if ci.sketch and View.drawing == ci:
@@ -41,6 +41,61 @@ func commit(ci, offsets: Array = [Vector2.ZERO]) -> void:
 		ci.draw_set_transform(o)
 		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols)
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## Trennt, was sich seit dem letzten Mal bewegt hat, vom Rest: [still, bewegt].
+## `memo` merkt sich das Bild davor. Was einmal zappelt, gilt noch eine Weile
+## als bewegt, damit der Rest nicht dauernd neu entsteht.
+const RESTLESS := 90
+const BODIES := ["blocks", "poles", "fires", "balls", "lathes", "tris", "lamps", "quads"]
+
+
+func split(memo: Dictionary) -> Array[MeshBrush]:
+	var n: int = memo.get("n", 0) + 1
+	var seen: Dictionary = memo.get("seen", {})
+	var busy: Dictionary = memo.get("busy", {})
+	var now := {}
+	var still := MeshBrush.new()
+	var moving := MeshBrush.new()
+	var key := 17
+	for k in BODIES.size():
+		var from: Array = get(BODIES[k])
+		if from.is_empty():
+			continue
+		var a: Array = still.get(BODIES[k])
+		var b: Array = moving.get(BODIES[k])
+		for i in from.size():
+			var h: int = hash(from[i]) * 31 + k
+			now[h] = true
+			var slot := i * 8 + k
+			if n > 1 and not seen.has(h):
+				busy[slot] = n + RESTLESS
+			if busy.get(slot, 0) >= n:
+				b.append(from[i])
+			else:
+				a.append(from[i])
+				key = hash(key * 31 + h)
+	if not _idx.is_empty():
+		var h := hash([_pts, _cols])
+		now[h] = true
+		if n > 1 and not seen.has(h):
+			busy[-1] = n + RESTLESS
+		var to := moving if busy.get(-1, 0) >= n else still
+		to._pts = _pts
+		to._cols = _cols
+		to._idx = _idx
+		to.shapes = shapes
+		if to == still:
+			key = hash(key * 31 + h)
+	memo.n = n
+	memo.seen = now
+	memo.busy = busy
+	memo.key = key
+	return [still, moving]
+
+
+func empty() -> bool:
+	return _idx.is_empty() and BODIES.all(func(k: String) -> bool: return get(k).is_empty())
 
 
 ## Runs every color through `f` (weather of an act, the warped act IV).

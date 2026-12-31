@@ -60,6 +60,7 @@ var _sun_full := 1.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	fine = not View.phone()
+	_smooth = get_viewport().msaa_3d
 	if not fine:
 		SolidBrush.shard = 1.9
 		SolidBrush.deep_shards = false
@@ -141,25 +142,26 @@ func _ready() -> void:
 	add_child(_sun)
 
 
-## Fürs Handy. 1: ohne Leuchten um helle Stellen, Schatten nur in der Nähe,
-## 2: auch ohne Schatten.
+## Handy: 1 = Schatten nur in der Nähe, 2 = ohne Schatten, 3 = auch ohne Leuchten.
+## Geht auch wieder zurück.
 func save(step: int) -> void:
 	if fine:
 		# PC: erst das teure Streulicht, dann der Rest.
-		_env.ssil_enabled = false
-		_env.volumetric_fog_enabled = false
-		if step >= 2:
-			_env.ssao_enabled = false
-			_sun.directional_shadow_max_distance = minf(_sun.directional_shadow_max_distance, 45.0)
-			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		_env.ssil_enabled = step < 1
+		_env.volumetric_fog_enabled = step < 1
+		_env.ssao_enabled = step < 2
+		_sun.directional_shadow_max_distance = 75.0 if step < 2 else 45.0
+		_sun.shadow_enabled = step < 3
+		get_viewport().msaa_3d = _smooth if step < 2 else Viewport.MSAA_DISABLED
 		return
-	_env.glow_enabled = step < 2
+	_env.glow_enabled = step < 3
 	_sun.directional_shadow_max_distance = 26.0
 	_sun.shadow_enabled = step < 2
 
 
 ## Uhr der Welt für alles, was zerbricht. Steht mit dem Spiel still.
 var clock := 0.0
+var _smooth := Viewport.MSAA_DISABLED
 
 
 func _process(delta: float) -> void:
@@ -701,13 +703,33 @@ func sprinkle(root: Node3D, mesh: Mesh, m: Material, spots: Array) -> MultiMeshI
 
 ## Was ein Knoten mit MeshBrush.commit() abgibt, wird ein Körper mit etwas
 ## Tiefe. `half`: feste halbe Dicke, `most`: höchstens so dick.
+## Viele zeichnen sich jedes Bild neu, obwohl sich nur ein paar Funken darin
+## bewegen: Gebaut wird nur, was sich geändert hat, der Rest bleibt stehen.
 func relief(n: Node2D, brush: MeshBrush) -> void:
 	if n.get_meta("relief", "") == "none":
 		return
+	var sk: Sketch = n.sketch
+	var parts := brush.split(sk.memo)
+	if sk.kept_key != sk.memo.key or not is_instance_valid(sk.kept):
+		var out := _body_of(n, parts[0])
+		sk.keep(out, sk.memo.key)
+		ruins.hold(n, out, "", {})
+	sk.keep_on = true
+	var moving := parts[1]
+	# Stäbe und Kugeln, die sich bewegen, sind Vielfache eines Grundkörpers.
+	for q: Array in moving.poles:
+		sk.rod3(q[0], q[1], maxf(q[2], q[3]), q[4])
+	for q: Array in moving.balls:
+		sk.ball3(q[0], q[1], q[2])
+	moving.poles.clear()
+	moving.balls.clear()
+	if not moving.empty():
+		sk.hold(_body_of(n, moving))
+
+
+func _body_of(n: Node2D, brush: MeshBrush) -> Node3D:
 	var b := SolidBrush.new()
 	b.half = float(n.get_meta("half", 0.0))
 	b.most = float(n.get_meta("most", 60.0))
 	b.add(brush)
-	var out := b.bake(solid, light, glow)
-	n.sketch.hold(out)
-	ruins.hold(n, out, "", {})
+	return b.bake(solid, light, glow)

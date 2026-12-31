@@ -1368,7 +1368,7 @@ func nearest_target(from: Vector2) -> Node:
 
 ## Host -> guest snapshot entry.
 func net_state() -> Dictionary:
-	return {
+	return Net.slim({
 		"id": net_id, "k": type_key, "x": roundf(global_position.x), "y": roundf(global_position.y), "z": roundf(depth), "ux": snappedf(lane.x, 0.01), "uz": snappedf(lane.y, 0.01),
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "ai": int(ai),
 		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
@@ -1377,7 +1377,12 @@ func net_state() -> Dictionary:
 		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
 		"wd": wards, "wo": snappedf(ward_open, 0.1), "ct": counters, "lu": snappedf(_lunge, 0.01),
 		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
-	}
+	}, NET_PLAIN)
+
+
+## What net_apply takes for granted when it is missing.
+const NET_PLAIN := {"z": 0.0, "ux": 1.0, "uz": 0.0, "vx": 0.0, "vy": 0.0, "su": 0.0, "sl": 0.0, "ro": 0.0, "gb": 0.0, "hv": false, "e": "", "og": true, "aw": true,
+	"an": 0.0, "bf": false, "cr": false, "mv": 0, "wd": [], "wo": 0.0, "ct": [], "lu": 0.0, "lt": 0.0, "lx": 0.0, "ly": 0.0}
 
 
 func net_apply(d: Dictionary) -> void:

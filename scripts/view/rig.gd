@@ -75,10 +75,15 @@ func fresh(key: String) -> bool:
 	return not _store.has(key)
 
 
-## glow: wie sehr das Teil leuchtet, 0 bis 1.
-func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO, size := Vector3.ONE, glow := 0.0) -> void:
+## Ecken und Normalen eines Netzes, Dreieck für Dreieck. Sie vom Netz zu holen
+## hieße, auf die Grafikkarte zu warten: einmal reicht.
+static var _corners := {}
+
+
+static func _corners_of(mesh: Mesh) -> Array:
+	if _corners.has(mesh):
+		return _corners[mesh]
 	var a := mesh.surface_get_arrays(0)
-	var b := Basis.from_euler(rot * (PI / 180.0)) * Basis.from_scale(size)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 	if a[Mesh.ARRAY_INDEX] != null:
@@ -92,8 +97,17 @@ func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vect
 			n2[i] = n[idx[i]]
 		v = v2
 		n = n2
-	v = Transform3D(b.scaled(Vector3.ONE * u), pos * u) * v
-	n = Transform3D(b.inverse().transposed(), Vector3.ZERO) * n
+	_corners[mesh] = [v, n, mesh.get_aabb()]
+	return _corners[mesh]
+
+
+## glow: wie sehr das Teil leuchtet, 0 bis 1.
+func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO, size := Vector3.ONE, glow := 0.0) -> void:
+	var a := _corners_of(mesh)
+	var b := Basis.from_euler(rot * (PI / 180.0)) * Basis.from_scale(size)
+	var place := Transform3D(b.scaled(Vector3.ONE * u), pos * u)
+	var v: PackedVector3Array = place * (a[0] as PackedVector3Array)
+	var n: PackedVector3Array = Transform3D(b.inverse().transposed(), Vector3.ZERO) * (a[1] as PackedVector3Array)
 	if b.determinant() < 0.0:
 		v.reverse()
 		n.reverse()
@@ -101,50 +115,183 @@ func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vect
 	c.resize(v.size())
 	c.fill(Color(color, 1.0 - glow))
 	if not _buf.has(joint):
-		_buf[joint] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array(), PackedVector2Array()]
+		_buf[joint] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array(), place * (a[2] as AABB)]
 	var t: Array = _buf[joint]
 	t[0].append_array(v)
 	t[1].append_array(n)
 	t[2].append_array(c)
-	var uv := PackedVector2Array()
-	uv.resize(v.size())
-	for i in v.size():
-		var q := v[i]
-		var m := n[i - i % 3].abs()   # je Dreieck eine Richtung
-		uv[i] = Vector2(q.x, -q.z) if m.y > m.x and m.y > m.z else (Vector2(q.z, -q.y) if m.x > m.z else Vector2(q.x, -q.y))
-	t[3].append_array(uv)
+	# Stoff und Gelenk; das Bild dazu legt der Shader selbst auf.
 	var k := PackedVector2Array()
 	k.resize(v.size())
-	k.fill(Vector2(stuff if stuff >= 0 else (Surfaces.WOOD if color == hair else Surfaces.guess_wear(color)), 0))
-	t[4].append_array(k)
+	k.fill(Vector2(stuff if stuff >= 0 else (Surfaces.WOOD if color == hair else Surfaces.guess_wear(color)), j.keys().find(joint)))
+	t[3].append_array(k)
+	t[4] = (t[4] as AABB).merge(place * (a[2] as AABB))
 
 
-## Fertig: die Netze an die Gelenke hängen.
+## So viele Gelenke kennt assets/shaders/bones.gdshaderinc.
+const BONES := 40
+const BONES_BIG := 96         # figure_big.gdshader
+## Die ganze Figur ist ein Netz: ein Zeichenaufruf statt einem je Gelenk. Jede
+## Ecke weiß ihr Gelenk (UV2.y), die Haltung bekommt der Shader als Liste.
+var body: MeshInstance3D
+var _bones: Array[Node3D] = []
+var _above: PackedInt32Array = []        # Nummer des Gelenks darüber, -1 = keins
+var _pose_now := PackedVector4Array()
+
+
+## Fertig: aus allen Teilen ein Netz machen.
 func wear() -> void:
 	if not _buf.is_empty() or not _store.has(_key):
-		var set_ := {}
+		var names := j.keys()
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		var all := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+		var box := AABB()
 		for joint: String in _buf:
-			var arr := []
-			arr.resize(Mesh.ARRAY_MAX)
-			arr[Mesh.ARRAY_VERTEX] = _buf[joint][0]
-			arr[Mesh.ARRAY_NORMAL] = _buf[joint][1]
-			arr[Mesh.ARRAY_COLOR] = _buf[joint][2]
-			arr[Mesh.ARRAY_TEX_UV] = _buf[joint][3]
-			arr[Mesh.ARRAY_TEX_UV2] = _buf[joint][4]
-			var m := ArrayMesh.new()
-			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-			set_[joint] = m
-		_store[_key] = set_
+			var b: Array = _buf[joint]
+			for q in 4:
+				all[q].append_array(b[q])
+			var part := _rel(j[joint]) * (b[4] as AABB)
+			box = box.merge(part) if box.has_surface() else part
+		arr[Mesh.ARRAY_VERTEX] = all[0]
+		arr[Mesh.ARRAY_NORMAL] = all[1]
+		arr[Mesh.ARRAY_COLOR] = all[2]
+		arr[Mesh.ARRAY_TEX_UV2] = all[3]
+		var m := ArrayMesh.new()
+		if not all[0].is_empty():
+			# Jede Ecke nur einmal: ein Fünftel der Arbeit für die Grafikkarte.
+			var st := SurfaceTool.new()
+			st.create_from_arrays(arr)
+			st.index()
+			arr = st.commit_to_arrays()
+			var threads := OS.has_feature("threads")
+			if not threads and View.calm():
+				m = _with_far(arr)
+			else:
+				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				if threads:
+					_sewing[_key] = WorkerThreadPool.add_task(_later.bind(_key, arr))
+		# Arme und Waffen reichen weiter als in Ruhe.
+		_store[_key] = [m, names, box.grow(box.get_longest_axis_size() * 0.8)]
 		_buf = {}
 	mat = ShaderMaterial.new()
-	mat.shader = preload("res://assets/shaders/figure.gdshader")
+	var many: bool = _store[_key][1].size() > BONES
+	mat.shader = preload("res://assets/shaders/figure_big.gdshader") if many else preload("res://assets/shaders/figure.gdshader")
 	mat.set_shader_parameter("shade", View.place.figure_shade())
-	var worn: Dictionary = _store[_key]
-	for joint: String in worn:
-		var mi := MeshInstance3D.new()
-		mi.mesh = worn[joint]
-		mi.material_override = mat
-		j[joint].add_child(mi)
+	if is_instance_valid(body):
+		body.queue_free()
+	body = MeshInstance3D.new()
+	body.mesh = _store[_key][0]
+	body.custom_aabb = _store[_key][2]
+	body.material_override = mat
+	add_child(body)
+	_bones.clear()
+	_above.clear()
+	for joint: String in _store[_key][1]:
+		_above.append(_bones.find(j[joint].get_parent()))
+		_bones.append(j[joint])
+	assert(_bones.size() <= BONES_BIG)
+	process_priority = 101   # nach View: Dort bekommt die Figur ihre Haltung
+	_carry()
+
+
+## Dasselbe Netz mit gröberen Fassungen für die Ferne (Godot wählt selbst).
+static func _with_far(arr: Array) -> ArrayMesh:
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(60.0, 0.0, [])
+	return im.get_mesh()
+
+
+static var _sewing := {}
+
+
+## Nebenher, damit eine Verwandlung oder ein neuer Gegner nicht ruckelt. Der
+## Browser hat nur einen Strang: Dort geht es nur, solange noch geladen wird.
+static func _later(key: String, arr: Array) -> void:
+	_finer.call_deferred(key, _with_far(arr))
+
+
+static func _finer(key: String, m: ArrayMesh) -> void:
+	WorkerThreadPool.wait_for_task_completion(_sewing[key])
+	_sewing.erase(key)
+	var was: Mesh = _store[key][0]
+	_store[key][0] = m
+	for r in View.rigs:
+		if r.body and r.body.mesh == was:
+			r.body.mesh = m
+
+
+## Lage eines Gelenks, von der Figur aus gesehen.
+func _rel(n: Node3D) -> Transform3D:
+	var t := n.transform
+	var up := n.get_parent()
+	while up != self and up is Node3D:
+		t = (up as Node3D).transform * t
+		up = up.get_parent()
+	return t
+
+
+func _process(_delta: float) -> void:
+	if visible and body and not still:
+		_carry()
+
+
+## Im Leistungsmodus bewegen sich ferne Figuren nur jedes zweite oder dritte
+## Bild, ihr Platz stimmt trotzdem immer.
+var still := false
+var _owed := 0.0
+var _turn := randi() % 12
+
+
+func due(n: Node2D, delta: float, pace_: int) -> float:
+	_owed += delta
+	_turn += 1
+	if pace_ > 1 and _turn % pace_ != 0:
+		position = Vector3(n.global_position.x, -n.global_position.y, n.depth) * Sketch.S
+		still = true
+		return -1.0
+	still = false
+	var out := _owed
+	_owed = 0.0
+	return out
+
+
+## Jede halbe Sekunde: was diese Figur in dieser Entfernung (m) braucht.
+func thrift(d: float) -> void:
+	if body:
+		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Budget.level < 1 or d < 14.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in get_children():
+		if c is Ribbon:
+			c.far = Budget.level >= 3 and d > 14.0
+
+
+## Die Haltung an den Shader geben: je Gelenk drei Zeilen.
+func _carry() -> void:
+	mat.set_shader_parameter("bones", bone_rows())
+
+
+func bone_rows(without: Node3D = null) -> PackedVector4Array:
+	var n := _bones.size()
+	var rows := PackedVector4Array()
+	rows.resize((BONES if n <= BONES else BONES_BIG) * 3)
+	var rel: Array[Transform3D] = []
+	rel.resize(n)
+	var hidden := 0
+	for i in n:
+		var node := _bones[i]
+		var up := _above[i]
+		var t := node.transform if up < 0 else rel[up] * node.transform
+		rel[i] = t
+		if not node.visible or node == without or (up >= 0 and hidden & (1 << up)):
+			hidden |= 1 << i
+			continue   # Nullen: Das Teil schrumpft auf einen Punkt.
+		var b := t.basis
+		var o := t.origin
+		rows[i * 3] = Vector4(b.x.x, b.y.x, b.z.x, o.x)
+		rows[i * 3 + 1] = Vector4(b.x.y, b.y.y, b.z.y, o.y)
+		rows[i * 3 + 2] = Vector4(b.x.z, b.y.z, b.z.z, o.z)
+	return rows
 
 
 ## Feste Körper merken, damit sie nur einmal entstehen.
@@ -268,21 +415,18 @@ func hit_flash(color := Color.WHITE, amount := 1.0) -> void:
 	flash_color = color
 
 
-func visuals() -> Array[MeshInstance3D]:
-	var out: Array[MeshInstance3D] = []
-	for n in find_children("*", "MeshInstance3D", true, false):
-		if n.visible and not n.top_level and not n.get_parent().top_level and not n.is_queued_for_deletion() and _shown(n):
-			out.append(n)
-	return out
-
-
-func _shown(n: Node) -> bool:
-	var p_ := n.get_parent()
-	while p_ != self:
-		if not p_.visible:
-			return false
-		p_ = p_.get_parent()
-	return true
+## Die Figur noch einmal, in der Haltung von jetzt: Nachbilder und Schatten.
+func copy(color: Color, add := true, without: Node3D = null) -> MeshInstance3D:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/still.gdshader") if add else preload("res://assets/shaders/still_mix.gdshader")
+	m.set_shader_parameter("color", color)
+	m.set_shader_parameter("bones", bone_rows(without))
+	var c := MeshInstance3D.new()
+	c.mesh = body.mesh
+	c.custom_aabb = body.custom_aabb
+	c.material_override = m
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return c
 
 
 var _aura: MeshInstance3D

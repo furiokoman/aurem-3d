@@ -93,6 +93,8 @@ func _rows() -> Array:
 				rows.append(["render_height" if full else "window_height", "Auflösung",
 					"Niedriger = schneller auf schwachen PCs" if full else "Größe des Fensters", heights, names])
 				rows.append(["vsync", "VSync", "Verhindert Risse im Bild"] + on_off)
+			rows.append(["performance", "Leistungsmodus", "Weniger Effekte, je mehr mitspielen. Ändert nichts am Kampf",
+				["auto", "max", "off"], ["Automatisch", "Maximal", "Aus"]])
 		"sound":
 			rows.append(["volume_master", "Gesamt", "Lautstärke von allem", PERCENT, []])
 			rows.append(["volume_music", "Musik", "", PERCENT, []])

@@ -1299,7 +1299,13 @@ func net_state() -> Dictionary:
 		d["cl"] = clone_id
 		if burns_out():
 			d["en"] = snappedf(energy / maxf(1.0, stats.max_energy), 0.01)
-	return d
+	return Net.slim(d, NET_PLAIN)
+
+
+## What net_apply takes for granted when it is missing.
+const NET_PLAIN := {"z": 0.0, "ux": 1.0, "uz": 0.0, "vx": 0.0, "vy": 0.0, "f": 1.0, "ci": 0, "at": 0.0, "st": "sword", "as": 1.0, "fr": 1.0, "ka": 0.0,
+	"kt": 0, "cz": 0.0, "pa": "", "pl": 0, "og": true, "fl": false, "gb": 0, "gp": 100.0, "rm": 1.0, "sh": 0.0, "iv": false, "m": [], "ct": -1.0,
+	"ss": 0, "pu": 0, "sj": 0, "sd": 1, "fs": {}, "cs": ""}
 
 
 func _net_state() -> Dictionary:

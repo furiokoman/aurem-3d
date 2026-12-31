@@ -110,6 +110,8 @@ func part(mesh: String, shader: String, vals: Dictionary, size: Vector3, at := V
 	var n := shape(mesh, m, size, at)
 	n.extra_cull_margin = 2.0
 	_shapes.append(n)
+	# Die ersten Netze sind immer der Kern, der Rest ist Schmuck.
+	n.visible = _shapes.size() <= Budget.PARTS[Budget.level]
 	return n
 
 
@@ -128,6 +130,7 @@ func shine(c: Color, energy: float, reach: float, at := Vector3.ZERO) -> void:
 	l.position = at
 	l.light_volumetric_fog_energy = 2.0
 	add_child(l)
+	Budget.lamp(l)
 	_lamps.append([l, energy])
 
 
@@ -522,7 +525,7 @@ static func aura(rig: Node3D, c: Color, strength: float, size: float, wild: bool
 			if p is GPUParticles3D:
 				p.emitting = false
 			elif p is OmniLight3D:
-				p.visible = false
+				p.queue_free()
 		for m in dead.find_children("*", "MeshInstance3D", true, false):
 			m.visible = false
 		b = null
@@ -547,6 +550,7 @@ static func aura(rig: Node3D, c: Color, strength: float, size: float, wild: bool
 		l.light_energy = 1.8 * k
 		l.position = Vector3(0, 1.0, 0)
 		b.add_child(l)
+		Budget.lamp(l)
 		if wild:
 			for i in 2:
 				b.shape("column", own("pillar", {"color": hi, "dens": 0.8, "fade": 1.0}), Vector3(0.8 + 0.5 * i, 6.0 + 2.0 * i, 0.8 + 0.5 * i) * size)

@@ -47,9 +47,21 @@ static func joint(parent: Node3D, pos := Vector3.ZERO) -> Node3D:
 
 ## Körper aus Ringen: jeder Ring ist [Mitte: Vector3, Radius x, Radius z].
 ## Von unten nach oben angeben. Weiche Normalen, damit die Tuschelinie hält.
+## Gleiche Ringe geben dasselbe Netz: Wer sich verwandelt oder andere Farben
+## trägt, muss nicht neu genäht werden.
+static var _known := {}
+
+
 static func loft(rings: Array, seg := 12) -> ArrayMesh:
 	if seg >= 8 and seg < 20 and WorldLook.fine:
 		seg *= 2
+	var key := [rings, seg]
+	if not _known.has(key):
+		_known[key] = _loft(rings, seg)
+	return _known[key]
+
+
+static func _loft(rings: Array, seg: int) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
@@ -109,8 +121,11 @@ static func spike(length: float, r: float, seg := 7) -> ArrayMesh:
 
 
 static func box(size: Vector3) -> BoxMesh:
+	if _known.has(size):
+		return _known[size]
 	var b := BoxMesh.new()
 	b.size = size
+	_known[size] = b
 	return b
 
 
@@ -191,6 +206,13 @@ static func lock(length: float, wide: float, bend: float) -> ArrayMesh:
 static func folds(rings: Array, waves: int, amp: float, seg := 48) -> ArrayMesh:
 	if not WorldLook.fine:
 		seg = 26
+	var key := [rings, waves, amp, seg]
+	if not _known.has(key):
+		_known[key] = _folds(rings, waves, amp, seg)
+	return _known[key]
+
+
+static func _folds(rings: Array, waves: int, amp: float, seg: int) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)

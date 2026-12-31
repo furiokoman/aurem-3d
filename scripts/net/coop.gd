@@ -130,11 +130,11 @@ func _physics_process(delta: float) -> void:
 	_was_guest = Net.is_guest()
 	_send_p -= delta
 	if _send_p <= 0.0 and is_instance_valid(main.player):
-		_send_p = SEND_PLAYER_EVERY
+		_send_p = SEND_PLAYER_EVERY * _crowd()
 		Net.send(main.player.net_state())
 	_send_c -= delta
 	if _send_c <= 0.0 and is_instance_valid(main.player):
-		_send_c = SEND_CLONES_EVERY
+		_send_c = SEND_CLONES_EVERY * _crowd()
 		for c in main.player.clones:
 			if is_instance_valid(c) and not c.is_queued_for_deletion():
 				Net.send(c.net_state())
@@ -142,7 +142,7 @@ func _physics_process(delta: float) -> void:
 	if Net.is_host():
 		_send_snap -= delta
 		if _send_snap <= 0.0:
-			_send_snap = SEND_SNAP_EVERY
+			_send_snap = SEND_SNAP_EVERY * minf(_crowd(), 1.25)
 			_send_snapshot()
 	else:
 		_expire_puppets()
@@ -155,17 +155,32 @@ func _physics_process(delta: float) -> void:
 var _snap_n := 0
 
 
-func _near_somebody(e: Enemy) -> bool:
-	return e.awake and get_tree().get_nodes_in_group("targets").any(func(p: Node2D) -> bool:
-		return absf(p.global_position.x - e.global_position.x) < 1100.0)
+## Every message goes to everybody: with twelve players twice as many as with
+## six would be four times the traffic. So above six each sends less often; the
+## puppets go on by themselves in between (player_body._puppet_tick).
+func _crowd() -> float:
+	return clampf(Net.player_count() / 6.0, 1.0, 1.8)
+
+
+## How often this enemy is sent: 1 = with every snapshot.
+func _turn_of(e: Enemy, players: Array) -> int:
+	if not e.awake:
+		return 6
+	var at := Vector2(e.global_position.x, e.depth)
+	var d := INF
+	for p: Node2D in players:
+		d = minf(d, at.distance_squared_to(Vector2(p.global_position.x, Deep.z(p))))
+	return 1 if d < 800.0 * 800.0 else (2 if d < 1600.0 * 1600.0 else 6)
 
 
 func _send_snapshot() -> void:
 	var es := []
+	var players := get_tree().get_nodes_in_group("targets")
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e is Enemy and e.ai != e.AI.DEAD and not e.net_puppet:
 			# Whoever sleeps or is far away is sent now and then only.
-			if _snap_n % 6 == e.net_id % 6 or _near_somebody(e):
+			var turn := _turn_of(e, players)
+			if _snap_n % turn == e.net_id % turn:
 				es.append(e.net_state())
 	_snap_n += 1
 	var ps := []

@@ -14,11 +14,11 @@ var _ticks: Array[Callable] = []      # bekommen das Alter (0 bis 1)
 
 
 static func cap() -> int:
-	return 64 if WorldLook.fine else 20
+	return Budget.blasts(64 if WorldLook.fine else 20)
 
 
 static func share() -> float:
-	return 1.0 if WorldLook.fine else 0.35
+	return (1.0 if WorldLook.fine else 0.35) * Budget.share()
 
 
 static func flash_k() -> float:
@@ -277,6 +277,9 @@ func spray(mesh: String, m: Material, n: int, secs: float, o: Dictionary, at := 
 	p.position = at
 	add_child(p)
 	p.emitting = true
+	# Jede Quelle kostet, auch mit wenigen Teilchen: Brocken und Staub zuerst weg.
+	if mesh == "chunk" and Budget.level >= (3 if o.get("flow", false) else 4) or (Budget.level >= 4 and m == mat("puff") and o.get("flow", false)):
+		p.visible = false
 	return p
 
 
@@ -300,6 +303,7 @@ func lamp(c: Color, energy: float, reach: float, at := Vector3.ZERO, fade := 1.0
 	l.position = at
 	l.shadow_enabled = false
 	add_child(l)
+	Budget.lamp(l)
 	energy *= flash_k()
 	l.light_energy = energy
 	_ticks.append(func(k: float) -> void: l.light_energy = energy * pow(maxf(0.0, 1.0 - k / fade), 2.0))
@@ -348,6 +352,7 @@ static func fire(_root: Node, at: Vector3, wide: float, secs: float) -> void:
 	l.omni_range = 6.0 + wide * 1.5
 	l.position = Vector3(0, 1.2, 0)
 	b.add_child(l)
+	Budget.lamp(l)
 	b._ticks.append(func(k: float) -> void:
 		var on := 1.0 - smoothstep(0.55, 0.8, k)
 		l.light_energy = (2.0 + 0.5 * sin(b._t * 11.0) + 0.3 * sin(b._t * 23.0)) * on * minf(b._t, 1.0)
@@ -486,6 +491,8 @@ func bolt(from: Vector3, to: Vector3, c: Color, wide: float, secs: float, twigs 
 	mi.top_level = true
 	add_child(mi)
 	mi.global_transform = Transform3D.IDENTITY
+	if Budget.level >= 3:
+		twigs = 0
 	var next := [0.0]
 	c = bright(c)
 	_ticks.append(func(_k: float) -> void:
@@ -494,7 +501,7 @@ func bolt(from: Vector3, to: Vector3, c: Color, wide: float, secs: float, twigs 
 			return
 		if _t < next[0]:
 			return
-		next[0] = _t + 0.045
+		next[0] = _t + (0.045 if Budget.level < 2 else 0.08)
 		var im: ImmediateMesh = mi.mesh
 		im.clear_surfaces()
 		arc(im, from, to, Color(c, (1.0 - _t / secs) * (0.5 if Settings.reduce_flashes else 1.0)), wide, twigs, wild))
@@ -611,7 +618,7 @@ static func awaken(at: Vector3, c: Color, k := 1.0) -> void:
 	var hi := bright(c)
 	b.lamp(c, 14.0 * k, 16.0, Vector3(0, 1.5, 0), 0.5)
 	b.flare(c, 5.0 * k, Vector3(0, 1, 0), 0.6, 2.0)
-	for i in 3:
+	for i in 3 if Budget.level < 2 else 1:
 		var m := own("pillar", {"color": hi if i else hi.lerp(Color.WHITE, 0.5), "dens": 0.6})
 		var w := (0.6 + 0.7 * i) * k
 		var n := b.shape("column", m, Vector3(w, 14.0, w))
@@ -621,8 +628,9 @@ static func awaken(at: Vector3, c: Color, k := 1.0) -> void:
 	b.dome(c, 4.5 * k, Vector3(0, 1, 0))
 	b.spray_sparks(c, 140, 13.0, 0.6, {"ball": 0.6, "gravity": 1.0}, Vector3(0, 1, 0))
 	b.spray("chunk", mat("debris"), 60, 2.4, {"dir": Vector3.UP, "spread": 10.0, "speed": [1.0, 4.5], "gravity": 0.4, "size": [0.04, 0.17], "box": Vector3(2.6, 0.05, 2.6), "damp": 1.5, "grow": [Vector2(0, 1), Vector2(0.8, 1), Vector2(1, 0)], "ramp": [Color(0.6, 0.54, 0.48), Color(0.55, 0.5, 0.45)], "spin": 200.0, "tumble": true})
-	for i in 8:
-		var a := i * TAU / 8.0
+	var arcs: int = [8, 6, 4, 3, 2][Budget.level]
+	for i in arcs:
+		var a := i * TAU / arcs
 		b.bolt(at + Vector3(0, 1.2, 0), at + Vector3(cos(a) * 3.4, randf_range(0.1, 3.5), sin(a) * 3.4) * k, c, 0.12, 0.7, 2)
 	View.place.scar(at, 2.4 * k, Color(hi.r, hi.g, hi.b))
 	View.place.ruins.strike(at + Vector3(0, 0.8, 0), 3.0 * k, 1.5, Vector3.ZERO, b.get_instance_id())

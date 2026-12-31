@@ -69,8 +69,7 @@ func look(delta: float) -> void:
 		j.clear()
 		_lights.clear()
 		setup(foe)
-	for i in j.flames.get_child_count():
-		j.flames.get_child(i).scale = Vector3(1, 1.0 + 0.14 * sin(_t * 9.0), 1)
+	j.flames.scale = Vector3(1, 1.0 + 0.14 * sin(_t * 9.0), 1)
 	_lights[0].light_energy = 2.5 + 0.4 * sin(_t * 11.0) * sin(_t * 7.3)
 	j.wheel.rotation.z = -_t * 0.9
 	j.crystal.position.y = 1.75 + sin(_t * 1.6) * 0.1

@@ -36,12 +36,14 @@ func _ready() -> void:
 	if on:
 		place = WorldLook.new()
 		add_child(place)
+	if on:
+		_mode_was = Settings.performance
+		Settings.changed.connect(_chosen)
 	if on and phone():
 		# Handybildschirme sind feiner, als die Welt es braucht. Die Anzeige
 		# (HUD, Texte) bleibt scharf.
 		Engine.max_fps = 60
-		_detail(clampf(PHONE_LINES / maxf(get_window().size.y, 1.0), 0.5, 1.0))
-		place.save(1)
+		_refit()
 	if _late.is_valid():   # die erste Szene war schneller
 		_late.call()
 		_late = Callable()
@@ -70,6 +72,9 @@ func open(scene: Node, layers: Array, who: Node2D) -> void:
 		scene.get_viewport().canvas_cull_mask = 0xffffffff & ~2
 	cam.start(who)
 	if on:
+		Budget.fresh()
+		_opened = Time.get_ticks_msec()
+		_refit()
 		Blast.warm.call_deferred()
 
 
@@ -94,14 +99,65 @@ func _gone(n: Node2D) -> void:
 	_items.erase(n)
 
 
-## Wie viele Zeilen die Welt auf dem Handy höchstens bekommt.
-const PHONE_LINES := 864.0
 var _slow_t := 0.0
-var _saved := 0
+var _saved := 0                 # Licht: so viel hat das Ruckeln gekostet
+var _sharp := 1.0               # ... und so viel Schärfe
+var _look_t := 0.0
+var rigs: Array[Rig] = []
+var _opened := 0
 
 
-func _detail(k: float) -> void:
+## Gerade erst losgegangen: Was jetzt kurz dauert, stört noch keinen Kampf.
+func calm() -> bool:
+	return Time.get_ticks_msec() - _opened < 5000
+
+
+## Schärfe, Licht und Sichtweite nach der Stufe des Leistungsmodus.
+func _refit() -> void:
+	var lines := maxf(get_window().size.y, 1.0)
+	if Settings.save_pixels:
+		lines = minf(lines, Settings.SAVE_LINES)
+	var k: float = Budget.PC_SCALE[Budget.level] if WorldLook.fine else clampf(Budget.LINES[Budget.level] / lines, 0.5, 1.0)
+	k = maxf(k * _sharp, 0.5)
+	if WorldLook.fine and k < 1.0:
+		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if WorldLook.rich() else Viewport.SCALING_3D_MODE_BILINEAR
 	get_viewport().scaling_3d_scale = k
+	get_viewport().mesh_lod_threshold = Budget.COARSE[Budget.level]
+	if WorldLook.fine:
+		place.save(maxi(_saved, Budget.level - 1))
+	else:
+		place.save(1 + _saved)
+	place.ruins.reach()
+	GameFeel.light = Budget.level >= 2
+
+
+var _mode_was := ""
+
+
+## In den Optionen umgestellt: gleich zeigen, und neu messen, was geht.
+func _chosen() -> void:
+	if _mode_was == Settings.performance:
+		return
+	_mode_was = Settings.performance
+	_sharp = 1.0
+	_saved = 0
+	Budget.fresh()
+	Budget.level = Budget.goal_for(Budget.load_now)
+	_refit()
+
+
+## Zweimal je Sekunde: Wie viele Figuren sind es, was braucht jede?
+func _count(delta: float) -> void:
+	_look_t += delta
+	if _look_t < 0.5:
+		return
+	var eye := cam.cam.global_position
+	if Budget.measure(rigs, eye, _look_t):
+		_refit()
+	_look_t = 0.0
+	Budget.sort_lamps(eye)
+	for r in rigs:
+		r.thrift(0.0 if is_instance_valid(player) and r == player.get("rig") else r.global_position.distance_to(eye))
 
 
 ## Sparsames Bild, auch im Browser: Dort rechnet alles in einem einzigen Strang.
@@ -119,21 +175,21 @@ func _spare(delta: float) -> void:
 	if _slow_t < 2.5:
 		return
 	_slow_t = 0.0
-	var k := get_viewport().scaling_3d_scale
-	if WorldLook.fine:
-		# PC: Streulicht, dann Schattenfeinheit, dann Bildpunkte.
-		if _saved < 2:
-			_saved += 1
-			place.save(_saved)
-		elif k > 0.6:
-			get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if WorldLook.rich() else Viewport.SCALING_3D_MODE_BILINEAR
-			_detail(maxf(k - 0.15, 0.59))
-		return
-	if k > 0.5:
-		_detail(maxf(k - 0.12, 0.5))
-	elif _saved == 0:
-		_saved = 1
-		place.save(2)
+	var before := Budget.goal_for(Budget.load_now)
+	Budget.more()
+	if VersusData.on() and Budget.mode() != Budget.OFF:
+		Settings.save_pixels = true
+	Budget.level = maxi(Budget.level, Budget.goal_for(Budget.load_now))
+	if WorldLook.fine and _saved < 2:
+		_saved += 1     # PC: Streulicht, dann Schattenfeinheit, dann Bildpunkte
+	elif Budget.level == Budget.TOP and _saved == 0:
+		_saved = 1      # Handy: auf der letzten Stufe auch die letzten Schatten
+	elif WorldLook.fine or before == Budget.TOP or Budget.mode() == Budget.OFF or Budget.slow % 2 == 0:
+		if _sharp > 0.6:
+			_sharp = maxf(_sharp - 0.14, 0.58)
+		else:
+			_saved = mini(_saved + 1, 2)
+	_refit()
 
 
 func _process(delta: float) -> void:
@@ -141,8 +197,10 @@ func _process(delta: float) -> void:
 		return
 	_spare(delta)
 	cam.follow(delta)
+	_count(delta)
 	_punching(delta)
 	var cam_basis := cam.cam.global_basis
+	var eye := cam.cam.global_position
 	for n in _items:
 		if not is_instance_valid(n) or n.sketch == null:
 			continue
@@ -181,7 +239,13 @@ func _process(delta: float) -> void:
 			sk.tint = tint
 			n._stale = true
 		if n.has_method("look"):
-			n.look(delta)
+			var rig: Rig = n.get("rig")
+			var step := delta
+			if rig and n != player:
+				var d := rig.global_position.distance_to(eye)
+				step = rig.due(n, delta, Budget.pace(d, d > 6.0 and cam.cam.is_position_behind(rig.global_position)))
+			if step >= 0.0:
+				n.look(step)
 		if sk.aim:
 			var l: Vector2 = n.lane
 			sk.aim.global_transform = Transform3D(Basis(Vector3(l.x, 0, l.y), Vector3.UP, Vector3(-l.y, 0, l.x)), Vector3(n.global_position.x * S, -n.global_position.y * S, n.depth * S))
@@ -227,6 +291,8 @@ func paint(n: Node2D) -> void:
 func figure(n: Node2D, rig: Rig) -> Rig:
 	add_child(rig)
 	rig.setup(n)
+	rigs.append(rig)
+	rig.tree_exiting.connect(rigs.erase.bind(rig))
 	n.tree_exiting.connect(rig.queue_free)
 	return rig
 
