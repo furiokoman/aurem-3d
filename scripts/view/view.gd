@@ -115,6 +115,7 @@ func _process(delta: float) -> void:
 	if OS.has_feature("mobile"):
 		_spare(delta)
 	cam.follow(delta)
+	_punching(delta)
 	var cam_basis := cam.cam.global_basis
 	for n in _items:
 		if not is_instance_valid(n) or n.sketch == null:
@@ -229,6 +230,42 @@ func veil(who: Node, c: Color) -> void:
 		who.tree_exiting.connect(r.queue_free)
 	r.color = c
 	r.visible = c.a > 0.0
+
+
+var _punch: ColorRect
+var _punch_k := 0.0
+
+
+## Ein Schlag durchs ganze Bild (nur PC): Zug zum Einschlag hin.
+func punch(at: Vector3, k: float) -> void:
+	if not on or not WorldLook.fine:
+		return
+	var eye := cam.cam
+	var d := eye.global_position.distance_to(at)
+	k *= clampf(1.4 - d / 26.0, 0.0, 1.0) * (0.3 if Settings.reduce_flashes else 1.0)
+	if k < maxf(_punch_k, 0.06) or eye.is_position_behind(at):
+		return
+	if _punch == null:
+		var layer := CanvasLayer.new()
+		layer.layer = -1
+		add_child(layer)
+		_punch = ColorRect.new()
+		_punch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_punch.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_punch.material = ShaderMaterial.new()
+		_punch.material.shader = preload("res://assets/shaders/punch.gdshader")
+		layer.add_child(_punch)
+	_punch_k = k
+	_punch.material.set_shader_parameter("at", eye.unproject_position(at) / get_viewport().get_visible_rect().size)
+
+
+func _punching(delta: float) -> void:
+	if _punch == null:
+		return
+	_punch_k = maxf(0.0, _punch_k - delta * (1.2 + _punch_k * 5.0))
+	_punch.visible = _punch_k > 0.01
+	if _punch.visible:
+		_punch.material.set_shader_parameter("k", _punch_k)
 
 
 ## Wo ein Punkt der Karte auf dem Bildschirm liegt. Hinter der Kamera: außerhalb.

@@ -630,6 +630,8 @@ func _attack(delta: float) -> void:
 			else:
 				trail.add(low.global_position, tip.global_position, delta * (1.0 - i / 6.0))
 		_swing_k = k
+		var last_one: bool = index == p_._combo().size() - 1
+		trail.bite((0.9 if last_one else 0.4) * (1.3 if fist else 1.0) * (2.0 if p_.skills and not p_.skills.modes.is_empty() else 1.0), Basis(Vector3.UP, yaw) * Vector3(0, 0.6, -3.5 if last_one else -2.2))
 	else:
 		blend(make.call(index, 1.0, air), 20.0, delta)
 
@@ -662,6 +664,9 @@ func _gear(delta: float, v: Vector3, speed: float) -> void:
 		f.position = Vector3.ZERO if out < 0.01 else j["hand_" + s].global_basis.inverse() * (Basis(Vector3.UP, yaw) * Vector3(0, 0, -out))
 
 
+var _form := ""
+
+
 func _shine(modes: Array) -> void:
 	var p_ = who
 	var sk = p_.skills
@@ -680,7 +685,15 @@ func _shine(modes: Array) -> void:
 	elif c.a > 0.0:
 		var path: String = p_.puppet_path if p_.puppet else GameState.dominant_path()
 		strength = clampf((p_.puppet_path_lvl if p_.puppet else GameState.path_level(path)) * 0.02, 0.0, 0.4)
-	aura(Color(c, 1.0), strength if p_.state != p_.State.DEAD else 0.0, Vector3(0.95, 1.35, 0.95) * size)
+	if p_.state == p_.State.DEAD:
+		strength = 0.0
+	var form := "" if modes.is_empty() else ",".join(modes) + str(sk.ssj_stage)
+	if form != _form:
+		if form != "" and strength > 0.0:
+			Blast.awaken(global_position, c, 0.9 + 0.12 * (sk.ssj_stage + modes.size() - 1))
+		_form = form
+	Comet.aura(self, Color(c, 1.0), strength if visible else 0.0, size, powering)
+	aura(Color(c, 1.0), strength, Vector3(0.95, 1.35, 0.95) * size)
 
 
 ## Wie weit die Faust gerade fliegt: [von, bis] in der Welt oder leer.

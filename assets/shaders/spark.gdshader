@@ -1,6 +1,6 @@
 shader_type spatial;
 // Funken: helle Striche, die im Flug verglühen.
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, fog_disabled, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 varying vec4 tone;
 void vertex() { tone = COLOR; }
 void fragment() {

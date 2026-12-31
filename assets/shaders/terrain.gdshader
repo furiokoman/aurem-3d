@@ -18,6 +18,7 @@ const int SCARS = 24;
 global uniform float clock;
 uniform vec4 scar[SCARS];       // Ort, Radius
 uniform vec4 scar_hot[SCARS];   // Farbe der Glut, w = Zeitpunkt
+uniform vec4 scar_end[SCARS];   // Furche: bis wohin
 uniform int scars = 0;
 
 varying vec3 wp;
@@ -88,14 +89,16 @@ void fragment() {
 		glow = spark.rgb * vein * 1.6;
 		// Narben
 		for (int i = 0; i < scars; i++) {
-			vec3 q = wp - scar[i].xyz;
+			vec3 run = scar_end[i].xyz - scar[i].xyz;
+			float along = clamp(dot(wp - scar[i].xyz, run) / max(dot(run, run), 0.0001), 0.0, 1.0);
+			vec3 q = wp - scar[i].xyz - run * along;
 			float r = scar[i].w;
 			if (abs(q.x) > r * 2.1 || abs(q.z) > r * 2.1 || abs(q.y) > 0.6) {
 				continue;
 			}
 			float l = length(q.xz) / r;
 			float ang = atan(q.z, q.x);
-			float ragged = l + (h.g - 0.5) * 0.45;
+			float ragged = l + (h.g - 0.5) * 0.8 + (g.r - 0.5) * 0.5 + (texture(grain, wp.xz * 0.7).b - 0.5) * 0.35;
 			float pit = 1.0 - smoothstep(0.35, 0.85, ragged);
 			float rim = smoothstep(0.45, 0.75, ragged) * (1.0 - smoothstep(0.8, 1.15, ragged));
 			// Risse strahlen nach außen
@@ -108,12 +111,12 @@ void fragment() {
 			tilt = mix(tilt, e.rg * 2.0 - 1.0, pit * 0.8);
 			c *= 1.0 - 0.75 * (1.0 - smoothstep(0.5, 1.7, ragged)) * (0.45 + 0.55 * h.r);
 			c *= 1.0 - crack * 0.9;
-			c += c * rim * 0.5;
+			c += c * rim * 0.22 * h.r;
 			rough = mix(rough, 0.95, pit);
 			// Krater: die Wand neigt sich nach innen, der Wall nach außen.
 			vec2 out2 = q.xz / max(length(q.xz), 0.01);
-			float slope = (smoothstep(0.2, 0.55, l) * (1.0 - smoothstep(0.55, 0.8, l)) * 1.0 - smoothstep(0.75, 0.95, l) * (1.0 - smoothstep(0.95, 1.25, l)) * 0.7);
-			tilt += vec2(-out2.x, out2.y) * slope * 1.0;
+			float slope = smoothstep(0.1, 0.5, ragged) * (1.0 - smoothstep(0.5, 0.85, ragged)) - smoothstep(0.7, 0.95, ragged) * (1.0 - smoothstep(0.95, 1.4, ragged)) * 0.6;
+			tilt += vec2(-out2.x, out2.y) * slope * (0.35 + 0.9 * h.r);
 			glow += lin(scar_hot[i].rgb) * hot * (crack * 5.0 + pit * smoothstep(0.5, 0.95, h.b) * 2.0);
 		}
 		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(tilt.x, 1.0, -tilt.y)), 0.0)).xyz);

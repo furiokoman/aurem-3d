@@ -6,6 +6,9 @@ uniform sampler2D puffs : filter_linear_mipmap, repeat_disable;
 uniform vec4 lit : source_color = vec4(1.0, 0.9, 0.8, 1.0);
 uniform vec4 dark : source_color = vec4(0.3, 0.3, 0.35, 1.0);
 uniform float hot = 0.0;          // Glut im Inneren, solange er jung ist
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+#endif
 global uniform float night;
 varying vec4 tone;
 varying flat vec2 cell;
@@ -26,9 +29,15 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(puffs, cell + UV * 0.5);
-	float l = t.r;
+	float l = mix(0.5, texture(puffs, cell + UV * 0.5, 3.0).r, 0.75) + (t.r - 0.5) * 0.14;
 	vec3 c = tone.rgb * tone.rgb * mix(dark.rgb, lit.rgb, l * l) * 1.7 * (1.0 - night * 0.8);
 	float h = hot * max(0.0, 1.0 - age * 3.2) * smoothstep(0.35, 0.8, t.a) * (1.3 - l);
 	ALBEDO = c + vec3(3.2, 0.95, 0.16) * h * h * 2.0;
-	ALPHA = clamp(t.a * tone.a, 0.0, 1.0);
+	float al = t.a * tone.a;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+	vec4 w = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+	al *= clamp((VERTEX.z - w.z / w.w) * 1.1, 0.0, 1.0);
+#endif
+	al *= clamp((-VERTEX.z - 0.5) * 0.7, 0.0, 1.0);
+	ALPHA = clamp(al, 0.0, 1.0);
 }

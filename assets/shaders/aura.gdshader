@@ -1,6 +1,6 @@
 shader_type spatial;
 // Aura: eine Hülle aus Licht, nur am Rand hell, mit steigenden Schlieren.
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_back;
+render_mode unshaded, fog_disabled, blend_add, depth_draw_never, shadows_disabled, cull_back;
 
 uniform vec4 color : source_color = vec4(1.0);
 uniform float strength = 0.6;
@@ -28,6 +28,6 @@ void fragment() {
 	float rim = pow(e, 1.6) * (1.0 - smoothstep(0.55, 0.98, e)) * 1.7;
 	float a = atan(lp.x, lp.z);
 	float n = noise(vec2(a * 2.5, lp.y * 1.6 - TIME * 2.2)) * 0.6 + noise(vec2(a * 6.0, lp.y * 3.5 - TIME * 4.0)) * 0.4;
-	ALBEDO = color.rgb;
+	ALBEDO = mix(color.rgb, vec3(1.0), pow(n, 6.0)) * (1.4 + 2.2 * smoothstep(0.5, 0.85, n));
 	ALPHA = clamp((rim * 1.5 + 0.05) * (0.45 + 0.9 * smoothstep(0.35, 0.75, n)) * strength * smoothstep(-1.0, -0.4, lp.y) * (1.0 - smoothstep(0.35, 1.0, lp.y)), 0.0, 1.0);
 }

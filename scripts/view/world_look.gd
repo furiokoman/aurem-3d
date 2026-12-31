@@ -271,6 +271,7 @@ func build(stage: Node2D, art: RegionArt) -> void:
 	_warped = stage._warped
 	_layered = stage._layered
 	_scars.clear()
+	_scar_end.clear()
 	_scar_hot.clear()
 	ruins.clear()
 	clock = 0.0
@@ -454,6 +455,7 @@ const SCARS := 24
 var _scars: Array[Vector4] = []
 var _scar_hot: Array[Vector4] = []
 var _scar_i := 0
+var _scar_end: Array[Vector4] = []
 
 
 ## Ein Krater mit Rissen: Ort in m, Radius, Farbe der Glut.
@@ -461,7 +463,7 @@ func scar(at: Vector3, r: float, c: Color) -> void:
 	# Dicht daneben gibt es schon einen: der wächst.
 	for i in _scars.size():
 		var o := _scars[i]
-		if Vector3(o.x, o.y, o.z).distance_to(at) < maxf(o.w, r) * 0.45:
+		if _scar_end[i] == Vector4(o.x, o.y, o.z, 0) and Vector3(o.x, o.y, o.z).distance_to(at) < maxf(o.w, r) * 0.45:
 			o.w = minf(maxf(o.w, r) * 1.08, 5.0)
 			_scars[i] = o
 			_scar_hot[i] = Vector4(c.r, c.g, c.b, clock)
@@ -472,10 +474,44 @@ func scar(at: Vector3, r: float, c: Color) -> void:
 	if _scars.size() < (SCARS if fine else 8):
 		_scars.append(v)
 		_scar_hot.append(h)
+		_scar_end.append(Vector4(at.x, at.y, at.z, 0))
+		_scar_i = _scars.size() - 1
 	else:
 		_scar_i = (_scar_i + 1) % _scars.size()
 		_scars[_scar_i] = v
 		_scar_hot[_scar_i] = h
+		_scar_end[_scar_i] = Vector4(at.x, at.y, at.z, 0)
+	_scars_up()
+
+
+## Eine Furche ziehen: `run` merkt sich, an welcher gerade gezogen wird.
+func drag(run: Dictionary, at: Vector3, r: float, c: Color) -> void:
+	var i: int = run.get("i", -1)
+	if i >= 0 and i < _scars.size() and _scars[i].x == run.x and _scar_hot[i].w == run.t:
+		var from := Vector3(run.x, run.y, run.z)
+		if absf(at.y - from.y) < 0.05 and from.distance_to(at) < 9.0:
+			_scar_end[i] = Vector4(at.x, at.y, at.z, 0)
+			_scars_up()
+			return
+		at = at if absf(at.y - from.y) >= 0.05 else Vector3(_scar_end[i].x, at.y, _scar_end[i].z)
+	at.x += 0.0001 * randf()
+	var v := Vector4(at.x, at.y, at.z, r)
+	var h := Vector4(c.r, c.g, c.b, clock)
+	if _scars.size() < (SCARS if fine else 8):
+		_scars.append(v)
+		_scar_hot.append(h)
+		_scar_end.append(Vector4(at.x, at.y, at.z, 0))
+		_scar_i = _scars.size() - 1
+	else:
+		_scar_i = (_scar_i + 1) % _scars.size()
+		_scars[_scar_i] = v
+		_scar_hot[_scar_i] = h
+		_scar_end[_scar_i] = Vector4(at.x, at.y, at.z, 0)
+	run.i = _scar_i
+	run.x = _scars[_scar_i].x
+	run.y = at.y
+	run.z = at.z
+	run.t = _scar_hot[_scar_i].w
 	_scars_up()
 
 
@@ -491,6 +527,9 @@ func _scar_up(m: ShaderMaterial) -> void:
 		var b := PackedVector4Array(_scar_hot)
 		a.resize(SCARS)
 		b.resize(SCARS)
+		var e := PackedVector4Array(_scar_end)
+		e.resize(SCARS)
+		m.set_shader_parameter("scar_end", e)
 		m.set_shader_parameter("scar", a)
 		m.set_shader_parameter("scar_hot", b)
 

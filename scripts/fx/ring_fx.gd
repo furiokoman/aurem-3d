@@ -25,7 +25,7 @@ func _draw() -> void:
 	var r := radius * (0.3 + 0.7 * (1.0 - pow(1.0 - k, 3.0)))
 	var a := (1.0 - k) * (0.4 if Settings.reduce_flashes else 1.0)
 	if View.drawing == self:
-		Shots.shock(sketch, r, a, color, thick)
+		Shots.shock(self, radius, color, thick)
 		return
 	Ink.disc(self, Vector2.ZERO, r, Color(color, 0.18 * a))
 	pen_arc(Vector2.ZERO, r, 0, TAU, 48, Color(color, 0.9 * a), (14.0 if thick else 6.0) * a + 2.0)

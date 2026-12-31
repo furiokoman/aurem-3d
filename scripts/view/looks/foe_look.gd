@@ -877,6 +877,7 @@ func _strike(delta: float, v: Vector3) -> void:
 			take(_move(lerpf(_k, k, i / 5.0)))
 			trail.add(low.global_position, tip.global_position, delta * (1.0 - i / 5.0))
 		_k = k
+		trail.bite(0.3 * u, Basis(Vector3.UP, yaw) * Vector3(0, 0.5, -2.2))
 	else:
 		blend(_move(1.0), 18.0, delta)
 

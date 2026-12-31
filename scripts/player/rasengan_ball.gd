@@ -343,11 +343,9 @@ func _draw() -> void:
 			ranks[el] = _rank(el)
 		var way := Vector3(dir.x, dir.y, 0)
 		var a := clampf((_max_time() - _t) / 0.15, 0.0, 1.0)
-		Shots.whirl(sketch, Vector3.ZERO, way, radius, _color, elements, ranks, _t * (30.0 if _grind <= 0.0 else 42.0), _t, a)
-		if _grind > 0.0:
-			for i in 8:
-				var out := (Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) - way * 0.8).normalized()
-				sketch.rod3(way * radius * 0.9, way * radius * 0.9 + out * randf_range(radius * 0.5, radius * 1.5), 1.2, _color.lightened(0.6))
+		Comet.whirl(self, radius * Sketch.S, _color, elements)
+		for el: String in elements:
+			Shots.element(sketch, Vector3.ZERO, way, el, ranks[el], radius, _t * 30.0, _t, a * 0.6)
 		return
 	var r := radius
 	var c := _color

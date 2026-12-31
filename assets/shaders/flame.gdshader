@@ -1,6 +1,9 @@
 shader_type spatial;
 // Flammenzungen als Partikel.
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, fog_disabled, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+#endif
 uniform sampler2D grain_tex : filter_linear_mipmap, repeat_enable;
 varying vec4 tone;
 varying float age;
@@ -23,4 +26,8 @@ void fragment() {
 	vec3 c = mix(tone.rgb * tone.rgb * 0.7, tone.rgb, smoothstep(0.1, 0.5, f));
 	ALBEDO = mix(c, vec3(1.0, 0.92, 0.7), smoothstep(0.45, 0.9, f)) * 2.6;
 	ALPHA = a * tone.a * (1.0 - age * age);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+	vec4 w = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+	ALPHA *= clamp((VERTEX.z - w.z / w.w) * 2.0, 0.0, 1.0);
+#endif
 }

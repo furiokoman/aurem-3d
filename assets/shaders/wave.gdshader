@@ -1,6 +1,6 @@
 shader_type spatial;
 // Welle am Boden: ein Ring, der nach außen läuft und hinter sich ausfranst.
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, fog_disabled, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 uniform sampler2D grain_tex : filter_linear_mipmap, repeat_enable;
 uniform vec4 color : source_color = vec4(1.0);
 uniform float k = 0.0;

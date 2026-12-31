@@ -114,5 +114,7 @@ void scorch(vec3 rest, vec2 uv, float loose, inout vec3 c, inout float rough, in
 	c = mix(c, char_color, clamp(soot * (0.35 + 0.75 * g.g) - 0.08, 0.0, 0.9));
 	c *= 1.0 - crack * 0.85;
 	rough = mix(rough, 1.0, soot);
-	glow += vec3(1.0, 0.26, 0.05) * hot * hot * (crack * 3.0 + smoothstep(0.55, 0.9, g.b) * 1.2);
+	// Glut nur in den Rissen; an losen Stücken verlischt sie im Flug.
+	float cool = loose > 0.0 ? exp(-loose * 2.2) * 0.35 : 1.0;
+	glow += vec3(1.0, 0.24, 0.04) * hot * hot * crack * (0.4 + g.b) * 1.8 * cool;
 }

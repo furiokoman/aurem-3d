@@ -7,6 +7,19 @@ const UP := Vector3(0, -1, 0)
 const ACROSS := Vector3(0, 0, 1)
 
 
+const S := Sketch.S
+
+
+static func _at(n: Node2D) -> Vector3:
+	return Vector3(n.global_position.x * S, -n.global_position.y * S, n.depth * S)
+
+
+## Wohin ein Strahl zeigt, der mit seinem Knoten gedreht ist.
+static func _way(n: Node2D, side: float) -> Vector3:
+	var a := Vector2.from_angle(n.rotation) * signf(side)
+	return Vector3(n.lane.x * a.x, -a.y, n.lane.y * a.x).normalized()
+
+
 static func _v(d: Vector2) -> Vector3:
 	return Vector3(d.x, d.y, 0)
 
@@ -60,30 +73,6 @@ static func getsuga(sk: Sketch, at: Vector3, fwd: Vector3, size: float, tier: in
 		var k := fmod(t * 3.0 + i * 0.29, 1.0)
 		var p := at + (UP * sin(i * 2.4) + ACROSS * cos(i * 1.7)) * h * 0.6 - fwd * k * 80.0 * size
 		sk.ball3(p, Vector3.ONE * (1.0 - k) * 3.6 * size, Color(rim.lightened(0.3), (1.0 - k) * fade))
-
-
-## Mahlstrom: ein wirbelnder Ball mit dunklem Kern.
-static func whirl(sk: Sketch, at: Vector3, fwd: Vector3, r: float, c: Color, elements: Array, ranks: Dictionary, spin: float, t: float, fade: float) -> void:
-	sk.glow3(at, r * 2.6, Color(c, 0.55 * fade))
-	sk.ball3(at, Vector3.ONE * r * 1.12, Color(c, 0.2 * fade))
-	sk.ball3(at, Vector3.ONE * r * 0.86, Color(c.darkened(0.45), 0.55 * fade))
-	sk.ball3(at, Vector3.ONE * r * 0.42, Color(c.lightened(0.75), 0.95 * fade))
-	# Bahnen aus Luft, die sich in alle Richtungen um den Kern winden.
-	for i in 7:
-		var sc := c.lightened(0.2 if i % 2 == 0 else 0.55)
-		if elements.size() >= 2:
-			sc = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color
-		var axis := Vector3(sin(i * 2.1), cos(i * 1.3), sin(i * 0.9 + 1.0)).normalized()
-		var u := axis.cross(Vector3(0.3, 0.8, 0.52)).normalized()
-		var v := axis.cross(u)
-		var a := spin * (0.5 if i % 2 == 0 else -0.6) + i
-		for k in 7:
-			var q := k / 7.0
-			var p := (u * cos(a + q * 2.6) + v * sin(a + q * 2.6)) * r * lerpf(1.08, 0.82, q)
-			var p2 := (u * cos(a + (q + 0.143) * 2.6) + v * sin(a + (q + 0.143) * 2.6)) * r * lerpf(1.08, 0.82, q + 0.143)
-			sk.rod3(at + p, at + p2, maxf(1.2, r * 0.075 * (1.0 - q * 0.8)), Color(sc, (0.95 - 0.5 * q) * fade))
-	for el: String in elements:
-		element(sk, at, fwd, el, int(ranks.get(el, 1)), r, spin, t, fade)
 
 
 static func element(sk: Sketch, at: Vector3, fwd: Vector3, el: String, stage: int, r: float, spin: float, t: float, fade: float) -> void:
@@ -164,80 +153,24 @@ static func element(sk: Sketch, at: Vector3, fwd: Vector3, el: String, stage: in
 					sk.ball3(at + (up * cos(a) + side * sin(a)) * r * 1.8, Vector3.ONE * s * 0.6, Color(ec.lightened(0.15), fade))
 
 
-static func _sun(sk: Sketch, at: Vector3, fwd: Vector3, r: float, n: int, spin: float, col: Color, core: Color, a: float) -> void:
-	var side := ACROSS
-	var up := side.cross(fwd).normalized()
-	sk.glow3(at, r * 3.0, Color(col, 0.75 * a))
-	sk.ball3(at, Vector3.ONE * r, Color(col, 0.75 * a))
-	sk.ball3(at, Vector3.ONE * r * 0.62, Color(core, 0.95 * a))
-	for i in n:
-		var t := spin + i * TAU / n
-		var out := up * cos(t) + side * sin(t)
-		var on := side * cos(t) - up * sin(t)
-		var l := r * (1.7 if i % 2 == 0 else 1.35)
-		sk.tri3(at + out * r * 0.8 - on * r * 0.16, at + out * l, at + out * r * 0.8 + on * r * 0.16, 1.5, Color(col, 0.85 * a))
-
-
 ## Sonnenlanze.
-static func beam(sk: Sketch, b: Node2D) -> void:
-	var k: float = 0.0 if b.hold else b._t / b.life
-	var a := 1.0 - k * k
-	var h: float = b.height * (1.0 - 0.6 * k)
-	if b.hold:
-		h *= 1.0 + 0.06 * sin(b._anim * 38.0)
-	var tier: int = b.tier
-	var ball := h * 0.62 * (1.0 + 0.2 * tier)
-	var start := clampf(ball - 40.0, 0.0, b.length * 0.5)
-	var f := Vector3(b.facing, 0, 0)
-	var from := f * start
-	var end: Vector3 = f * b.length
-	var glow: float = [1.5, 1.9, 2.3, 2.7][clampi(tier, 0, 3)]
-	sk.rod3(from, end, h * glow * 0.5, Color(b.color, 0.16 * a))
-	sk.rod3(from, end, h * 0.5, Color(b.color, 0.6 * a))
-	sk.rod3(from, end, h * 0.24, Color(b.core, a))
-	sk.seed3(end, f, h * 1.9, h * 0.62, Color(b.color, 0.6 * a))
-	sk.seed3(end, f, h * 1.4, h * 0.3, Color(b.core, a))
-	sk.glow3(end, h * 2.6, Color(b.color, 0.6 * a))
-	for i in int(b.length / 170.0):
-		sk.glow3(from + f * (i + 0.5) * 170.0, h * 1.9, Color(b.color, 0.3 * a))
-	_sun(sk, from, f, ball * 0.85, 10 + 2 * tier, b._anim * 2.0, b.color, b.core, a)
-	# Spiralen aus Licht um den Schaft
-	for s in 2 + tier:
-		var last := Vector3.ZERO
-		for i in 26:
-			var q := i / 25.0
-			var t: float = q * b.length / 90.0 - b._anim * 16.0 + s * TAU / (2 + tier)
-			var p := from.lerp(end, q) + (UP * cos(t) + ACROSS * sin(t)) * h * 0.62
-			if i > 0:
-				sk.rod3(last, p, 1.8 + 0.4 * tier, Color(b.color.lightened(0.45), 0.75 * a))
-			last = p
-	if tier >= 1:
-		var gap := maxf(160.0, h * 1.9)
-		var shift := fmod(b._anim * 900.0, gap)
-		for i in mini(int((b.length - start) / gap) + 1, 14):
-			var x := start + i * gap + shift
-			if x < b.length:
-				sk.arc3(f * x, UP, ACROSS, h * 0.85, 0.0, TAU, 3.0, Color(b.core, 0.7 * a), 14)
-	if tier >= 2:
-		var seg := maxf(90.0, h * 0.8)
-		for i in mini(int((b.length - start) / seg), 24):
-			var x := start + (i + 0.5) * seg
-			for s in 3:
-				var t := i * 0.9 + s * TAU / 3.0
-				var out := UP * cos(t) + ACROSS * sin(t)
-				var ln := h * (0.4 + 0.25 * sin(b._anim * 9.0 + i * 1.9 + s))
-				sk.tri3(f * (x - seg * 0.16) + out * h * 0.5, f * (x + seg * 0.3) + out * (h * 0.5 + ln), f * (x + seg * 0.16) + out * h * 0.5, 1.5, Color(b.color.lightened(0.3), 0.75 * a))
+static func beam(_sk: Sketch, b: Node2D) -> void:
+	if not b.has_meta("comet"):
+		Comet.ignite(_at(b), _way(b, b.facing), b.height * S, b.color)
+	Comet.lance(b, b.height * S, b.length * S, b.color, b.core, b.tier, func() -> Array:
+		var k: float = 0.0 if b.hold else b._t / b.life
+		return [b.height * S * (1.0 - 0.6 * k), 1.0 - k * k, b.length * S, _way(b, b.facing)])
 
 
-## Druckwelle: eine Kugel, ein Ring am Boden und einer zum Betrachter.
-static func shock(sk: Sketch, r: float, a: float, c: Color, thick: bool) -> void:
-	var w := (6.0 if thick else 3.0) * a + 1.0
-	sk.ball3(Vector3.ZERO, Vector3.ONE * r, Color(c, 0.13 * a))
-	sk.glow3(Vector3.ZERO, r * 1.35, Color(c, 0.5 * a))
-	sk.arc3(Vector3.ZERO, Vector3.RIGHT, ACROSS, r, 0.0, TAU, w, Color(c, 0.9 * a), 30)
-	sk.arc3(Vector3.ZERO, Vector3.RIGHT, ACROSS, r * 0.8, 0.0, TAU, 1.2, Color(1, 1, 1, 0.6 * a), 26)
-	var ax := sk.eye_axes()
-	sk.arc3(Vector3.ZERO, ax[0], ax[1], r, 0.0, TAU, w * 0.55, Color(c, 0.7 * a), 30)
+## Druckwelle: der Knoten sagt nur wo, wie weit und welche Farbe.
+static func shock(n: Node2D, r: float, c: Color, thick: bool) -> void:
+	if n.has_meta("boom"):
+		return
+	n.set_meta("boom", true)
+	if thick:
+		Blast.will(_at(n), r * S, c)
+	else:
+		Blast.boom(_at(n), r * S, c)
 
 
 static func patch(sk: Sketch, p: Node2D) -> void:
@@ -288,28 +221,14 @@ static func own(sk: Sketch, p: Node2D) -> void:
 	match p.style:
 		"getsuga":
 			var cols: Array = MasteryData.getsuga_colors(p.tier, p.bankai)
-			var rim: Color = cols[0]
-			var inside: Color = cols[1]
-			if p.owner_color.a > 0.0:
-				rim = p.owner_color
-				inside = inside.lerp(p.owner_color, 0.25)
-			getsuga(sk, Vector3.ZERO, fwd, p.size_scale, p.tier, rim, inside, fade, t)
+			var rim: Color = p.owner_color if p.owner_color.a > 0.0 else cols[0]
+			Comet.rift(p, MasteryData.GETSUGA_BASE_HALF_HEIGHT * S * p.size_scale, [0.95] if p.tier != 1 else [0.8, -0.8], rim, cols[1], 1.0 + 0.12 * p.tier, p.bankai)
 		"sword_wave":
-			cut(sk, Vector3.ZERO, fwd, 42.0, 4.5, 1.15, c, Color.WHITE, fade)
-			cut(sk, -fwd * 16.0, fwd, 32.0, 2.5, 1.15, c, c, 0.5 * fade)
+			Comet.rift(p, 0.84, [1.15], c, c.lightened(0.3), 0.75)
 		"bankai_wave":
-			sk.glow3(Vector3.ZERO, 90.0, Color(c, 0.6 * fade))
-			for i in 7:
-				var k := i - 3
-				var at := -fwd * absf(k) * 11.0 + fwd * 8.0 + ACROSS * k * 13.0 + UP * (k * 7.0 + sin(t * 30.0 + i) * 2.0)
-				sk.rod3(at, at - fwd * 40.0, 3.5, Color(c, 0.35 * fade))
-				sk.seed3(at, fwd, 17.0, 5.5, Color(c, fade))
-				sk.seed3(at + fwd * 3.0, fwd, 10.0, 3.6, Color(1.0, 0.85, 0.5, fade))
+			Comet.rift(p, 0.95, [1.15, 0.45], c, Color(0.2, 0.06, 0.02), 0.9, true)
 		"air_ball":
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 26.0, Color(c, 0.2 * fade))
-			sk.glow3(Vector3.ZERO, 56.0, Color(c, 0.4 * fade))
-			for i in 4:
-				sk.arc3(fwd * (i - 1.5) * 9.0, UP, ACROSS, 26.0 - absf(i - 1.5) * 6.0, t * 14.0 + i * 2.1, t * 14.0 + i * 2.1 + 4.0, 1.8, Color(1, 1, 1, 0.85 * fade), 10)
+			Comet.air_ball(p, 0.55, c)
 		"shadow":
 			for i in 3:
 				var o := -fwd * i * 18.0
@@ -320,40 +239,11 @@ static func own(sk: Sketch, p: Node2D) -> void:
 			sk.rod3(fwd * 6.0 + UP * 8.0, fwd * 50.0 + UP * 14.0, 2.0, Color(c, fade))
 			sk.glow3(Vector3.ZERO, 70.0, Color(c, 0.4 * fade))
 		"tide_wave":
-			surge(sk, fwd, 190.0, 95.0, c, t, fade)
+			Comet.surge(p, 3.4, 5.0 if not Deep.flat else 1.9, Color(0.1, 0.45, 0.9))
 		"ki":
-			sk.glow3(Vector3.ZERO, 44.0, Color(c, 0.8 * fade))
-			sk.seed3(-fwd * 22.0, fwd, 30.0, 4.0, Color(c, 0.4))
-			sk.seed3(Vector3.ZERO, fwd, 18.0, 6.5, Color(c, 0.85))
-			sk.seed3(fwd * 2.0, fwd, 12.0, 3.4, Color(1, 1, 1))
+			Comet.ball(p, 0.16, c, 0.45, false, 2.8)
 		_:
-			sk.glow3(Vector3.ZERO, 40.0, Color(c, 0.7))
-			sk.seed3(-fwd * 14.0, fwd, 20.0, 5.0, Color(c, 0.4))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 10.0, Color(c, 0.5))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 6.0, Color(1, 1, 1))
-
-
-## Eine Wasserwand, die sich nach vorn überschlägt. `half` = halbe Breite.
-static func surge(sk: Sketch, fwd: Vector3, high: float, half: float, c: Color, t: float, fade: float) -> void:
-	const N := 9
-	var foot := UP * -70.0 * (high / 190.0)
-	var last := []
-	for i in N + 1:
-		var z := lerpf(-half, half, float(i) / N)
-		var h := high * (0.86 + 0.1 * sin(t * 9.0 + i * 1.3)) * (1.0 - 0.25 * pow(absf(z) / half, 3.0))
-		var m := high / 190.0
-		var row := [foot - fwd * 90.0 * m, foot - fwd * 30.0 * m + UP * h * 0.35, foot + fwd * 14.0 * m + UP * h * 0.8, foot + fwd * 46.0 * m + UP * h, foot + fwd * 70.0 * m + UP * h * 0.86]
-		for k in row.size():
-			row[k] += ACROSS * z
-		if i > 0:
-			for k in row.size() - 1:
-				var col := Color(c.lightened(0.12 * k), (0.5 + 0.07 * k) * fade)
-				sk.tri3(last[k], last[k + 1], row[k + 1], 5.0, col)
-				sk.tri3(last[k], row[k + 1], row[k], 5.0, col)
-			sk.rod3(last[3], row[3], 5.0 * m + 1.0, Color(0.92, 0.98, 1.0, 0.95 * fade))
-			sk.rod3(last[4], row[4], 3.5 * m + 1.0, Color(0.92, 0.98, 1.0, 0.9 * fade))
-		sk.ball3(row[4] + UP * -12.0 * absf(sin(t * 8.0 + i)), Vector3.ONE * 5.0 * m, Color(1, 1, 1, 0.8 * fade))
-		last = row
+			Comet.ball(p, 0.14, c, 0.3, false, 1.8)
 
 
 ## Geschosse der Gegner (enemy_projectile.gd). Kugeln, Bomben, Geister und die
@@ -364,46 +254,38 @@ static func foe(sk: Sketch, p: Node2D) -> bool:
 	var d := signf(p.velocity.x) if p.velocity.x != 0.0 else 1.0
 	var fwd := _v(p.velocity.normalized()) if p.velocity != Vector2.ZERO else Vector3(d, 0, 0)
 	var k: float = p.scale_k
+	if p.reflected and p.has_meta("comet") and not p.has_meta("turned"):
+		p.set_meta("turned", true)
+		if is_instance_valid(p.get_meta("comet")):
+			p.get_meta("comet").let_go()
 	match p.style:
 		"orb":
-			var c := Color(0.95, 0.25, 0.5) * tint
-			sk.glow3(Vector3.ZERO, 44.0, Color(c, 0.8))
-			sk.seed3(-fwd * 16.0, fwd, 22.0, 6.0, Color(c, 0.4))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 10.0, c)
-			sk.ball3(fwd * 3.0, Vector3.ONE * 8.0, Color(1, 0.88, 0.9))
+			Comet.ball(p, 0.24, Color(1.0, 0.2, 0.45) * tint, 0.5)
+			return true
 		"ray":
-			var c := Color(1.0, 0.8, 0.3) * tint
-			sk.glow3(Vector3.ZERO, 50.0, Color(c, 0.6))
-			sk.seed3(-fwd * 15.0, fwd, 42.0, 7.0, Color(c, 0.4))
-			sk.seed3(-fwd * 6.0, fwd, 28.0, 4.0, c)
-			sk.seed3(Vector3.ZERO, fwd, 18.0, 2.4, Color(1, 1, 0.92))
+			Comet.ball(p, 0.15, Color(1.0, 0.8, 0.3) * tint, 0.4, false, 3.4)
+			return true
 		"rift":
-			cut(sk, Vector3.ZERO, fwd, 58.0, 11.0, 0.95, Color(1.0, 0.35, 0.4) * tint, Color(0.65, 0.4, 1.0) * tint, 1.0)
+			Comet.rift(p, 1.16, [0.95], Color(1.0, 0.25, 0.35) * tint, Color(0.18, 0.03, 0.2), 1.0)
+			return true
 		"crescent":
-			cut(sk, Vector3.ZERO, fwd, 46.0 * k, 8.0 * k, 1.1, Color(0.6, 0.75, 1.0) * tint, Color.WHITE, 1.0)
+			Comet.rift(p, 0.95 * k, [1.1], Color(0.55, 0.7, 1.0) * tint, Color(0.75, 0.85, 1.0), 0.9)
+			return true
 		"whirl":
-			whirl(sk, Vector3.ZERO, fwd, 25.0, Color(1.0, 0.35, 0.4) * tint, [], {}, -t * 30.0, t, 1.0)
+			Comet.whirl(p, 0.5, Color(1.0, 0.3, 0.4) * tint, [])
+			return true
 		"cero":
-			var c := Color(0.95, 0.15, 0.3) * tint
-			var r := 32.0 * (1.0 + sin(t * 25.0) * 0.08)
-			sk.glow3(Vector3.ZERO, 120.0, Color(c, 0.8))
-			sk.seed3(-fwd * 34.0, fwd, 62.0, 20.0, Color(c, 0.35))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * r, Color(c, 0.6))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 18.0, Color(1, 0.85, 0.9))
-			for i in 3:
-				sk.arc3(Vector3.ZERO, fwd, (UP * cos(i * 1.05) + ACROSS * sin(i * 1.05)), r * 1.1, t * 20.0 + i, t * 20.0 + i + 2.4, 1.6, Color(1.0, 0.7, 0.8, 0.9), 9)
+			Comet.ball(p, 0.64, Color(0.95, 0.12, 0.3) * tint, 1.6)
+			return true
 		"big_bang":
-			var c := Color(0.4, 0.7, 1.0) * tint
-			var r := 26.0 * k * (1.0 + sin(t * 20.0) * 0.1)
-			sk.glow3(Vector3.ZERO, 96.0 * k, Color(c, 0.8))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * r * 1.4, Color(c, 0.2))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * r, Color(c, 0.65))
-			sk.ball3(Vector3.ZERO, Vector3.ONE * r * 0.55, Color.WHITE)
+			Comet.ball(p, 0.55 * k, Color(0.35, 0.65, 1.0) * tint, 1.4 * k)
+			return true
 		"fireball":
-			var c := Color(1.0, 0.45, 0.1) * tint
-			sk.ball3(Vector3.ZERO, Vector3.ONE * 26.0, Color(c, 0.85))
-			sk.ball3(fwd * 6.0, Vector3.ONE * 17.0, Color(1.0, 0.9, 0.5))
-			element(sk, Vector3.ZERO, fwd, "fire", 2, 27.0, 0.0, t, 1.0)
+			Comet.ball(p, 0.52, Color(1.0, 0.42, 0.1) * tint, 1.4, true)
+			return true
+		"tide":
+			Comet.surge(p, 1.5 * k, Deep.HALF * S + 0.8 if not Deep.flat else 1.2, Color(0.12, 0.42, 0.85) * tint)
+			return true
 		"fire":
 			flames(sk, Vector3.ZERO, Vector2(40, 34), 16, 34.0, t * 1.6, Color(1.0, 0.5, 0.12), clampf(p.lifetime - t, 0.0, 1.0))
 		"glass":
@@ -418,8 +300,6 @@ static func foe(sk: Sketch, p: Node2D) -> bool:
 		"splinter":
 			sk.seed3(Vector3.ZERO, fwd, 16.0, 4.0, Color(0.8, 0.95, 1.0) * tint)
 			sk.glow3(Vector3.ZERO, 22.0, Color(0.6, 0.85, 1.0, 0.6))
-		"tide":
-			surge(sk, Vector3(d, 0, 0), 62.0 * k * 1.1, Deep.HALF + 40.0 if not Deep.flat else 60.0, Color(0.25, 0.55, 1.0) * tint, t, 1.0)
 		"snare":
 			var fade := clampf(p.lifetime - t, 0.0, 1.0)
 			var q := clampf(t / maxf(p.arm, 0.01), 0.0, 1.0)
@@ -474,18 +354,7 @@ static func _pillar(sk: Sketch, p: Node2D, tint: Color) -> void:
 		sk.arc3(UP * 3.0, Vector3.RIGHT, ACROSS, 32.0 * k, 0, TAU, 2.5, Color(0.95, 0.65, 1.0, 0.4 + 0.6 * q), 22)
 		sk.rod3(Vector3.ZERO, UP * 340.0 * k, 30.0 * k * q, Color(0.6, 0.2, 1.0, 0.06 + 0.08 * q))
 		return
-	var age: float = t - p.arm
-	var fade := clampf((p.lifetime - t) / 0.25, 0.0, 1.0)
-	var h := UP * 340.0 * k * clampf(age / 0.12, 0.0, 1.0)
-	var c := Color(0.55, 0.2, 0.95) * tint
-	sk.rod3(Vector3.ZERO, h, 34.0 * k, Color(c, 0.25 * fade))
-	sk.rod3(Vector3.ZERO, h, 23.0 * k, Color(c, 0.6 * fade))
-	sk.rod3(Vector3.ZERO, h, 9.0 * k, Color(0.95, 0.85, 1.0, fade))
-	sk.glow3(h * 0.12, 110.0 * k, Color(c, 0.8 * fade))
-	sk.glow3(h * 0.6, 120.0 * k, Color(c, 0.4 * fade))
-	for i in 3:
-		var y := fmod(age * 1.8 + i * 0.33, 1.0)
-		sk.arc3(h * y, Vector3.RIGHT, ACROSS, (30.0 + 16.0 * y) * k, 0, TAU, 2.2, Color(1, 0.88, 1, 0.8 * fade * (1.0 - y)), 16)
+	Comet.column(p, 0.62 * k, 6.8 * k, Color(0.6, 0.22, 1.0) * tint)
 
 
 static func _foe_beam(sk: Sketch, p: Node2D) -> void:
@@ -497,14 +366,14 @@ static func _foe_beam(sk: Sketch, p: Node2D) -> void:
 		sk.ball3(Vector3.ZERO, Vector3.ONE * (10.0 + 22.0 * q), Color(1.0, 0.4, 0.5, 0.5 + 0.4 * q))
 		sk.glow3(Vector3.ZERO, 40.0 + 60.0 * q, Color(1.0, 0.3, 0.4, 0.8))
 		return
-	var fade := clampf((p.lifetime - p._t) / 0.2, 0.0, 1.0)
-	var pulse := 1.0 + sin(p._t * 40.0) * 0.12
-	sk.rod3(Vector3.ZERO, l, 34.0 * pulse, Color(0.95, 0.15, 0.3, 0.25 * fade))
-	sk.rod3(Vector3.ZERO, l, 22.0, Color(0.95, 0.2, 0.35, 0.65 * fade))
-	sk.rod3(Vector3.ZERO, l, 9.0, Color(1.0, 0.9, 0.95, fade))
-	sk.ball3(Vector3.ZERO, Vector3.ONE * 36.0 * pulse, Color(1.0, 0.75, 0.8, 0.9 * fade))
-	for i in 6:
-		sk.glow3(l * (i / 6.0), 95.0, Color(1.0, 0.25, 0.35, 0.45 * fade))
+	if not p.has_meta("comet"):
+		Comet.ignite(_at(p), _way(p, p.beam_dir), 0.8, Color(1.0, 0.2, 0.35))
+	Comet.lance(p, 0.9, l.length() * S, Color(1.0, 0.16, 0.32), Color(1.0, 0.85, 0.9), 1, func() -> Array:
+		return [0.95, clampf((p.lifetime - p._t) / 0.2, 0.0, 1.0), 20.0 * p.scale_k, _way(p, p.beam_dir)])
+
+
+static func _hands(sk: Sketch, at: Vector3) -> Vector3:
+	return sk.global_transform * (Vector3(at.x, -at.y, at.z) * S)
 
 
 ## Was sich vor den Händen sammelt, solange die Taste gehalten wird.
@@ -522,13 +391,7 @@ static func charge(sk: Sketch, p: Node2D) -> void:
 		var tier: int = p.puppet_kame_tier if p.puppet else s.kame_tier()
 		var cols: Array = MasteryData.kame_colors(tier)
 		col = cols[0]
-		var at := from + dir * (14.0 + r)
-		_sun(sk, at, dir, r * (1.0 + 0.08 * sin(t * 40.0)), 8 + 4 * tier, t * 1.5, col, cols[1], 0.95)
-		sk.seed3(at + dir * r, dir, r * 1.1, r * 0.3, Color(cols[1], 0.9))
-		for i in 8:
-			var out := Vector3(sin(i * 2.4 + t), cos(i * 1.7 + t), sin(i * 0.9 + t * 1.3)).normalized()
-			var far := r * 2.6 - fmod(t * 120.0 + i * 13.0, r * 1.2 + 6.0)
-			sk.rod3(at + out * far, at + out * (far - 9.0), 1.2, Color(col.lightened(0.4), 0.85))
+		Comet.gather(p, _hands(sk, from + dir * (14.0 + r)), r * S * 1.1, col, cols[1], s.charge_power(), 0.0)
 		guide = 14.0 + r * 2.0 + 30.0
 	else:
 		if s.charge_t < 0.1:
@@ -540,7 +403,8 @@ static func charge(sk: Sketch, p: Node2D) -> void:
 			var tier: int = 0 if p.puppet else MasteryData.getsuga_tier(GameState.prof_level("getsuga"))
 			var cols: Array = MasteryData.getsuga_colors(tier, s.has_mode("bankai"))
 			col = cols[0]
-			getsuga(sk, from + dir * (34.0 + 26.0 * size), dir, size, mini(tier, 1), col, cols[1], full, t)
+			getsuga(sk, from + dir * (34.0 + 26.0 * size), dir, size * 0.8, mini(tier, 1), col, cols[1], full * 0.55, t)
+			Comet.gather(p, _hands(sk, from + dir * (34.0 + 26.0 * size)), 0.35 * size, col, cols[1], s.charge_power(), 2.0)
 			guide = 80.0 + 26.0 * size
 		else:
 			var r := MasteryData.RAS_RADIUS * size
@@ -549,7 +413,9 @@ static func charge(sk: Sketch, p: Node2D) -> void:
 			var ranks := {}
 			for e: String in elements:
 				ranks[e] = GameState.ras_element_rank(e)
-			whirl(sk, from + dir * (16.0 + r), dir, r, col, elements, ranks, t * 30.0, t, full)
+			Comet.gather(p, _hands(sk, from + dir * (16.0 + r)), r * S, col, Color.WHITE, s.charge_power(), 1.0)
+			for e: String in elements:
+				element(sk, from + dir * (16.0 + r), dir, e, int(ranks[e]), r, t * 30.0, t, full * 0.6)
 			guide = 40.0 + r * 2.0
 		shown = SkillData.TAP_TIME
 	if s.charge_t >= shown:

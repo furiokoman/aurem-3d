@@ -6,12 +6,14 @@ const LIFETIME := 0.22
 var _t := 0.0
 var _color := Color.WHITE
 var _size := 1.0
+var _dir := 0.0
 var _rays: Array[Vector2] = []  # x = angle, y = length factor
 
 
 func setup(direction: float, color: Color, size: float) -> void:
 	_color = color
 	_size = size
+	_dir = signf(direction)
 	z_index = 90
 	# Rays fan out mostly in the hit direction (direction = +1 right, -1 left).
 	var base := 0.0 if direction >= 0.0 else PI
@@ -27,6 +29,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if View.drawing == self:
+		if not has_meta("lit"):
+			set_meta("lit", true)
+			var l: Vector2 = lane
+			Blast.hit(Shots._at(self), Vector3(l.x * _dir, 0.35, l.y * _dir) if _dir != 0.0 else Vector3.ZERO, _color, _size)
+		return
 	var k := _t / LIFETIME
 	var a := (1.0 - k) * (0.4 if Settings.reduce_flashes else 1.0)
 	# Flash ring
