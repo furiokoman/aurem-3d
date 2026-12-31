@@ -444,7 +444,7 @@ func fall(w: Dictionary) -> void:
 
 ## Der Riss am Himmel. how: tall, hue.
 func tear(w: Dictionary) -> void:
-	var hue: Color = w.get("hue", Color(0.62, 0.30, 1.0))
+	var hue: Color = w.get("hue", Color(0.80, 0.42, 1.0))
 	if not _tears.has(hue):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://assets/shaders/tear.gdshader")

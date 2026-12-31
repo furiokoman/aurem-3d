@@ -12,10 +12,10 @@ const SKIES := ["roofs", "masts", "towers", "pines", "ruins"]
 ##   sun: Farbe, power: Stärke, from: woher, sky: Himmel (siehe sky.gdshader),
 ##   air: Farbe der Luft, fog: Dichte, far: Berge [unten, oben, Dunst, Höhe in m]
 const LIGHT := {
-	"roofs": {"sun": Color(1.0, 0.78, 0.58), "power": 3.4, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.34, 0.33, 0.40), "fog": 0.0048, "ambient": 1.5,
+	"roofs": {"sun": Color(1.0, 0.78, 0.58), "power": 3.4, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.34, 0.33, 0.40), "fog": 0.0048, "ambient": 1.9,
 		"sky": {"zenith": Color(0.20, 0.28, 0.44), "horizon": Color(0.82, 0.58, 0.44), "below": Color(0.14, 0.13, 0.16), "cloud_lit": Color(1.0, 0.70, 0.50), "cloud_dark": Color(0.24, 0.25, 0.33), "cover": 0.60, "disc": Color(1.0, 0.70, 0.42, 1.0), "disc_size": 0.028, "stars": 0.25},
 		"far": [Color(0.20, 0.16, 0.13), Color(0.32, 0.24, 0.22), Color(0.60, 0.32, 0.25), 58.0], "lamps": Color(1.0, 0.45, 0.15, 1.0)},
-	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.1,
+	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.4,
 		"sky": {"zenith": Color(0.28, 0.42, 0.56), "horizon": Color(0.76, 0.80, 0.80), "below": Color(0.22, 0.32, 0.36), "cloud_lit": Color(0.96, 0.93, 0.88), "cloud_dark": Color(0.40, 0.46, 0.52), "cover": 0.66, "disc": Color(1.0, 0.95, 0.85, 0.6), "disc_size": 0.022},
 		"far": [Color(0.24, 0.30, 0.22), Color(0.36, 0.37, 0.38), Color(0.66, 0.72, 0.75), 46.0]},
 	"towers": {"sun": Color(1.0, 0.86, 0.62), "power": 3.3, "from": Vector3(-0.55, 0.52, -0.5), "air": Color(0.80, 0.62, 0.42), "fog": 0.0055, "ambient": 1.0,

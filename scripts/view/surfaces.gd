@@ -25,6 +25,11 @@ static func start(size := 1024) -> void:
 		_raw[i] = im, NAMES.size())
 
 
+## Festhalten: ohne Besitzer wird das Bild gleich wieder freigegeben, und jeder
+## Shader sieht nur noch Weiß.
+static var _grain: Texture2D
+
+
 static func ready() -> void:
 	if _stack:
 		return
@@ -34,7 +39,8 @@ static func ready() -> void:
 	_stack.create_from_images(_raw)
 	_raw = []
 	RenderingServer.global_shader_parameter_set("surf", _stack.get_rid())
-	RenderingServer.global_shader_parameter_set("grain", (load("res://assets/surfaces/grain.png") as Texture2D).get_rid())
+	_grain = load("res://assets/surfaces/grain.png")
+	RenderingServer.global_shader_parameter_set("grain", _grain.get_rid())
 
 
 ## Woraus ist etwas in dieser Farbe wohl? (wie guess_kind in surface.gdshaderinc)

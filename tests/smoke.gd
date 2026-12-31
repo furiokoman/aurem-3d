@@ -253,7 +253,7 @@ func _play_goal(main: Node, pro: Node) -> void:
 			for e: Variant in foes:
 				if is_instance_valid(e) and e.ai != e.AI.DEAD:
 					x = e.global_position.x - 50.0 * signf(e.global_position.x - p.global_position.x)
-					if not Deep.flat:   # they come from all sides
+					if not load("res://scripts/deep/deep.gd").flat:   # they come from all sides
 						p.depth = move_toward(p.depth, e.depth, 25.0)
 					break
 			tap = ["attack", "attack", "attack", "skill_1"].pick_random()

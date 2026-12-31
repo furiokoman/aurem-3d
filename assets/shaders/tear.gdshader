@@ -7,10 +7,10 @@ global uniform float clock;
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	float n = texture(grain, vec2(p.y * 0.23, clock * 0.004)).r - 0.5;
-	float m = texture(grain, vec2(p.y * 0.9 + 0.3, clock * 0.011)).g - 0.5;
-	float mid = n * 0.55 + m * 0.10;
-	float wide = 0.30 * pow(max(1.0 - p.y * p.y, 0.0), 0.8) * (0.65 + (texture(grain, vec2(p.y * 0.6 + 0.7, 0.2)).b) * 0.7);
+	float n = texture(grain, vec2(p.y * 0.05, clock * 0.004)).r - 0.5;
+	float m = texture(grain, vec2(p.y * 0.16 + 0.3, clock * 0.011)).g - 0.5;
+	float mid = n * 0.55 + m * 0.22;
+	float wide = 0.30 * pow(max(1.0 - p.y * p.y, 0.0), 0.8) * (0.65 + (texture(grain, vec2(p.y * 0.09 + 0.7, 0.2)).b) * 0.7);
 	float d = abs(p.x - mid) - wide;
 	float in_ = 1.0 - smoothstep(-0.02, 0.0, d);
 	float rim = exp(-abs(d) * 26.0) * step(0.001, wide);

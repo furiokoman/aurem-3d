@@ -92,7 +92,7 @@ func closest(from: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := REACH * 1.3
 	for v: Node2D in _people:
-		var d: float = (v.spot() - from).length()
+		var d: float = (Vector3(v.position.x, v.position.y, v.depth) - from).length()
 		if d < best_d:
 			best_d = d
 			best = {"who": v.def, "at": v.global_position, "z": v.depth, "h": v.height(), "label": v.def.name}

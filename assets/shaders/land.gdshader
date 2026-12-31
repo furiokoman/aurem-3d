@@ -120,9 +120,9 @@ void fragment() {
 		r.c *= lin(cliff_tint);
 		// Schichten, Rinnen, die das Wasser gezogen hat, helle Bruchkanten
 		float bands = texture(grain, vec2(wp.y * 0.11 + g.g * 0.12, 0.3)).r;
-		r.c *= mix(1.0, 0.55 + 0.9 * bands, strata);
+		r.c *= mix(1.0, 0.78 + 0.95 * bands, strata);
 		float runs = texture(grain, vec2((wp.x + wp.z) * 0.12, wp.y * 0.012)).g;
-		r.c *= 0.72 + 0.5 * runs;
+		r.c *= 0.86 + 0.6 * runs;
 		c = r.c;
 		rough = r.rough;
 		ao = r.ao;
@@ -132,7 +132,7 @@ void fragment() {
 	if (steep < 0.996) {
 		vec2 uv = wp.xz * scale;
 		Layer s = look(uv, soil, far);
-		s.c *= lin(soil_tint) * (0.70 + 0.6 * g.g);
+		s.c *= lin(soil_tint) * (0.90 + 0.7 * g.g);
 		float track = COLOR.g;
 		// Festgetreten: heller, glatter
 		float worn = smoothstep(0.35, 0.8, track + (h.r - 0.5) * 0.5 + (g.b - 0.5) * 0.3);
@@ -151,12 +151,12 @@ void fragment() {
 		}
 		if (COLOR.r > 0.02) {
 			// Steine verschiedener Größe, ausgetreten; in den Fugen liegt Erde.
-			vec2 at = wp.xz + (g.rb - 0.5) * 1.6;
+			vec2 at = wp.xz + (textureLod(grain, wp.xz * 0.021, 5.0).rg - 0.5) * 3.0;
 			vec4 p = texture(surf, vec3(at * 0.40, float(way)));
 			float joint = smoothstep(0.24, 0.44, p.b);
 			float on = smoothstep(0.38, 0.58, COLOR.r * 0.95 + (h.g - 0.5) * 0.75 + (g.g - 0.5) * 0.5) * mix(0.25, 1.0, joint);
 			Layer q;
-			q.c = lin(stone_tint) * (0.35 + p.b * p.b * 2.4) * (0.55 + 0.9 * g.g) * mix(vec3(1.08, 0.98, 0.88), vec3(0.90, 1.0, 1.10), h.r);
+			q.c = lin(stone_tint) * (0.35 + p.b * p.b * 2.4) * (0.85 + 0.95 * g.g) * mix(vec3(1.08, 0.98, 0.88), vec3(0.90, 1.0, 1.10), h.r);
 			q.rough = p.a;
 			q.tilt = p.rg * 2.0 - 1.0;
 			q.ao = clamp(p.b * 1.6, 0.4, 1.0);
@@ -213,7 +213,7 @@ void fragment() {
 		n = normalize(mix(flat_n, n, k));
 	}
 	if (spark.r + spark.b > 0.01) {
-		float vein = 1.0 - smoothstep(0.0, 0.045, abs(texture(grain, wp.xz * 0.027 + wp.y * 0.013 + 0.4).r - 0.5));
+		float vein = 1.0 - smoothstep(0.0, 0.018, abs(texture(grain, wp.xz * 0.027 + wp.y * 0.013 + 0.4).r - 0.5));
 		glow += lin(spark.rgb) * vein * 1.6;
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
