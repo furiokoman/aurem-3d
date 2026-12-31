@@ -1,6 +1,6 @@
 extends Node
-## Autoload "Net": online play through the room relay: co-op for up
-## to eight, versus for up to twelve players.
+## Autoload "Net": online play through the room relay: co-op and
+## versus for up to twelve players.
 ##
 ## The relay (wss://…/ws?v=2, protocol 2) keeps up to 12 clients in a room
 ## and forwards every JSON message to everyone else in it, with "von" (the
@@ -27,10 +27,10 @@ signal peer_joined(id: int)
 signal peer_left(id: int)
 signal host_changed(id: int)
 
-## The relay lets twelve in (versus mode). The co-op is made for eight: its
-## host turns everyone after that away.
+## The relay lets twelve in. Should the co-op ever take fewer, its host turns
+## everyone after that away ("voll").
 const MAX_PLAYERS := 12
-const COOP_PLAYERS := 8
+const COOP_PLAYERS := 12
 
 const RELAY_URL := "wss://spiel.tail2d6d06.ts.net/ws"
 ## Beide Spiele teilen sich den Server. Räume des 3D-Spiels beginnen mit einer

@@ -7825,3 +7825,19 @@ msgstr "Link copiado ✓"
 
 msgid "Spiel mit mir Aurem!"
 msgstr "Jogue Aurem comigo!"
+
+#: data/coop_data.gd
+msgid "Stark"
+msgstr "Forte"
+
+#: scripts/ui/menu_layer.gd
+msgid "Gegnerstärke nach Spielerzahl:"
+msgstr "Força dos inimigos por jogadores:"
+
+#: scripts/ui/menu_layer.gd
+msgid "Gegnerstärke nach Spielerzahl: %s"
+msgstr "Força dos inimigos por jogadores: %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Bei %d Spielern: Gegner haben %d %% Leben und machen %d %% Schaden."
+msgstr "Com %d jogadores: os inimigos têm %d %% de vida e causam %d %% de dano."

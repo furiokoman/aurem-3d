@@ -7825,3 +7825,19 @@ msgstr "链接已复制 ✓"
 
 msgid "Spiel mit mir Aurem!"
 msgstr "来和我一起玩 Aurem 吧！"
+
+#: data/coop_data.gd
+msgid "Stark"
+msgstr "强"
+
+#: scripts/ui/menu_layer.gd
+msgid "Gegnerstärke nach Spielerzahl:"
+msgstr "敌人强度随人数变化："
+
+#: scripts/ui/menu_layer.gd
+msgid "Gegnerstärke nach Spielerzahl: %s"
+msgstr "敌人强度随人数变化：%s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Bei %d Spielern: Gegner haben %d %% Leben und machen %d %% Schaden."
+msgstr "%d名玩家：敌人生命为%d %%，伤害为%d %%。"
