@@ -12,7 +12,7 @@ import zipfile
 
 BUILDS = {
     "windows": ("Aurem3D-Windows.zip", "Aurem3D.exe"),
-    "linux": ("Aurem3D-Linux.zip", "Aurem3D.x86_64"),   # nur im Test
+    "linux": ("Aurem3D-Linux.zip", "Aurem3D.x86_64"),
 }
 
 folder, url, sha, build = sys.argv[1:]

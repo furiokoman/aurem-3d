@@ -15,6 +15,10 @@ mit denselben Regeln und Werten wie in 2D. Fast alles in der Welt geht kaputt, v
 herunterladen, in einen eigenen Ordner entpacken, `Aurem3D.exe` starten. Danach hält sich das Spiel selbst
 aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
 
+**Linux und Steam Deck:** [Aurem3D-Linux.zip](https://github.com/furiokoman/aurem-3d/releases/download/pc-latest/Aurem3D-Linux.zip)
+in einen eigenen Ordner entpacken und `aurem3d-start.sh` starten. Es holt vor jedem Start die neueste
+Version. In Steam dieses Skript als steam-fremdes Spiel hinzufügen, nicht das Programm selbst.
+
 **Im Browser:** <https://furiokoman.github.io/aurem-3d/>, ohne Installation, am PC und am Handy (quer halten).
 Freunde kommen über den Einladungslink dazu: „Mit Freunden spielen“, „Koop“ oder „Versus“, dann „Link teilen“.
 Der Link öffnet das Spiel gleich im richtigen Raum. Gebaut wird mit `tools/web.sh`, online geht es über
