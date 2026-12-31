@@ -15,6 +15,11 @@ mit denselben Regeln und Werten wie in 2D. Fast alles in der Welt geht kaputt, v
 herunterladen, in einen eigenen Ordner entpacken, `Aurem3D.exe` starten. Danach hält sich das Spiel selbst
 aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
 
+**Im Browser:** <https://furiokoman.github.io/aurem-3d/>, ohne Installation, am PC und am Handy (quer halten).
+Freunde kommen über den Einladungslink dazu: „Mit Freunden spielen“, „Koop“ oder „Versus“, dann „Link teilen“.
+Der Link öffnet das Spiel gleich im richtigen Raum. Gebaut wird mit `tools/web.sh`, online geht es über
+`.github/workflows/web.yml`.
+
 **Android:** Die APK baut `tools/apk.sh` (siehe dort). Sie braucht Android 7 und ein Handy mit 64 Bit. Links
 ist der Stick, Wischen dreht die Kamera, rechts liegen die Knöpfe. Wer beim Aufladen den Daumen vom Knopf
 wegzieht, zielt damit.
@@ -77,6 +82,7 @@ python3 tests/relay.py                      lokaler Server für Koop und Versus
 BOT_DEEP=1 tests/run_playtest.sh <godot>    Bots spielen die Stages, für die Balance
 ```
 
+`tests/run_web.sh` startet die Browser-Version ohne Fenster in Chrome.
 `tests/run_update.sh` lässt einen älteren Build sich selbst aktualisieren. Jeder Push auf `main` testet
 alles, auch unter Windows, und veröffentlicht den neuen Build (`.github/workflows/windows.yml`).
 

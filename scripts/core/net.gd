@@ -196,7 +196,7 @@ func _connect(url: String) -> void:
 
 
 func send(msg: Dictionary) -> void:
-	if not is_coop() or _ws == null:
+	if not is_coop() or _ws == null or _keeper != null:
 		return
 	msg["von"] = spieler
 	if direct.links.is_empty() or not msg.t in direct.TYPES:

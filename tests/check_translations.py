@@ -30,6 +30,8 @@ NO_WORDS = re.compile(r"%[-+.\d]*[a-z%]|\\.|[^A-Za-zÄÖÜäöüß]")
 NOT_TEXT = set("""
 MeshInstance3D
 GeometryInstance3D
+android.content.Intent
+AndroidRuntime
 %s: %d Arenen statt %d
 ABCDEFGHIJ
 KLMNOPQRST

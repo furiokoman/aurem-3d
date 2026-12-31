@@ -7445,8 +7445,8 @@ msgid "Beitreten"
 msgstr "Join room"
 
 #: scripts/ui/menu_layer.gd
-msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
-msgstr "Friends enter this room number under “Join” (player %d of max. %d):"
+msgid "Freunde öffnen den Link im Browser oder geben bei „Join“ diese Nummer ein (Spieler %d von max. %d):"
+msgstr "Friends open the link in their browser or enter this number under “Join” (player %d of max. %d):"
 
 #: scripts/ui/versus_screen.gd
 msgid "Raum %s"
@@ -7457,8 +7457,8 @@ msgid "Raum öffnen"
 msgstr "Open room"
 
 #: scripts/ui/versus_screen.gd
-msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
-msgstr "Friends get in with the room number under “Join”, bots fill the free places."
+msgid "Freunde kommen über den Link oder mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "Friends get in with the link or the room number, bots fill the free places."
 
 #: scripts/ui/versus_screen.gd
 msgid "Mit Bots geht es trotzdem"
@@ -7753,8 +7753,8 @@ msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
 msgstr "That is a room of the 2D game, only 3D works here"
 
 #: 3D
-msgid "Nummer kopieren"
-msgstr "Copy number"
+msgid "Link kopieren"
+msgstr "Copy link"
 
 #: 3D
 msgid "Nummer einfügen"
@@ -7807,3 +7807,9 @@ msgstr "The current scene starts over afterwards."
 #: scripts/ui/menu_layer.gd
 msgid "Die Tagesstage beginnt danach wieder von vorne."
 msgstr "The daily stage starts over afterwards."
+
+msgid "Link kopiert ✓"
+msgstr "Link copied ✓"
+
+msgid "Spiel mit mir Aurem!"
+msgstr "Play Aurem with me!"
