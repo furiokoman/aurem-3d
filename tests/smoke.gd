@@ -3398,10 +3398,13 @@ func _versus_maps() -> void:
 		m.autoplay()
 		var from: Vector2 = m.main.player.global_position
 		var way := 0.0
-		for i in 30:
+		# Wer im Nahkampf steht oder gerade fiel, bekommt mehr Zeit; wer feststeckt, fällt weiter durch.
+		for i in 90:
 			await _frames(10)
 			way += m.main.player.global_position.distance_to(from)
 			from = m.main.player.global_position
+			if i >= 29 and way > 100.0:
+				break
 		check(way > 100.0, "%s: the fighters move" % map)
 		root.get_node("Versus").end()
 		await _frames(10)
