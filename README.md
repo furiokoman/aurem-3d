@@ -7,7 +7,7 @@ Bauten entstehen per Code, es gibt keine Modelldateien.
 ![Kampf in Ascheheim](docs/bild.jpg)
 
 **Stand:** das ganze Spiel. Prolog, alle Stages und Bosse, Dorf, Skilltree, Evolutionen, Koop und Versus,
-mit denselben Regeln und Werten wie in 2D.
+mit denselben Regeln und Werten wie in 2D. Fast alles in der Welt geht kaputt, von Kratzern bis zum Einsturz.
 
 ## Spielen
 
@@ -53,7 +53,8 @@ scripts/deep/deep.gd    Die dritte Richtung. Jede Figur und jedes Geschoss hat e
                         und eine Bahn (lane): die Richtung in der Fläche, in der sie denkt.
                         Gegner und Skills arbeiten in ihrer Bahn wie früher auf der x-Achse.
 scripts/view/           Alles Sichtbare: view.gd (Welt, Zielen), follow_camera.gd, Himmel und Boden,
-                        Figuren, sketch.gd (macht aus Zeichenbefehlen Körper), shots.gd (Skills)
+                        Figuren, sketch.gd (macht aus Zeichenbefehlen Körper), shots.gd (Skills),
+                        ruins.gd (Schäden und Einsturz), vfx/ (Explosionen, Strahlen, Wirbel)
 data/                   Werte, Karten, Dialoge
 scripts/player, enemies, world, versus, net, ui, core    wie im 2D-Spiel
 locale/                 Übersetzungen (Deutsch ist die Quelle)

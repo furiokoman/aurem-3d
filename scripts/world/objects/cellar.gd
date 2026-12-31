@@ -151,7 +151,7 @@ func _paint_slab() -> void:
 	for i in n:
 		for k in 5:
 			var z0 := -half + 2.0 * half * k / 5.0
-			b.block(Rect2(i * w / n + 1, (i + k) % 2, w / n - 2, THICK), z0 + 1.5, z0 + 2.0 * half / 5.0 - 1.5, stone.lightened(0.07 * ((i * 3 + k) % 3)), stone.darkened(0.3))
+			b.block(Rect2(i * w / n + 1, (i + k) % 2 - 3, w / n - 2, THICK), z0 + 1.5, z0 + 2.0 * half / 5.0 - 1.5, stone.lightened(0.07 * ((i * 3 + k) % 3)), stone.darkened(0.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = id * 77 + 3
 	for i in 14 + (HITS - _left) * 12:

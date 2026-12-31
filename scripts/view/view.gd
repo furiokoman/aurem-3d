@@ -60,6 +60,8 @@ func open(scene: Node, layers: Array, who: Node2D) -> void:
 	if on:
 		scene.get_viewport().canvas_cull_mask = 0xffffffff & ~2
 	cam.start(who)
+	if on:
+		Blast.warm.call_deferred()
 
 
 func add(n: Node2D) -> void:
@@ -97,6 +99,7 @@ func _detail(k: float) -> void:
 func _spare(delta: float) -> void:
 	if get_tree().paused or not is_instance_valid(main):
 		return
+	delta = minf(delta, 0.1)   # ein Ruck beim Laden zählt nicht
 	_slow_t = _slow_t + delta if delta > 1.0 / 42.0 else maxf(0.0, _slow_t - delta * 2.0)
 	if _slow_t < 2.5:
 		return

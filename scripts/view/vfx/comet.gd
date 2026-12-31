@@ -518,10 +518,11 @@ static func aura(rig: Node3D, c: Color, strength: float, size: float, wild: bool
 		var dead := b
 		rig.remove_meta("aura_fx")
 		dead.life = dead._t + 1.6
-		for p in dead.find_children("*", "GPUParticles3D", true, false):
-			p.emitting = false
-		for l in dead.find_children("*", "OmniLight3D", true, false):
-			l.visible = false
+		for p in dead.get_children():
+			if p is GPUParticles3D:
+				p.emitting = false
+			elif p is OmniLight3D:
+				p.visible = false
 		for m in dead.find_children("*", "MeshInstance3D", true, false):
 			m.visible = false
 		b = null

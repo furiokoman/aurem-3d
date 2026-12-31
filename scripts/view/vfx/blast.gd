@@ -75,6 +75,31 @@ static func mat(shader: String) -> ShaderMaterial:
 	return _mats[shader]
 
 
+static var _warm := false
+
+
+## Jede Wirkung einmal winzig vor die Kamera, damit die Grafikkarte sie kennt,
+## bevor der erste Kampf beginnt. Sonst ruckelt der erste Schlag.
+static func warm() -> void:
+	if _warm or not is_instance_valid(View.cam):
+		return
+	_warm = true
+	var b := Blast.new()
+	b.life = 0.4
+	View.cam.cam.add_child(b)
+	b.position = Vector3(0, 0, -1.2)
+	var small := Vector3.ONE * 0.0004
+	for n: String in ["shock", "lens", "wave", "flame", "blade", "beam", "orb", "swirl", "halo", "pillar", "surge", "bolt", "trail"]:
+		b.shape("quad", mat(n), small)
+	b.shape("ball", mat("halo"), small)
+	var o := {"speed": [0.0, 0.0], "size": [0.0004, 0.0004], "ramp": [Color.WHITE, Color(1, 1, 1, 0)]}
+	b.spray("quad", mat("flame"), 1, 0.3, o.duplicate())
+	b.spray("quad", mat("puff"), 1, 0.3, o.duplicate())
+	b.spray("quad", _hot(), 1, 0.3, o.duplicate())
+	b.spray("spark", mat("spark"), 1, 0.3, o.duplicate())
+	b.spray("chunk", mat("debris"), 1, 0.3, o.duplicate())
+
+
 ## Licht der Gegend für den Rauch.
 static func air(l: Dictionary) -> void:
 	for n: String in ["puff", "puff_hot"]:

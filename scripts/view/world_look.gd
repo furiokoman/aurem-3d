@@ -77,6 +77,8 @@ func _ready() -> void:
 	if not fine:
 		SolidBrush.shard = 1.9
 		SolidBrush.deep_shards = false
+	if not fine:
+		Surfaces.start(512)
 	Surfaces.ready()
 	solid = ShaderMaterial.new()
 	solid.shader = preload("res://assets/shaders/shape_brush.gdshader")
@@ -360,7 +362,7 @@ func _shine(l: Dictionary) -> void:
 		var z: Color = l.sky.zenith
 		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		_env.ambient_light_color = z.lerp(l.sky.horizon, 0.5).lerp(Color.WHITE, 0.25)
-		_ambient *= 0.85
+		_ambient *= 1.0
 	_env.ambient_light_energy = _ambient * (1.0 - maxf(_night_now, 0.0) * 0.94)
 	_env.fog_light_color = l.air
 	_env.fog_density = l.fog
