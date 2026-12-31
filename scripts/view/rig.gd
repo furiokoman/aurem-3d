@@ -164,12 +164,13 @@ func wear() -> void:
 			st.create_from_arrays(arr)
 			st.index()
 			arr = st.commit_to_arrays()
-			if WorldLook.fine or View.calm():
+			var threads := OS.has_feature("threads")
+			if not threads and View.calm():
 				m = _with_far(arr)
 			else:
 				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-				if OS.has_feature("threads"):
-					WorkerThreadPool.add_task(_later.bind(_key, arr))
+				if threads:
+					_sewing[_key] = WorkerThreadPool.add_task(_later.bind(_key, arr))
 		# Arme und Waffen reichen weiter als in Ruhe.
 		_store[_key] = [m, names, box.grow(box.get_longest_axis_size() * 0.8)]
 		_buf = {}
@@ -202,15 +203,18 @@ static func _with_far(arr: Array) -> ArrayMesh:
 	return im.get_mesh()
 
 
-## Mitten im Kampf auf dem Handy: nebenher, damit eine Verwandlung nicht
-## ruckelt. Der Browser hat nur einen Strang und lässt es dann.
+static var _sewing := {}
+
+
+## Nebenher, damit eine Verwandlung oder ein neuer Gegner nicht ruckelt. Der
+## Browser hat nur einen Strang: Dort geht es nur, solange noch geladen wird.
 static func _later(key: String, arr: Array) -> void:
 	_finer.call_deferred(key, _with_far(arr))
 
 
 static func _finer(key: String, m: ArrayMesh) -> void:
-	if not _store.has(key):
-		return
+	WorkerThreadPool.wait_for_task_completion(_sewing[key])
+	_sewing.erase(key)
 	var was: Mesh = _store[key][0]
 	_store[key][0] = m
 	for r in View.rigs:

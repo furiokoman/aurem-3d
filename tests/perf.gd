@@ -6,7 +6,10 @@ extends SceneTree
 ##   AUREM_LITE=1 BOTS=11 MAP=tree SECONDS=30 xvfb-run godot --rendering-driver opengl3 \
 ##     --resolution 320x180 --fixed-fps 60 --script res://tests/perf.gd
 ##
-## AUREM_LITE=1  Handy und Browser.   CROWD=12 setzt den Leistungsmodus fest,
+## AUREM_LITE=1  Handy und Browser.   PERF=auto|max|off  Leistungsmodus.
+## STAGE=13      statt eines Matches diese Stage, BOTS Mitspieler, alle Gegner
+##               der ersten GROUPS Gruppen wach um sie herum.
+## WHAT=1        zählt die Zeichenaufrufe nach Shader.
 ## SHOT=/tmp/x.png speichert am Ende ein Bild.
 
 class Edge extends Node:
@@ -23,7 +26,6 @@ class Edge extends Node:
 
 var proc := []
 var phys := []
-var _extra := {}
 
 
 func _initialize() -> void:
@@ -34,11 +36,7 @@ func _env(k: String, other: String) -> String:
 	return OS.get_environment(k) if OS.get_environment(k) != "" else other
 
 
-func _run() -> void:
-	seed(5)
-	# Gezeichnet werden nur einzelne Bilder: Ohne Grafikkarte dauert jedes Sekunden.
-	RenderingServer.render_loop_enabled = false
-	root.get_node("Sfx").muted = true
+func _match() -> Node:
 	var vs := root.get_node("Versus")
 	change_scene_to_file("res://scenes/main.tscn")
 	for i in 10: await process_frame
@@ -51,7 +49,64 @@ func _run() -> void:
 	m.autoplay()
 	while m.phase != "fight": await physics_frame
 	print("PERF bis zum Kampf %.1f s" % ((Time.get_ticks_msec() - began) / 1000.0))
+	return m
+
+
+var _mates := []
+
+
+func _story() -> void:
+	var gs := root.get_node("GameState")
+	gs.reset()
+	gs.show_title = false
+	gs.level = 60
+	gs.stage = int(_env("STAGE", "13"))
+	change_scene_to_file("res://scenes/main.tscn")
+	for i in 60: await physics_frame
+	var main := current_scene
+	var p: Node = main.player
+	for i in int(_env("BOTS", "11")):
+		var e: Node = load("res://scenes/player.tscn").instantiate()
+		e.puppet = true
+		e.net_owner = i + 2
+		e.position = p.global_position
+		main.add_child(e)
+		_mates.append(e)
+	physics_frame.connect(_play)
+	for k in int(_env("GROUPS", "3")):
+		for e: Node in main.director.groups._members[k]:
+			e.global_position = p.global_position + Vector2(randf_range(-500, 500), -10)
+			e.depth = p.depth + randf_range(-500, 500)
+			e.wake()
+
+
+## Die Mitspieler laufen, schlagen und verwandeln sich wie über das Netz.
+func _play() -> void:
+	var f := Engine.get_physics_frames()
+	var p: Node = current_scene.player
+	p.hp = p.stats.max_hp
+	for i in _mates.size():
+		if (f + i) % 5 != 0: continue
+		var w := f * 0.012 + i * 0.9
+		var r := 180.0 + 40.0 * (i % 6)
+		_mates[i].net_apply({"x": p.global_position.x + cos(w) * r, "y": p.global_position.y, "z": p.depth + sin(w) * r, "ux": -sin(w), "uz": cos(w), "vx": r * 0.72, "f": 1.0,
+			"s": 2 if (f / 40 + i) % 3 == 0 else 0, "ci": (f / 40) % 3, "at": fmod(f / 60.0, 0.3), "og": true, "hp": 80, "mhp": 100, "sd": 1, "ss": 1,
+			"m": ["bankai"] if (f / 400 + i) % 2 else []})
+
+
+func _run() -> void:
+	seed(5)
+	# Gezeichnet werden nur einzelne Bilder: Ohne Grafikkarte dauert jedes Sekunden.
+	RenderingServer.render_loop_enabled = false
+	root.disable_3d = RenderingServer.get_current_rendering_method() == "forward_plus"   # Vulkan zeichnet trotzdem
+	root.get_node("Sfx").muted = true
+	var m: Node = null
+	if _env("STAGE", "") != "":
+		await _story()
+	else:
+		m = await _match()
 	for i in int(_env("WARM", "300")): await physics_frame
+	root.disable_3d = false
 	var a := Edge.new()
 	var b := Edge.new()
 	a.bench = self
@@ -89,7 +144,7 @@ func _run() -> void:
 			var v := Performance.get_monitor(mons[k])
 			sums[k] = sums.get(k, 0.0) + v
 			tops[k] = maxf(tops.get(k, 0.0), v)
-	print("PERF %s, %d Figuren und %d Klone, %d Bilder in %.1f s" % [_env("MAP", "tree"), m.figures.size(), get_nodes_in_group("clones").size(), frames, (Time.get_ticks_msec() - t) / 1000.0])
+	print("PERF %s, %d Figuren und %d Klone, %d Bilder in %.1f s" % [_env("MAP", "tree") if m else "Stage %s mit %d Gegnern" % [_env("STAGE", ""), get_nodes_in_group("enemies").size()], m.figures.size() if m else _mates.size() + 1, get_nodes_in_group("clones").size(), frames, (Time.get_ticks_msec() - t) / 1000.0])
 	_say("Skripte je Bild (_process)", proc, 1000.0)
 	_say("Skripte je Schritt (_physics)", phys, 1000.0)
 	_say("Zeichnen vorbereiten (CPU)", rcpu, 1.0)
