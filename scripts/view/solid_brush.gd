@@ -574,7 +574,7 @@ func _shell(lo: Vector3, hi: Vector3, top: Color, side: Color, low: Color, _cut:
 
 
 func empty() -> bool:
-	return _v.is_empty() and _lv.is_empty() and glows.is_empty()
+	return _v.is_empty() and _lv.is_empty() and glows.is_empty() and fires.is_empty()
 
 
 ## Alles bisher als Knoten; danach ist der Pinsel leer.

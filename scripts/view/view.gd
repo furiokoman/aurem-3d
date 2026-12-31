@@ -19,6 +19,7 @@ var main: Node
 
 var _items: Array[Node2D] = []
 var _veils: CanvasLayer
+var _late: Callable
 
 
 func _init() -> void:
@@ -41,6 +42,9 @@ func _ready() -> void:
 		Engine.max_fps = 60
 		_detail(clampf(PHONE_LINES / maxf(get_window().size.y, 1.0), 0.5, 1.0))
 		place.save(1)
+	if _late.is_valid():   # die erste Szene war schneller
+		_late.call()
+		_late = Callable()
 
 
 func _notification(what: int) -> void:
@@ -50,6 +54,11 @@ func _notification(what: int) -> void:
 
 ## Eine Szene mit Welt geht auf (main.gd): welche Knoten Teil der Welt sind.
 func open(scene: Node, layers: Array, who: Node2D) -> void:
+	if cam == null:
+		main = scene
+		player = who
+		_late = open.bind(scene, layers, who)
+		return
 	main = scene
 	player = who
 	for l: Node in layers:

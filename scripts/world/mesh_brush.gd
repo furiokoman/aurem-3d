@@ -31,7 +31,7 @@ var quads: Array[Array] = []
 ## Puts everything on the canvas item, once per offset. A repeating backdrop
 ## draws the same shapes several times side by side.
 func commit(ci, offsets: Array = [Vector2.ZERO]) -> void:
-	if _idx.is_empty() and blocks.is_empty() and poles.is_empty() and balls.is_empty() and lathes.is_empty() and lamps.is_empty():
+	if _idx.is_empty() and blocks.is_empty() and poles.is_empty() and balls.is_empty() and lathes.is_empty() and lamps.is_empty() and fires.is_empty():
 		return
 	if "sketch" in ci:
 		if ci.sketch and View.drawing == ci:

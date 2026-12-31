@@ -12,10 +12,8 @@ var look: WorldLook
 var warped := false
 var b: SolidBrush
 var _made := {}
-var _fire: ShaderMaterial
 var _flames: Array = []
 var _lamps: Array = []
-static var _quad: QuadMesh
 ## Stoff der nächsten Teile (Surfaces), -1 = aus der Farbe.
 var stuff := -1
 ## Karten mit Laub: Name -> [Ecken, Normalen, UV, Farben, Zufall, Bruchstück].
@@ -24,10 +22,6 @@ var _cards := {}
 
 func _init(l: WorldLook) -> void:
 	look = l
-	_fire = SolidBrush.fire_mat()
-	if _quad == null:
-		_quad = QuadMesh.new()
-		_quad.center_offset = Vector3(0, 0.5, 0)
 
 
 ## Eine Kopie von `make` (Name einer Funktion hier) in der Ausführung n.
@@ -42,16 +36,10 @@ func put(root: Node3D, make: String, n: int, at: Vector3, yaw := 0.0, k := 1.0) 
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(key)
 		call(make, n, rng)
+		for f: Array in _flames:
+			b.fires.append([f[0], f[1], f[2], Color(1.0, 0.55, 0.15, 0.95)])
 		var node := b.bake(look.solid, look.light, look.glow)
 		_leaves_on(node)
-		for f: Array in _flames:
-			var q := MeshInstance3D.new()
-			q.mesh = _quad
-			q.material_override = _fire
-			q.position = f[0]
-			q.scale = Vector3(f[1], f[2], 1)
-			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.add_child(q)
 		_made[key] = [node, _lamps]
 	var out: Node3D = _made[key][0].duplicate()
 	out.position = at
