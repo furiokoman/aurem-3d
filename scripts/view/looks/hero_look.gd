@@ -242,7 +242,7 @@ func _sew(l: Dictionary) -> void:
 		var big := (1.7 if l.gear else 1.0) * (1.25 if l.fist else 1.0)
 		if l.gear:
 			p("fist_" + s, ball(0.056), l.hands, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * big)
-		_hand("fist_" + s, l.hands if l.fist or l.gear else SKIN, way, big * 1.08)
+		grip("fist_" + s, l.hands if l.fist or l.gear else SKIN, way, big * 1.08)
 		if l.fist:
 			p("fist_" + s, Kit.loft([[Vector3(0, -0.015, 0), 0.075 * big, 0.075 * big], [Vector3(0, 0.02, 0), 0.075 * big, 0.075 * big]], 10), Color(0.92, 0.92, 0.97), Vector3.ZERO, Vector3(90, 0, 0))
 			if l.gear:
@@ -313,20 +313,6 @@ func _hair(c: Color) -> void:
 		var thin := dice.randf_range(0.5, 0.8) if WorldLook.fine else 0.9
 		p("head", prim("lock%d" % (i % 5), Kit.lock.bind(1.0, 0.15 + 0.02 * (i % 5), 0.75 + 0.16 * (i % 5))), c.lightened(dice.randf_range(0.0, 0.10)) if dice.randf() < 0.5 else c.darkened(dice.randf_range(0.0, 0.16)), root, b.get_euler() * (180.0 / PI), Vector3(thin, 1.0, thin) * long)
 	stuff = -1
-
-
-## Eine Hand, die etwas hält: Ballen, vier gekrümmte Finger, Daumen.
-func _hand(joint: String, c: Color, s: float, big: float) -> void:
-	p(joint, Kit.loft([[Vector3(0, -0.045, 0), 0.020, 0.032], [Vector3(0, -0.015, 0), 0.024, 0.040], [Vector3(0, 0.025, 0), 0.022, 0.034], [Vector3(0, 0.045, 0), 0.020, 0.024]], 10), c, Vector3(s * 0.010, 0, 0), Vector3.ZERO, Vector3.ONE * big)
-	for i in 4:
-		var z := (-0.030 + i * 0.0195) * big
-		var a := Vector3(s * 0.018 * big, -0.040 * big, z)
-		var b := a + Vector3(-s * 0.016, -0.026, 0) * big
-		var e := b + Vector3(-s * 0.026, 0.008, 0) * big
-		bar(joint, a, b, 0.0098 * big, c)
-		bar(joint, b, e, 0.0092 * big, c, 0.0, 0.0072 * big)
-		p(joint, ball(0.0100), c, b, Vector3.ZERO, Vector3.ONE * big)
-	bar(joint, Vector3(0, 0.005, -0.034) * big, Vector3(-s * 0.026, -0.022, -0.038) * big, 0.0112 * big, c, 0.0, 0.0085 * big)
 
 
 func _hilt() -> void:

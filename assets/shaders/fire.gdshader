@@ -28,6 +28,6 @@ void fragment() {
 	vec3 hot = tone.rgb * tone.rgb;
 	vec3 c = mix(hot * 0.45, hot * 1.2, smoothstep(0.15, 0.4, f));
 	c = mix(c, mix(hot, vec3(1.0, 0.95, 0.8), 0.65) * 1.6, smoothstep(0.42, 0.8, f));
-	ALBEDO = c * 1.9;
+	ALBEDO = c * 1.25;
 	ALPHA = a * clamp(tone.a * 1.1, 0.0, 1.0);
 }

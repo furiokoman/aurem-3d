@@ -315,3 +315,34 @@ func aura(c: Color, strength: float, size: Vector3) -> void:
 	_aura.global_transform = Transform3D(Basis.from_scale(size), global_position + Vector3(0, size.y * 0.72, 0))
 	_aura.material_override.set_shader_parameter("color", c)
 	_aura.material_override.set_shader_parameter("strength", strength)
+
+
+## Eine Hand, die etwas hält: Ballen, vier gekrümmte Finger, Daumen.
+func grip(joint: String, c: Color, s: float, big: float) -> void:
+	p(joint, Kit.loft([[Vector3(0, -0.045, 0), 0.020, 0.032], [Vector3(0, -0.015, 0), 0.024, 0.040], [Vector3(0, 0.025, 0), 0.022, 0.034], [Vector3(0, 0.045, 0), 0.020, 0.024]], 10), c, Vector3(s * 0.010, 0, 0), Vector3.ZERO, Vector3.ONE * big)
+	for i in 4:
+		var z := (-0.030 + i * 0.0195) * big
+		var a := Vector3(s * 0.018 * big, -0.040 * big, z)
+		var b := a + Vector3(-s * 0.016, -0.026, 0) * big
+		var e := b + Vector3(-s * 0.026, 0.008, 0) * big
+		bar(joint, a, b, 0.0098 * big, c)
+		bar(joint, b, e, 0.0092 * big, c, 0.0, 0.0072 * big)
+		p(joint, ball(0.0100), c, b, Vector3.ZERO, Vector3.ONE * big)
+	bar(joint, Vector3(0, 0.005, -0.034) * big, Vector3(-s * 0.026, -0.022, -0.038) * big, 0.0112 * big, c, 0.0, 0.0085 * big)
+
+
+## Auge mit Iris, Lidern, Wimpern und Braue. s: Seite, k: Größe.
+func eye(at: Vector3, s: float, skin: Color, iris: Color, brow: Color, k := 1.0) -> void:
+	var one := Vector3.ONE * k
+	stuff = Surfaces.LAMP
+	p("head", ball(0.0135), Color(0.93, 0.92, 0.90), at, Vector3.ZERO, one)
+	p("head", ball(0.0072), iris, at + Vector3(-s * 0.001, 0, -0.0085) * k, Vector3.ZERO, Vector3(1, 1, 0.75) * k)
+	p("head", ball(0.0038), Color(0.01, 0.01, 0.02), at + Vector3(-s * 0.001, 0, -0.0122) * k, Vector3.ZERO, Vector3(1, 1, 0.7) * k)
+	p("head", ball(0.0014), Color.WHITE, at + Vector3(0.002, 0.003, -0.0146) * k, Vector3.ZERO, one, 0.7)
+	p("head", ball(0.0152, 0.62), skin.darkened(0.10), at + Vector3(0, 0.0068, 0.0006) * k, Vector3(-14, 0, -s * 5), one)
+	p("head", ball(0.0150, 0.45), skin.darkened(0.06), at + Vector3(0, -0.0095, 0.001) * k, Vector3.ZERO, one)
+	bar("head", at + Vector3(-s * 0.012, 0.0030, -0.0105) * k, at + Vector3(s * 0.001, 0.0050, -0.0150) * k, 0.0011 * k, Color(0.08, 0.05, 0.05))
+	bar("head", at + Vector3(s * 0.001, 0.0050, -0.0150) * k, at + Vector3(s * 0.0135, 0.0018, -0.0080) * k, 0.0013 * k, Color(0.08, 0.05, 0.05))
+	bar("head", at + Vector3(-s * 0.018, 0.0190, -0.0165) * k, at + Vector3(s * 0.004, 0.0255, -0.0165) * k, 0.0032 * k, brow, 0.0, 0.0036 * k)
+	bar("head", at + Vector3(s * 0.004, 0.0255, -0.0165) * k, at + Vector3(s * 0.022, 0.0215, -0.0035) * k, 0.0034 * k, brow, 0.0, 0.0012 * k)
+	stuff = -1

@@ -54,14 +54,9 @@ func _dress(l: Dictionary, b: float, child: bool) -> void:
 	skull(skin, 1.18 if child else 1.0)
 	var big := 1.18 if child else 1.0
 	for s: float in [-1.0, 1.0]:
-		p("head", ball(0.020), Color(0.12, 0.09, 0.12), Vector3(s * 0.048, 0.165, -0.128) * big, Vector3.ZERO, Vector3(1, 1.25, 0.5))
-		p("head", box(0.05, 0.011, 0.014), hair.darkened(0.2), Vector3(s * 0.05, 0.212, -0.126) * big, Vector3(0, -s * 16, s * 5))
-		p("head", ball(0.03), skin.darkened(0.06), Vector3(s * 0.13, 0.155, 0.0) * big, Vector3.ZERO, Vector3(0.5, 1, 0.8))
-	p("head", spike(0.045, 0.018), skin.darkened(0.05), Vector3(0, 0.13, -0.125) * big, Vector3(-70, 0, 0))
+		eye(Vector3(s * 0.041, 0.187, -0.1045) * big, s, skin, Color(0.24, 0.30, 0.30) if hash(l) % 2 else Color(0.30, 0.19, 0.10), hair.darkened(0.25), 1.22 * big)
 	if style_ != "bald":
-		p("head", Kit.loft([[Vector3(0, 0.07, 0.045), 0.115, 0.10], [Vector3(0, 0.17, 0.028), 0.143, 0.137], [Vector3(0, 0.26, 0.015), 0.137, 0.137], [Vector3(0, 0.325, 0.02), 0.085, 0.09], [Vector3(0, 0.35, 0.02), 0, 0]], 14), hair, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * big)
-		for i in 5:
-			p("head", spike(0.12, 0.045), hair, Vector3((i - 2) * 0.048, 0.285, -0.085) * big, Vector3(-122, (i - 2) * 16, 0))
+		tress(hair, big)
 	match style_:
 		"bun":
 			p("head", ball(0.085), hair, Vector3(0, 0.36, 0.08))
@@ -272,3 +267,30 @@ func _fly(delta: float) -> void:
 			j["wing_" + q[0]].scale = Vector3(0.62, 0.8, 0.8)
 			j["tip_" + q[0]].visible = false
 	j.head.rotation = Vector3(0.1 * sin(_t * 0.8), (0.9 * sin(_t * 0.5)) if not flying else 0.0, 0.12 * sin(_t * 0.6))
+
+
+## Kopfhaar aus Strähnen, die vom Scheitel herabfallen.
+func tress(c: Color, big: float) -> void:
+	stuff = Surfaces.WOOD
+	p("head", Kit.loft([
+		[Vector3(0, 0.075, 0.085), 0.070, 0.042], [Vector3(0, 0.14, 0.075), 0.104, 0.066], [Vector3(0, 0.20, 0.050), 0.120, 0.092],
+		[Vector3(0, 0.245, 0.024), 0.121, 0.116], [Vector3(0, 0.285, 0.008), 0.108, 0.122], [Vector3(0, 0.325, 0.010), 0.066, 0.080], [Vector3(0, 0.338, 0.012), 0.015, 0.02]], 14), c.darkened(0.2), Vector3.ZERO, Vector3.ZERO, Vector3.ONE * big)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 11
+	var n := 120 if WorldLook.fine else 36
+	for i in n:
+		var y := lerpf(1.0, -0.45, (i + 0.5) / n)
+		var a := i * 2.39996
+		var r := sqrt(1.0 - y * y)
+		var d := Vector3(sin(a) * r, y, cos(a) * r)
+		if (d.z < -0.30 and d.y < 0.55) or (d.z < 0.10 and d.y < 0.05):
+			continue
+		var way := Vector3(d.x * 1.1 + (0.5 if d.x > -0.1 else -0.5) * maxf(d.y, 0.0), -0.75 + 0.35 * d.y, d.z * 0.9 + 0.1).normalized()
+		way = (way + Vector3(dice.randf_range(-0.12, 0.12), dice.randf_range(-0.1, 0.1), dice.randf_range(-0.12, 0.12))).normalized()
+		var side := way.cross(-d).normalized()
+		var b := Basis(side, way, side.cross(way).normalized())
+		if b.z.dot(-d) > 0.0:
+			b = Basis(-side, way, (-side).cross(way).normalized())
+		var long := dice.randf_range(0.10, 0.15)
+		p("head", prim("lock%d" % (i % 5), Kit.lock.bind(1.0, 0.15 + 0.02 * (i % 5), 0.75 + 0.16 * (i % 5))), c.lightened(dice.randf_range(0.0, 0.1)) if i % 2 else c.darkened(dice.randf_range(0.0, 0.16)), Vector3(d.x * 0.116, 0.195 + d.y * 0.138, 0.012 + d.z * 0.122) * big, b.get_euler() * (180.0 / PI), Vector3(0.7, 1.0, 0.45) * long * big)
+	stuff = -1
