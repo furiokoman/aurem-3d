@@ -41,7 +41,7 @@ func _run() -> void:
 	await process_frame
 	var main := current_scene
 	var lay: Dictionary = load("res://data/stage_data.gd").layout(stage)
-	main.player.global_position.x = float(lay.waves[lay.waves.size() / 2 if pack else 0].at) + 10.0
+	main.player.set_spot(lay.waves[lay.waves.size() / 2 if pack else 0].at + Vector3(10, -4, 0))
 	for i in 20: await physics_frame
 	var director: Node = main.director
 	if pack:

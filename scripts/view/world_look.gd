@@ -10,21 +10,21 @@ const SKIES := ["roofs", "masts", "towers", "pines", "ruins"]
 
 ## Licht je Region.
 ##   sun: Farbe, power: Stärke, from: woher, sky: Himmel (siehe sky.gdshader),
-##   air: Farbe der Luft, fog: Dichte, far: Berge [unten, oben, Dunst, Höhe in m]
+##   air: Farbe der Luft, fog: Dichte, flat: Umgebungslicht am Handy (OpenGL), far: Berge [unten, oben, Dunst, Höhe in m]
 const LIGHT := {
-	"roofs": {"sun": Color(1.0, 0.78, 0.58), "power": 3.4, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.34, 0.33, 0.40), "fog": 0.0048, "ambient": 1.9,
+	"roofs": {"sun": Color(1.0, 0.78, 0.58), "power": 3.4, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.34, 0.33, 0.40), "fog": 0.0048, "ambient": 1.9, "flat": 3.2,
 		"sky": {"zenith": Color(0.20, 0.28, 0.44), "horizon": Color(0.82, 0.58, 0.44), "below": Color(0.14, 0.13, 0.16), "cloud_lit": Color(1.0, 0.70, 0.50), "cloud_dark": Color(0.24, 0.25, 0.33), "cover": 0.60, "disc": Color(1.0, 0.70, 0.42, 1.0), "disc_size": 0.028, "stars": 0.25},
 		"far": [Color(0.20, 0.16, 0.13), Color(0.32, 0.24, 0.22), Color(0.60, 0.32, 0.25), 58.0], "lamps": Color(1.0, 0.45, 0.15, 1.0)},
-	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.4,
+	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.4, "flat": 1.9,
 		"sky": {"zenith": Color(0.28, 0.42, 0.56), "horizon": Color(0.76, 0.80, 0.80), "below": Color(0.22, 0.32, 0.36), "cloud_lit": Color(0.96, 0.93, 0.88), "cloud_dark": Color(0.40, 0.46, 0.52), "cover": 0.66, "disc": Color(1.0, 0.95, 0.85, 0.6), "disc_size": 0.022},
 		"far": [Color(0.24, 0.30, 0.22), Color(0.36, 0.37, 0.38), Color(0.66, 0.72, 0.75), 46.0]},
-	"towers": {"sun": Color(1.0, 0.86, 0.62), "power": 3.3, "from": Vector3(-0.55, 0.52, -0.5), "air": Color(0.80, 0.62, 0.42), "fog": 0.0055, "ambient": 1.0,
+	"towers": {"sun": Color(1.0, 0.86, 0.62), "power": 3.3, "from": Vector3(-0.55, 0.52, -0.5), "air": Color(0.80, 0.62, 0.42), "fog": 0.0055, "ambient": 1.0, "flat": 1.1,
 		"sky": {"zenith": Color(0.12, 0.38, 0.78), "horizon": Color(0.86, 0.80, 0.68), "below": Color(0.55, 0.42, 0.28), "cloud_lit": Color(1.0, 0.92, 0.80), "cloud_dark": Color(0.62, 0.52, 0.50), "cover": 0.42, "disc": Color(1.0, 0.93, 0.78, 1.0), "disc_size": 0.026},
 		"far": [Color(0.72, 0.54, 0.34), Color(0.62, 0.42, 0.28), Color(0.88, 0.72, 0.54), 52.0]},
-	"pines": {"sun": Color(1.0, 0.93, 0.74), "power": 2.8, "from": Vector3(-0.5, 0.62, -0.42), "air": Color(0.56, 0.66, 0.58), "fog": 0.011, "ambient": 1.15,
+	"pines": {"sun": Color(1.0, 0.93, 0.74), "power": 2.8, "from": Vector3(-0.5, 0.62, -0.42), "air": Color(0.56, 0.66, 0.58), "fog": 0.011, "ambient": 1.15, "flat": 1.5,
 		"sky": {"zenith": Color(0.30, 0.50, 0.68), "horizon": Color(0.82, 0.87, 0.80), "below": Color(0.22, 0.28, 0.18), "cloud_lit": Color(1.0, 0.97, 0.90), "cloud_dark": Color(0.55, 0.60, 0.62), "cover": 0.52, "disc": Color(1.0, 0.97, 0.86, 1.0), "disc_size": 0.024},
 		"far": [Color(0.13, 0.22, 0.11), Color(0.30, 0.32, 0.29), Color(0.66, 0.75, 0.72), 74.0]},
-	"ruins": {"sun": Color(0.94, 0.86, 1.0), "power": 2.5, "from": Vector3(-0.4, 0.6, -0.55), "air": Color(0.22, 0.14, 0.34), "fog": 0.006, "ambient": 1.35,
+	"ruins": {"sun": Color(0.94, 0.86, 1.0), "power": 2.5, "from": Vector3(-0.4, 0.6, -0.55), "air": Color(0.22, 0.14, 0.34), "fog": 0.006, "ambient": 1.35, "flat": 2.4,
 		"sky": {"zenith": Color(0.10, 0.06, 0.22), "horizon": Color(0.32, 0.15, 0.48), "below": Color(0.05, 0.02, 0.11), "cloud_lit": Color(0.62, 0.36, 0.86), "cloud_dark": Color(0.13, 0.07, 0.24), "cover": 0.40, "disc": Color(0.85, 0.80, 1.0, 1.0), "disc_size": 0.055, "stars": 1.0, "rift": 1.0},
 		"far": []},
 }
@@ -59,7 +59,7 @@ var _sun_full := 1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	fine = not OS.has_feature("mobile")
+	fine = not View.phone()
 	if not fine:
 		SolidBrush.shard = 1.9
 		SolidBrush.deep_shards = false
@@ -317,8 +317,7 @@ func _mood_of(sky: String) -> Dictionary:
 		var far: Array = l.far
 		l = _between(l, void_, warp())
 		l.far = far
-		if warp() > 0.5:
-			l.ambient = maxf(l.ambient, 1.7)
+		l.ambient = maxf(l.ambient, 2.4)      # der Himmel ist dunkel, der Weg soll es nicht sein
 	elif not StageData.prologue:
 		match StoryData.act(GameState.stage):
 			2:
@@ -350,7 +349,10 @@ func _shine(l: Dictionary) -> void:
 		var z: Color = l.sky.zenith
 		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		_env.ambient_light_color = z.lerp(l.sky.horizon, 0.5).lerp(Color.WHITE, 0.25)
-		_ambient *= 1.0
+		_ambient = float(l.flat)
+		_env.adjustment_contrast = 1.03
+		_sun_full *= 0.84
+		_sun.light_energy = _sun_full * (1.0 - maxf(_night_now, 0.0) * 0.97)
 	_env.ambient_light_energy = _ambient * (1.0 - maxf(_night_now, 0.0) * 0.94)
 	_env.fog_light_color = l.air
 	_env.fog_density = l.fog
@@ -416,7 +418,7 @@ var mood := {}
 
 ## Schattenseite der Figuren: ein Hauch Eigenlicht, damit man sie sieht.
 func figure_shade() -> Color:
-	return Color(0.62, 0.62, 0.72) if rich() else Color(1.0, 1.0, 1.0)
+	return Color(0.62, 0.62, 0.72) if rich() else Color(1.7, 1.7, 1.8)
 
 
 ## Läuft der große Renderer (Vulkan, Direct3D)? Sonst OpenGL.

@@ -36,7 +36,7 @@ func _ready() -> void:
 	if on:
 		place = WorldLook.new()
 		add_child(place)
-	if on and OS.has_feature("mobile"):
+	if on and phone():
 		# Handybildschirme sind feiner, als die Welt es braucht. Die Anzeige
 		# (HUD, Texte) bleibt scharf.
 		Engine.max_fps = 60
@@ -102,6 +102,11 @@ var _saved := 0
 
 func _detail(k: float) -> void:
 	get_viewport().scaling_3d_scale = k
+
+
+## Sparsames Bild. AUREM_LITE=1 zeigt es zum Prüfen auch am Rechner.
+static func phone() -> bool:
+	return OS.has_feature("mobile") or OS.get_environment("AUREM_LITE") != ""
 
 
 ## Kommt das Gerät nicht mit: weniger Bildpunkte, weniger Licht.
