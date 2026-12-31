@@ -36,7 +36,7 @@ const RELAY_URL := "wss://spiel.tail2d6d06.ts.net/ws"
 ## Beide Spiele teilen sich den Server. Räume des 3D-Spiels beginnen mit einer
 ## 3: das 2D-Spiel findet sie nicht, und umgekehrt sagt join() Bescheid.
 const MARK := "3"
-const GAME_URL := "https://furiokoman.github.io/side-scroller-rpg/"
+const GAME_URL := "https://furiokoman.github.io/aurem-3d/"
 ## The relay only accepts this origin (browsers send it; native test
 ## builds have to set it themselves).
 const ORIGIN := "https://furiokoman.github.io"
@@ -137,11 +137,9 @@ func room_from_text(text: String) -> String:
 	return t.to_upper() if re.search(t) else ""
 
 
-## Was ein Freund bekommt: die Raumnummer. Einen Link gibt es nicht, das
-## 3D-Spiel läuft nicht im Browser.
+## Was ein Freund bekommt: Der Link öffnet das Spiel im Browser, gleich in
+## diesem Raum. In App und PC-Version lässt er sich bei „Join“ einfügen.
 func invite_link() -> String:
-	if not OS.has_feature("web"):
-		return code
 	var base := GAME_URL
 	if OS.has_feature("web"):
 		var v = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
@@ -233,8 +231,45 @@ func _hand_out(m: Dictionary) -> void:
 			message.emit(m)
 
 
+## In der App steht das Spiel still, solange WhatsApp offen ist. Damit der Raum
+## dabei nicht zugeht, hält so lange ein eigener Strang die Verbindung wach.
+var _keeper: Thread
+var _keeping := false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		keep_alive(true)
+	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_PREDELETE]:
+		keep_alive(false)
+
+
+func keep_alive(on: bool) -> void:
+	if on == (_keeper != null) or OS.has_feature("web"):
+		return
+	if not on:
+		_keeping = false
+		_keeper.wait_to_finish()
+		_keeper = null
+	elif _ws != null and state == State.ROOM:
+		_keeping = true
+		_keeper = Thread.new()
+		_keeper.start(_keep.bind(_ws))
+
+
+## (Thread) Was hereinkommt, bleibt liegen, bis das Spiel weiterläuft.
+func _keep(ws: WebSocketPeer) -> void:
+	var next := 0
+	while _keeping and ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		ws.poll()
+		if Time.get_ticks_msec() >= next:
+			next = Time.get_ticks_msec() + 5000
+			ws.send_text(JSON.stringify({"t": "ping", "ts": Time.get_ticks_msec()}))
+		OS.delay_msec(200)
+
+
 func _process(delta: float) -> void:
-	if _ws == null:
+	if _ws == null or _keeper != null:
 		return
 	_ws.poll()
 	match _ws.get_ready_state():

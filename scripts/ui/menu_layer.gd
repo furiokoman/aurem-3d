@@ -1116,18 +1116,17 @@ func _draw_coop(vp: Vector2) -> void:
 	var bw := 220.0
 	var by := vp.y - 90.0
 	if Net.in_room():
-		_text(Vector2(vp.x * 0.5, 160), Lang.t("Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):") % [Net.spieler, Net.COOP_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
+		_text(Vector2(vp.x * 0.5, 160), Lang.t("Freunde öffnen den Link im Browser oder geben bei „Join“ diese Nummer ein (Spieler %d von max. %d):") % [Net.spieler, Net.COOP_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
 		_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
 		var link := Net.invite_link()
 		var fs := 18
 		while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
 			fs -= 1
-		if link != Net.code:
-			_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
+		_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
 		if _paste_t > 0.0:
 			_text(Vector2(vp.x * 0.5, 284), _paste_note, 18, Color(1.0, 0.75, 0.4), 3)
 		elif _shared_t > 0.0:
-			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt" if link != Net.code else "Kopiert ✓", 18, Color(0.5, 1.0, 0.6), 3)
+			_text(Vector2(vp.x * 0.5, 284), Share.done_note(), 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
 		var go_label := "Weiter spielen" if _coop_from == "pause" else "Spiel starten"
 		# In the middle of a run the app can also join the room of a copied
@@ -1135,7 +1134,7 @@ func _draw_coop(vp: Vector2) -> void:
 		var paste := _coop_from == "pause" and not OS.has_feature("web") and not Net.partner
 		var n := 4.0 if paste else 3.0
 		var x0 := vp.x * 0.5 - (bw * n + 12.0 * (n - 1.0)) * 0.5
-		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen" if link != Net.code else "Nummer kopieren", Color(1.0, 0.85, 0.35))
+		_button("coop_share", Rect2(x0, by, bw, 54), Share.label(), Color(1.0, 0.85, 0.35))
 		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
 		if _coop_from == "pause":
 			_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
@@ -1183,26 +1182,6 @@ func _draw_reports(vp: Vector2) -> void:
 	_button("reports_back", Rect2(x + 506.0, by, 190, 50), "Zurück", Color(0.4, 1.0, 0.6))
 
 
-## Opens the phone's share sheet (WhatsApp etc.). Browsers only allow
-## navigator.share inside a user-activation event (touchend/click/keyup), but
-## Godot handles our tap one frame later on touchstart, which doesn't count.
-## So the share runs right away if activation is still active, otherwise on
-## the finger lifting (the same tap). No share API: copy the link instead.
-const SHARE_JS := """(function(u){
-  var data = {title: %s, text: %s, url: u};
-  function copy(){ try { navigator.clipboard && navigator.clipboard.writeText(u); } catch(e){} }
-  if (!navigator.share) { copy(); return; }
-  var done = false;
-  function go(){
-    if (done) return; done = true;
-    ['touchend','click','keyup','pointerup'].forEach(function(t){ document.removeEventListener(t, go, true); });
-    try { navigator.share(data).catch(function(e){ if (e && e.name !== 'AbortError') copy(); }); } catch(e){ copy(); }
-  }
-  if (navigator.userActivation && navigator.userActivation.isActive) { go(); return; }
-  ['touchend','click','keyup','pointerup'].forEach(function(t){ document.addEventListener(t, go, true); });
-})(%s)"""
-
-
 ## App only: joins the room of an invite link (or bare code) that the
 ## player copied, e.g. from WhatsApp.
 func _join_from_clipboard() -> void:
@@ -1222,8 +1201,5 @@ func _join_from_clipboard() -> void:
 
 func _share() -> void:
 	var link := Net.invite_link()
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval(SHARE_JS % [JSON.stringify(Lang.t("Aurem Koop")), JSON.stringify(Lang.t("Spiel mit mir Aurem!")), JSON.stringify(link)], true)
-	else:
-		DisplayServer.clipboard_set(link)
+	Share.send(link)
 	_shared_t = 3.0
