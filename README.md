@@ -4,7 +4,7 @@ Die 3D-Version von [Aurem: Watch of the Five Paths](https://github.com/furiokoma
 Action-RPG mit freier Bewegung und Verfolgerkamera. Gebaut mit **Godot 4.8**. Alle Figuren und
 Bauten entstehen per Code, es gibt keine Modelldateien.
 
-![Kampf in Ascheheim](docs/bild.jpg)
+![Sechs der neuen Karten](docs/bild.jpg)
 
 **Stand:** das ganze Spiel. Prolog, alle Stages und Bosse, Dorf, Skilltree, Evolutionen, Koop und Versus,
 mit denselben Regeln und Werten wie in 2D. Fast alles in der Welt geht kaputt, von Kratzern bis zum Einsturz.
