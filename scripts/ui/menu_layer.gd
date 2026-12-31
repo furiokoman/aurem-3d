@@ -10,6 +10,7 @@ extends CanvasLayer
 ##   slots : save slots (ui/slot_screen.gd), from title or pause
 ##   difficulty : asked before a new game (ui/difficulty_screen.gd)
 ##   confirm_run : the restart key asks before it ends the run
+##   confirm_title : the same for "Hauptmenü" in the pause menu
 ##   achievements : opened from the pause menu, all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
 ##   friends : from the title: co-op, versus or join (ui/friends_screen.gd)
@@ -30,6 +31,8 @@ signal difficulty_chosen(id: String)
 signal ending_requested
 signal prologue_requested
 signal quick_restart_pressed
+## Out of the running game, back to the title screen.
+signal title_pressed
 signal save_replaced
 signal tutorial_pressed
 signal coop_host_pressed
@@ -57,7 +60,7 @@ const VersusScreen := preload("res://scripts/ui/versus_screen.gd")
 const VillageScreen := preload("res://scripts/ui/village_screen.gd")
 const FriendsScreen := preload("res://scripts/ui/friends_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus", "friends", "join", "village"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "confirm_title", "options", "reports", "slots", "difficulty", "map", "versus", "friends", "join", "village"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
@@ -143,7 +146,7 @@ func open(which: String) -> void:
 	_focus_rect = Rect2()
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
-		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
+		"save": "save_copy", "confirm_run": "confirm_no", "confirm_title": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
 		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start",
 		"friends": "coop", "join": "join_key_1", "village": "vi_ask_0"}.get(which, "")
 
@@ -339,7 +342,7 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
-		"save", "confirm_run":
+		"save", "confirm_run", "confirm_title":
 			if _t < 0.2:
 				return
 			if event.is_action_pressed("pause"):
@@ -347,7 +350,7 @@ func _input(event: InputEvent) -> void:
 				_press(_back_button())
 				return
 			# Enter and not J or Leertaste: those are being hammered in a fight.
-			if screen == "confirm_run" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER:
+			if screen != "save" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER:
 				get_viewport().set_input_as_handled()
 				_press("confirm_yes")
 				return
@@ -418,7 +421,7 @@ func pad_command(cmd: String) -> void:
 					_press("join_go" if cmd == "start" else "join_back")
 				"chronicle":
 					_press("chronicle_back")
-				"save", "confirm_run":
+				"save", "confirm_run", "confirm_title":
 					_press(_back_button())
 				"reports":
 					_press("reports_back")
@@ -445,7 +448,7 @@ func _pause_step(cmd: String) -> String:
 
 ## The button that leaves the save screen or the question on it.
 func _back_button() -> String:
-	if screen == "confirm_run":
+	if screen in ["confirm_run", "confirm_title"]:
 		return "confirm_no"
 	return "save_cancel" if _transfer.pending else "save_back"
 
@@ -540,8 +543,16 @@ func _press(id: String) -> void:
 			open("save")
 		"save_back":
 			open(_save_from)
+		"to_title":
+			if StageData.village:   # nothing to lose there
+				title_pressed.emit()
+			else:
+				open("confirm_title")
 		"confirm_yes":
-			quick_restart_pressed.emit()
+			if screen == "confirm_title":
+				title_pressed.emit()
+			else:
+				quick_restart_pressed.emit()
 		"confirm_no":
 			resume_pressed.emit()
 		"options":
@@ -673,6 +684,8 @@ func _on_draw() -> void:
 		_transfer.draw(vp)
 	elif screen == "confirm_run":
 		_draw_confirm_run(vp)
+	elif screen == "confirm_title":
+		_draw_confirm_title(vp)
 	elif screen == "options":
 		options.draw(_canvas, vp)
 	elif screen == "reports":
@@ -777,13 +790,32 @@ func _difficulty_prefix() -> String:
 func _draw_confirm_run(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
 	var daily := Challenges.daily_running()
+	_draw_question(vp, "TAGESSTAGE NEU STARTEN?" if daily else "NEUEN RUN STARTEN?",
+		"Sie beginnt wieder ganz von vorne." if daily else Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben.") % [GameState.stage, GameState.checkpoint()],
+		"Nochmal" if daily else "Neuer Run")
+
+
+func _draw_confirm_title(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	var info := Lang.t("Stage %d beginnt danach wieder von vorne. Level und Skilltree bleiben.") % GameState.stage
+	if Net.in_room():
+		info = Lang.t("Du verlässt den Raum und Stage %d beginnt danach wieder von vorne.") % GameState.stage
+	elif StageData.prologue:
+		info = "Die angefangene Szene beginnt danach wieder von vorne."
+	elif Challenges.daily_running():
+		info = "Die Tagesstage beginnt danach wieder von vorne."
+	_draw_question(vp, "ZURÜCK INS HAUPTMENÜ?", info, "Hauptmenü")
+
+
+## A question with two answers: play on, or `yes`.
+func _draw_question(vp: Vector2, title: String, info: String, yes: String) -> void:
 	var y := vp.y * 0.36
-	_text(Vector2(vp.x * 0.5, y), "TAGESSTAGE NEU STARTEN?" if daily else "NEUEN RUN STARTEN?", 44, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, y + 44.0), "Sie beginnt wieder ganz von vorne." if daily else Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, y), title, 44, Color(1, 0.85, 0.4), 10)
+	_text(Vector2(vp.x * 0.5, y + 44.0), info, 20, Color.WHITE, 4)
 	var keys := not GameInput.touch_ui() and not Gamepad.active
 	var bw := 260.0
 	_button("confirm_no", Rect2(vp.x * 0.5 - bw - 8.0, y + 84.0, bw, 54), Lang.t("Weiterspielen") + ("  (%s)" % "Esc" if keys else ""), Color(0.4, 1.0, 0.6))
-	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Nochmal" if daily else "Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
+	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t(yes) + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
 
 
 ## Left the menu, one button per line; right of it how the run stands.
@@ -862,7 +894,8 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
 		["options", "Optionen", Color(0.85, 0.85, 1.0)],
 		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
-		["restart", "Überspringen" if prologue else VillageData.GATE_TEXT if StageData.village else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
+		["restart", "Überspringen" if prologue else VillageData.GATE_TEXT if StageData.village else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)],
+		["to_title", "Hauptmenü", Color(1.0, 0.6, 0.4)]])
 	if prologue:   # both belong to the story after it
 		list = list.filter(func(b: Array) -> bool: return not b[0] in ["map", "challenges", "chronicle"])
 	if StageData.village:

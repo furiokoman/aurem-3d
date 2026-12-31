@@ -7775,3 +7775,27 @@ msgstr "En todas direcciones, deslizar gira la cámara"
 #: 3D
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera"
 msgstr "Izquierda: moverse  ·  Derecha: ATK, JUMP, DASH, habilidades, U  ·  Deslizar: cámara"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hauptmenü"
+msgstr "Menú principal"
+
+#: scripts/ui/menu_layer.gd
+msgid "ZURÜCK INS HAUPTMENÜ?"
+msgstr "¿VOLVER AL MENÚ PRINCIPAL?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d beginnt danach wieder von vorne. Level und Skilltree bleiben."
+msgstr "La Etapa %d empieza después desde el principio. Nivel y habilidades se quedan."
+
+#: scripts/ui/menu_layer.gd
+msgid "Du verlässt den Raum und Stage %d beginnt danach wieder von vorne."
+msgstr "Sales de la sala y la Etapa %d empieza después desde el principio."
+
+#: scripts/ui/menu_layer.gd
+msgid "Die angefangene Szene beginnt danach wieder von vorne."
+msgstr "La escena actual empieza después desde el principio."
+
+#: scripts/ui/menu_layer.gd
+msgid "Die Tagesstage beginnt danach wieder von vorne."
+msgstr "La etapa diaria empieza después desde el principio."
