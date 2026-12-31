@@ -7775,3 +7775,27 @@ msgstr "可朝任意方向移动，滑动转动视角"
 #: 3D
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera"
 msgstr "左侧：移动  ·  右侧：ATK、JUMP、DASH、技能、U  ·  滑动：视角"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hauptmenü"
+msgstr "主菜单"
+
+#: scripts/ui/menu_layer.gd
+msgid "ZURÜCK INS HAUPTMENÜ?"
+msgstr "返回主菜单？"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d beginnt danach wieder von vorne. Level und Skilltree bleiben."
+msgstr "第%d关之后将从头开始。等级和技能树保留。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Du verlässt den Raum und Stage %d beginnt danach wieder von vorne."
+msgstr "你将离开房间，第%d关之后将从头开始。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Die angefangene Szene beginnt danach wieder von vorne."
+msgstr "当前场景之后将从头开始。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Die Tagesstage beginnt danach wieder von vorne."
+msgstr "每日关卡之后将从头开始。"

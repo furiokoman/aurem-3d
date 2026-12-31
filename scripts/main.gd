@@ -169,6 +169,7 @@ func _ready() -> void:
 		if village:
 			village.refresh())
 	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
+	menu.title_pressed.connect(_leave_to_title)
 	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
@@ -243,6 +244,18 @@ func _to_title() -> void:
 	GameState.stop_prologue()
 	GameState.show_title = true
 	_reload()
+
+
+## Pause menu "Hauptmenü": out of whatever is running, the story stage stays.
+func _leave_to_title() -> void:
+	if Net.in_room() or Net.state == Net.State.CONNECTING:
+		Net.leave()
+	Challenges.stop_daily()
+	GameState.stop_prologue()   # and the village
+	GameState.save_progress()
+	GameState.show_title = true
+	if is_inside_tree():   # a guest's stage is already being loaded again (coop.gd)
+		_reload()
 
 
 func _on_start_pressed() -> void:
@@ -357,7 +370,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots", "versus", "village"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "confirm_title", "options", "slots", "versus", "village"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -781,6 +794,8 @@ func join_stage(st: int) -> void:
 
 ## Partner left as guest, or we left the room: run this stage on our own.
 func restart_stage_solo() -> void:
+	if not is_inside_tree():
+		return   # Net.leave() has already led here (coop.gd)
 	GameState.show_title = false
 	Engine.time_scale = 1.0
 	get_tree().paused = false

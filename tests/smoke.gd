@@ -67,7 +67,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _obstacles, _secrets, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _obstacles, _secrets, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways, _to_title]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -1633,7 +1633,7 @@ func _menu_ways() -> void:
 		root.content_scale_size = size
 		var main := await _load_stage(1, false)
 		var menu: Node = main.menu
-		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "slots", "difficulty", "reports", "friends", "join"]:
+		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "confirm_title", "slots", "difficulty", "reports", "friends", "join"]:
 			menu.open(screen)
 			await _frames(3)
 			_check_reach(pad, menu._buttons, "%s %s" % [screen, size])
@@ -1675,6 +1675,62 @@ func _menu_ways() -> void:
 			_check_reach(pad, menu.options.selectable(), "options %s %s" % [tab[0], size])
 		menu.close()
 	root.content_scale_size = before
+
+
+## "Hauptmenü" in the pause menu, from everything that can be running.
+func _to_title() -> void:
+	print("SMOKE to title")
+	var ch: Node = root.get_node("Challenges")
+	var net := root.get_node("Net")
+	for where: String in ["stage", "no", "prologue", "village", "daily", "alone in a room", "host", "guest"]:
+		_gs.reset()
+		_gs.set_difficulty("normal")
+		if where != "prologue":
+			_gs.finish_prologue(false)
+			_gs.best_stage = 6
+		var story := 1 if where == "prologue" else 5
+		var main := await _load_stage(story)
+		match where:
+			"prologue":
+				main._start_prologue()
+			"village":
+				main._enter_village()
+			"daily":
+				main._start_daily()
+		main = await _reloaded()
+		if where in ["alone in a room", "host", "guest"]:
+			net.state = net.State.ROOM
+			net.spieler = 1
+			net.host_id = 2 if where == "guest" else 1
+			net.partner = where != "alone in a room"
+			main.coop._was_guest = where == "guest"
+		_gs.level = 7
+		var runs: int = _gs.runs
+		main._set_paused(true)
+		await _frames(20)
+		check("to_title" in main.menu._pause_list, "%s: the pause menu leads to the title" % where)
+		await _check_pause_list(main.menu)
+		main.menu._press("to_title")
+		await _frames(20)
+		if where == "no":
+			check(main.menu.screen == "confirm_title", "it asks first")
+			main.menu.pad_command("back")
+			await _frames(3)
+			check(main.menu.screen == "" and not paused and current_scene == main, "no: the stage goes on")
+			continue
+		if where != "village":
+			check(main.menu.screen == "confirm_title", "%s: it asks first" % where)
+			main.menu._press("confirm_yes")
+		main = await _reloaded()
+		check(main.menu.screen == "title" and paused and _gs.show_title, "%s: back on the title screen" % where)
+		check(not _stage_data.peaceful() and not ch.daily_running() and not net.in_room() and not net.partner, "%s: nothing of it is left over" % where)
+		_gs.load_progress()
+		check(_gs.stage == story and _gs.level == 7 and _gs.runs == runs, "%s: the save is at the story stage" % where)
+		await _frames(20)
+		main._on_start_pressed()
+		main = await _reloaded()
+		check(main.menu.screen == "" and not paused and (main.prologue != null) == (where == "prologue"), "%s: the game starts again from there" % where)
+	_gs.reset()
 
 
 ## Pause menu: down goes through the list in the order one sees, left and right

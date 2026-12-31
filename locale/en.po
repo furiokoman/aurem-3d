@@ -7775,3 +7775,27 @@ msgstr "In every direction, swiping turns the camera"
 #: 3D
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U  ·  Wischen: Kamera"
 msgstr "Left: move  ·  Right: ATK, JUMP, DASH, skills, U  ·  Swipe: camera"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hauptmenü"
+msgstr "Main menu"
+
+#: scripts/ui/menu_layer.gd
+msgid "ZURÜCK INS HAUPTMENÜ?"
+msgstr "BACK TO THE MAIN MENU?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d beginnt danach wieder von vorne. Level und Skilltree bleiben."
+msgstr "Stage %d starts over afterwards. Level and skill tree stay."
+
+#: scripts/ui/menu_layer.gd
+msgid "Du verlässt den Raum und Stage %d beginnt danach wieder von vorne."
+msgstr "You leave the room, and Stage %d starts over afterwards."
+
+#: scripts/ui/menu_layer.gd
+msgid "Die angefangene Szene beginnt danach wieder von vorne."
+msgstr "The current scene starts over afterwards."
+
+#: scripts/ui/menu_layer.gd
+msgid "Die Tagesstage beginnt danach wieder von vorne."
+msgstr "The daily stage starts over afterwards."
