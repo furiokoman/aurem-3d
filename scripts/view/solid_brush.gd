@@ -20,6 +20,7 @@ var _c := PackedColorArray()
 var _lv := PackedVector3Array()
 var _lc := PackedColorArray()
 var glows: Array = []        # [Ort, Radius, Farbe]
+var fires: Array = []
 ## Stoff (Surfaces), -1 = aus der Farbe geschlossen.
 var kind := -1
 ## So groß ist ein Bruchstück höchstens (m).
@@ -85,6 +86,8 @@ func _solids(b: MeshBrush) -> void:
 			block(l3, h3, c, d)
 	for q: Array in b.poles:
 		_pole(_p3(q[0]), _p3(q[1]), q[2] * S, q[3] * S, _toned(q[4]), _toned(q[5]))
+	for q: Array in b.fires:
+		fires.append([_p3(q[0]), q[1] * S * 2.6, q[2] * S * 1.35, _toned(q[3])])
 	for q: Array in b.balls:
 		_ball(q[0], q[1], _toned(q[2]))
 	for q: Array in b.tris:
@@ -605,6 +608,8 @@ func bake(solid: Material, light: Material, glow: Material) -> Node3D:
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		inst.name = "glow"
 		out.add_child(inst)
+	if not fires.is_empty():
+		out.add_child(_burning())
 	_v = PackedVector3Array()
 	_nrm = PackedVector3Array()
 	_c = PackedColorArray()
@@ -614,7 +619,41 @@ func bake(solid: Material, light: Material, glow: Material) -> Node3D:
 	_lv = PackedVector3Array()
 	_lc = PackedColorArray()
 	glows = []
+	fires = []
 	return out
+
+
+static var _fire_mat: ShaderMaterial
+
+
+static func fire_mat() -> ShaderMaterial:
+	if _fire_mat == null:
+		_fire_mat = ShaderMaterial.new()
+		_fire_mat.shader = load("res://assets/shaders/fire.gdshader")
+		_fire_mat.set_shader_parameter("grain_tex", load("res://assets/surfaces/grain.png"))
+	return _fire_mat
+
+
+## Flammen stehen auf Flächen, die sich zur Kamera drehen.
+func _burning() -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	q.center_offset = Vector3(0, 0.5, 0)
+	mm.mesh = q
+	mm.instance_count = fires.size()
+	for i in fires.size():
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(fires[i][1], fires[i][2], 1)), fires[i][0]))
+		mm.set_instance_color(i, fires[i][3])
+	var inst := MultiMeshInstance3D.new()
+	inst.multimesh = mm
+	inst.material_override = fire_mat()
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.extra_cull_margin = 1.0
+	inst.name = "fire"
+	return inst
 
 
 const PART := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT

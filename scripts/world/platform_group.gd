@@ -82,6 +82,7 @@ func _build_solid() -> void:
 			View.place.plank(b, i, art.platforms[i])
 		_solid = b.bake(View.place.solid, View.place.light, View.place.glow)
 		n.sketch.hold(_solid)
+		View.place.ruins.hold(n, _solid, "plank", {"stands": true, "holes": true, "tough": 6.0})
 		_fade())
 	add_child(n)
 

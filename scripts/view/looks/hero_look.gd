@@ -128,9 +128,9 @@ func _clothes() -> void:
 	if l.dusk:
 		mat.set_shader_parameter("rim", Color(0.6, 0.58, 1.0))
 	j.weapon.visible = not l.fist
-	_band("torso", Vector3(0.06, 0.50, 0.11), l.scarf, 9, 0.12, 0.17)
-	_band("torso", Vector3(-0.05, 0.50, 0.11), l.scarf, 7, 0.12, 0.14)
-	var tail: Ribbon = _band("head", Vector3(0, 0.20, 0.15), l.hair, 5, 0.085, 0.085)
+	_band("torso", Vector3(0.06, 0.50, 0.11), l.scarf.darkened(0.2), 9, 0.12, 0.17)
+	_band("torso", Vector3(-0.05, 0.50, 0.11), l.scarf.darkened(0.2), 7, 0.12, 0.14)
+	var tail: Ribbon = _band("head", Vector3(0, 0.215, 0.132), l.hair, 6, 0.075, 0.065)
 	tail.sway = 0.4
 
 
@@ -155,8 +155,8 @@ func _sew(l: Dictionary) -> void:
 	var scarf: Color = l.scarf
 	p("torso", Kit.loft([
 		[Vector3(0, -0.04, 0), 0.135, 0.105], [Vector3(0, 0.08, 0), 0.13, 0.10],
-		[Vector3(0, 0.28, 0), 0.19, 0.13], [Vector3(0, 0.41, 0), 0.20, 0.125],
-		[Vector3(0, 0.48, 0), 0.12, 0.09], [Vector3(0, 0.54, 0), 0.065, 0.065]], 16), coat)
+		[Vector3(0, 0.18, -0.002), 0.158, 0.116], [Vector3(0, 0.29, -0.006), 0.182, 0.132], [Vector3(0, 0.37, -0.004), 0.190, 0.126],
+		[Vector3(0, 0.43, 0), 0.165, 0.105], [Vector3(0, 0.48, 0), 0.105, 0.08], [Vector3(0, 0.54, 0), 0.065, 0.065]], 16), coat)
 	p("torso", Kit.loft([[Vector3(0, 0.02, 0), 0.145, 0.115], [Vector3(0, 0.075, 0), 0.143, 0.113]], 16), trim if not (l.fist and l.trim == TRIM) else Color(0.85, 0.2, 0.2))
 	p("torso", box(0.07, 0.07, 0.03), trim, Vector3(0, 0.05, -0.12))
 	if l.fist:
@@ -164,49 +164,85 @@ func _sew(l: Dictionary) -> void:
 		p("torso", Kit.loft([[Vector3(0, 0.08, 0), 0.05, 0.02], [Vector3(0, 0.40, -0.012), 0.075, 0.03]], 10), SKIN, Vector3(0, 0, -0.10))
 	else:
 		p("torso", box(0.022, 0.30, 0.012), trim, Vector3(0, 0.26, -0.122), Vector3(5, 0, 0))
-	p("skirt", Kit.loft([
-		[Vector3(0, -0.40, 0.03), 0.27, 0.235], [Vector3(0, -0.385, 0.03), 0.268, 0.233],
-		[Vector3(0, -0.15, 0), 0.19, 0.16], [Vector3(0, 0.02, 0), 0.138, 0.108]], 16), coat)
-	p("skirt", Kit.loft([[Vector3(0, -0.405, 0.03), 0.274, 0.239], [Vector3(0, -0.375, 0.03), 0.27, 0.235]], 16), trim)
+	# Der Mantel fällt in Falten bis übers Knie, darüber kürzere Schöße.
+	p("skirt", Kit.folds([
+		[Vector3(0, -0.46, 0.035), 0.255, 0.225], [Vector3(0, -0.30, 0.02), 0.220, 0.190],
+		[Vector3(0, -0.15, 0), 0.178, 0.150], [Vector3(0, 0.02, 0), 0.138, 0.108]], 9, 0.085), coat.darkened(0.12))
+	p("skirt", Kit.folds([[Vector3(0, -0.475, 0.035), 0.259, 0.229], [Vector3(0, -0.447, 0.035), 0.256, 0.226]], 9, 0.085), trim)
+	p("skirt", Kit.folds([
+		[Vector3(0, -0.21, 0.01), 0.212, 0.182], [Vector3(0, -0.10, 0), 0.172, 0.143], [Vector3(0, 0.03, 0), 0.142, 0.112]], 7, 0.05), coat.lightened(0.05))
+	p("skirt", Kit.folds([[Vector3(0, -0.220, 0.01), 0.216, 0.186], [Vector3(0, -0.204, 0.01), 0.213, 0.183]], 7, 0.05), trim)
+	# Gürtel mit Taschen, zweiter Gurt schräg
+	for q: Array in [[-0.13, -0.05, 0.10, 34], [0.135, -0.04, 0.085, -38], [0.10, -0.05, -0.10, 40]]:
+		p("skirt", Kit.loft([[Vector3(0, -0.045, 0), 0.034, 0.018], [Vector3(0, 0.02, 0), 0.036, 0.022], [Vector3(0, 0.035, 0), 0.030, 0.018]], 8), BOOT.lightened(0.08), Vector3(q[0], q[1], -q[2]), Vector3(0, q[3], 0))
+		p("skirt", ball(0.007), trim, Vector3(q[0] * 1.10, q[1] - 0.005, -q[2] * 1.22))
+	bar("torso", Vector3(-0.135, 0.02, -0.085), Vector3(0.150, 0.40, -0.108), 0.014, BOOT.lightened(0.05))
+	bar("torso", Vector3(0.150, 0.40, -0.108), Vector3(0.145, 0.44, 0.02), 0.014, BOOT.lightened(0.05))
+	bar("torso", Vector3(-0.145, 0.02, 0.085), Vector3(0.145, 0.44, 0.02), 0.014, BOOT.lightened(0.05))
+	p("torso", box(0.034, 0.034, 0.012), trim, Vector3(0.02, 0.225, -0.133), Vector3(0, 0, -38))
+	# Revers und Kragen
+	for q: float in [-1.0, 1.0]:
+		p("torso", Kit.loft([[Vector3(0, 0, 0), 0.010, 0.006], [Vector3(0, 0.12, 0), 0.032, 0.010], [Vector3(0, 0.20, 0.012), 0.030, 0.010]], 8), coat.lightened(0.10), Vector3(q * 0.030, 0.235, -0.128), Vector3(4, q * 14, -q * 17))
 	# Kopf
-	p("head", Kit.limb(0.06, 0.055, 0.055), SKIN, Vector3(0, 0.04, 0))
-	p("head", Kit.loft([
-		[Vector3(0, 0.035, -0.03), 0.045, 0.05], [Vector3(0, 0.075, -0.015), 0.095, 0.105],
-		[Vector3(0, 0.15, 0), 0.128, 0.13], [Vector3(0, 0.23, 0), 0.125, 0.128],
-		[Vector3(0, 0.29, 0), 0.08, 0.085], [Vector3(0, 0.31, 0), 0.02, 0.02]], 16), SKIN)
-	var eye := Color(0.05, 0.05, 0.1)
+	p("head", Kit.limb(0.07, 0.050, 0.056), SKIN, Vector3(0, 0.05, 0.008))
+	p("head", prim("skull", Kit.head), SKIN)
+	stuff = Surfaces.LAMP   # Haut, glatt
 	var ember: bool = l.bankai > 0
 	for s: float in [-1.0, 1.0]:
-		p("head", ball(0.022, 1.7), Color(1.0, 0.5, 0.1) if ember else eye, Vector3(s * 0.050, 0.155, -0.118), Vector3(0, -s * 16, 0), Vector3(0.9, 1, 0.45), 1.0 if ember else 0.0)
+		var at := Vector3(s * 0.0335, 0.176, -0.0855)
+		p("head", ball(0.0135), Color(1.0, 0.5, 0.1) if ember else Color(0.93, 0.92, 0.90), at, Vector3.ZERO, Vector3.ONE, 1.0 if ember else 0.0)
 		if not ember:
-			p("head", ball(0.007), Color.WHITE, Vector3(s * 0.050 + 0.008, 0.17, -0.130), Vector3.ZERO, Vector3.ONE, 0.7)
-		p("head", box(0.055, 0.012, 0.012), hair, Vector3(s * 0.052, 0.208, -0.124), Vector3(0, -s * 18, s * 10))
-		p("head", ball(0.028), SKIN, Vector3(s * 0.128, 0.15, 0.005))
-	p("head", Kit.loft([
-		[Vector3(0, 0.10, 0.075), 0.085, 0.05], [Vector3(0, 0.17, 0.045), 0.137, 0.105],
-		[Vector3(0, 0.235, 0.012), 0.146, 0.143], [Vector3(0, 0.30, 0.005), 0.115, 0.12],
-		[Vector3(0, 0.345, 0.02), 0.04, 0.05]], 16), hair)
-	for q: Array in [[-0.09, 0.27, -0.085, -128, 28, 0.13], [-0.03, 0.285, -0.105, -138, 10, 0.12],
-			[0.045, 0.285, -0.10, -132, -16, 0.14], [0.105, 0.265, -0.065, -122, -38, 0.12],
-			[-0.10, 0.31, 0.03, 40, 24, 0.17], [0.0, 0.335, 0.02, 55, 0, 0.21], [0.10, 0.31, 0.03, 40, -24, 0.17],
-			[-0.11, 0.22, 0.07, 95, 24, 0.15], [0.11, 0.22, 0.07, 95, -24, 0.15], [0.0, 0.26, 0.09, 80, 0, 0.18]]:
-		p("head", spike(q[5], 0.045), hair, Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], 0))
-	p("head", ball(0.034), trim, Vector3(0, 0.20, 0.15))
+			p("head", ball(0.0072), Color(0.20, 0.36, 0.42), at + Vector3(-s * 0.001, 0, -0.0085), Vector3.ZERO, Vector3(1, 1, 0.75))
+			p("head", ball(0.0038), Color(0.01, 0.01, 0.02), at + Vector3(-s * 0.001, 0, -0.0122), Vector3.ZERO, Vector3(1, 1, 0.7))
+			p("head", ball(0.0014), Color.WHITE, at + Vector3(0.002, 0.003, -0.0146), Vector3.ZERO, Vector3.ONE, 0.7)
+		# Lider, Wimpern, Brauen
+		p("head", ball(0.0152, 0.62), SKIN.darkened(0.10), at + Vector3(0, 0.0068, 0.0006), Vector3(-14, 0, -s * 5))
+		p("head", ball(0.0150, 0.45), SKIN.darkened(0.06), at + Vector3(0, -0.0095, 0.001))
+		bar("head", at + Vector3(-s * 0.012, 0.0030, -0.0105), at + Vector3(s * 0.001, 0.0050, -0.0150), 0.0011, Color(0.08, 0.05, 0.05))
+		bar("head", at + Vector3(s * 0.001, 0.0050, -0.0150), at + Vector3(s * 0.0135, 0.0018, -0.0080), 0.0013, Color(0.08, 0.05, 0.05))
+		var brow := hair.darkened(0.25)
+		bar("head", at + Vector3(-s * 0.018, 0.0190, -0.0165), at + Vector3(s * 0.004, 0.0255, -0.0165), 0.0032, brow, 0.0, 0.0036)
+		bar("head", at + Vector3(s * 0.004, 0.0255, -0.0165), at + Vector3(s * 0.022, 0.0215, -0.0035), 0.0034, brow, 0.0, 0.0012)
+		# Ohr
+		p("head", ball(0.026), SKIN, Vector3(s * 0.091, 0.165, 0.006), Vector3(0, s * 22, s * 8), Vector3(0.30, 1.15, 0.68))
+		p("head", ball(0.015), SKIN.darkened(0.22), Vector3(s * 0.096, 0.167, 0.003), Vector3(0, s * 22, s * 8), Vector3(0.25, 1.2, 0.7))
+	var lip := SKIN.lerp(Color(0.86, 0.36, 0.22), 0.4)
+	p("head", ball(0.020), lip, Vector3(0, 0.1125, -0.0985), Vector3(8, 0, 0), Vector3(1.0, 0.18, 0.36))
+	p("head", ball(0.018), lip.lightened(0.05), Vector3(0, 0.1020, -0.0975), Vector3(-8, 0, 0), Vector3(1.0, 0.24, 0.40))
+	_hair(hair)
+	p("head", ball(0.024), trim, Vector3(0, 0.215, 0.128))
 	# Glieder
 	for s: String in ["r", "l"]:
-		p("arm_" + s, ball(0.082), coat)
-		p("arm_" + s, Kit.limb(0.28, 0.068, 0.055), coat)
-		p("fore_" + s, Kit.limb(0.22, 0.056, 0.05), SKIN if l.fist else dark)
-		p("fore_" + s, Kit.loft([[Vector3(0, -0.225, 0), 0.062, 0.062], [Vector3(0, -0.18, 0), 0.066, 0.066]]), trim)
-		p("leg_" + s, Kit.limb(0.43, 0.088, 0.066), dark)
-		p("shin_" + s, Kit.limb(0.40, 0.067, 0.056), BOOT)
+		var way := 1.0 if s == "r" else -1.0
+		p("arm_" + s, ball(0.070), coat)
+		p("arm_" + s, Kit.sleeve(0.29, 0.064, 0.052), coat)
+		p("fore_" + s, Kit.limb(0.22, 0.050, 0.040) if l.fist else Kit.sleeve(0.22, 0.053, 0.046, 4), SKIN if l.fist else dark)
+		# Schulterstück aus Leder, drei Lagen mit Metallkante
+		for i in 3:
+			p("arm_" + s, Kit.loft([[Vector3(0, -0.030, 0), 0.084 - i * 0.004, 0.086 - i * 0.004], [Vector3(0, 0.012, 0), 0.077, 0.079], [Vector3(0, 0.050, 0), 0.050, 0.052], [Vector3(0, 0.060, 0), 0.02, 0.02]], 12), BOOT.lightened(0.10 - 0.03 * i), Vector3(way * 0.012, 0.018 - i * 0.034, 0), Vector3(0, 0, way * (16 - i * 9)))
+			p("arm_" + s, Kit.loft([[Vector3(0, -0.034, 0), 0.0855 - i * 0.004, 0.0875 - i * 0.004], [Vector3(0, -0.026, 0), 0.0850 - i * 0.004, 0.0870 - i * 0.004]], 12), trim, Vector3(way * 0.012, 0.018 - i * 0.034, 0), Vector3(0, 0, way * (16 - i * 9)))
+		# Armschiene mit Riemen
+		p("fore_" + s, Kit.loft([[Vector3(0, -0.225, 0), 0.050, 0.050], [Vector3(0, -0.15, 0), 0.056, 0.056], [Vector3(0, -0.075, 0), 0.061, 0.061]], 12), BOOT.lightened(0.06))
+		for y: float in [-0.215, -0.145, -0.082]:
+			p("fore_" + s, Kit.loft([[Vector3(0, y - 0.006, 0), 0.056 - y * 0.03, 0.056 - y * 0.03], [Vector3(0, y + 0.006, 0), 0.056 - y * 0.03, 0.056 - y * 0.03]], 12), trim)
+		p("leg_" + s, Kit.sleeve(0.43, 0.086, 0.064, 5, 0.04), dark)
+		p("shin_" + s, Kit.sleeve(0.40, 0.066, 0.052, 4, 0.035), BOOT)
 		p("shin_" + s, Kit.loft([
-			[Vector3(0, -0.47, -0.055), 0.058, 0.125], [Vector3(0, -0.435, -0.05), 0.062, 0.12],
-			[Vector3(0, -0.38, -0.01), 0.055, 0.065]], 12), BOOT)
-		p("shin_" + s, Kit.loft([[Vector3(0, -0.10, 0), 0.075, 0.075], [Vector3(0, -0.055, 0), 0.078, 0.078]]), trim)
+			[Vector3(0, -0.485, -0.058), 0.050, 0.122], [Vector3(0, -0.470, -0.058), 0.054, 0.126], [Vector3(0, -0.440, -0.05), 0.052, 0.112],
+			[Vector3(0, -0.405, -0.025), 0.050, 0.078], [Vector3(0, -0.36, 0), 0.052, 0.056]], 12), BOOT)
+		p("shin_" + s, Kit.loft([[Vector3(0, -0.492, -0.058), 0.054, 0.128], [Vector3(0, -0.478, -0.058), 0.055, 0.129]], 12), BOOT.darkened(0.5))
+		# Knieschutz und Stulpe
+		p("shin_" + s, Kit.loft([[Vector3(0, -0.12, 0), 0.075, 0.075], [Vector3(0, -0.05, 0), 0.082, 0.082]], 12), BOOT.lightened(0.09))
+		p("shin_" + s, Kit.loft([[Vector3(0, -0.058, 0), 0.084, 0.084], [Vector3(0, -0.046, 0), 0.084, 0.084]], 12), trim)
+		p("shin_" + s, ball(0.050), trim.darkened(0.25), Vector3(0, -0.01, -0.052), Vector3.ZERO, Vector3(0.95, 1.2, 0.5))
+		for y: float in [-0.22, -0.31]:
+			p("shin_" + s, Kit.loft([[Vector3(0, y - 0.009, 0), 0.066, 0.066], [Vector3(0, y + 0.009, 0), 0.067, 0.067]], 12), BOOT.darkened(0.25))
+			p("shin_" + s, box(0.022, 0.024, 0.008), trim, Vector3(way * 0.045, y, -0.050), Vector3(0, -way * 42, 0))
 		# Hand oder Faust
 		var big := (1.7 if l.gear else 1.0) * (1.25 if l.fist else 1.0)
-		p("fist_" + s, ball(0.056), l.hands if l.fist or l.gear else SKIN, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * big)
+		if l.gear:
+			p("fist_" + s, ball(0.056), l.hands, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * big)
+		_hand("fist_" + s, l.hands if l.fist or l.gear else SKIN, way, big * 1.08)
 		if l.fist:
 			p("fist_" + s, Kit.loft([[Vector3(0, -0.015, 0), 0.075 * big, 0.075 * big], [Vector3(0, 0.02, 0), 0.075 * big, 0.075 * big]], 10), Color(0.92, 0.92, 0.97), Vector3.ZERO, Vector3(90, 0, 0))
 			if l.gear:
@@ -223,8 +259,8 @@ func _sew(l: Dictionary) -> void:
 		_sword(l)
 	# Schal um den Hals
 	p("torso", Kit.loft([
-		[Vector3(0, 0.445, 0), 0.11, 0.095], [Vector3(0, 0.485, -0.01), 0.135, 0.125],
-		[Vector3(0, 0.535, -0.01), 0.125, 0.115], [Vector3(0, 0.565, 0), 0.085, 0.08]], 14), scarf, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.12)
+		[Vector3(0, 0.440, 0), 0.125, 0.105], [Vector3(0, 0.462, -0.004), 0.142, 0.122], [Vector3(0, 0.488, -0.004), 0.130, 0.112], [Vector3(0, 0.497, -0.004), 0.112, 0.096],
+		[Vector3(0, 0.505, -0.004), 0.120, 0.104], [Vector3(0, 0.528, -0.002), 0.112, 0.098], [Vector3(0, 0.545, 0), 0.085, 0.08]], 22), scarf.darkened(0.22), Vector3(0, -0.03, 0), Vector3(4, 0, 3), Vector3(1.16, 1.08, 1.18))
 	if l.bankai:
 		_cracks(l.bankai)
 	if l.gear:
@@ -235,6 +271,62 @@ func _sew(l: Dictionary) -> void:
 		_halo(l.ssj)
 	if l.dusk:
 		_night(l.dusk)
+
+
+## Haar aus vielen Strähnen über einer Kappe; vorn fällt es in die Stirn.
+func _hair(c: Color) -> void:
+	stuff = Surfaces.WOOD   # feine Maserung wie Strähnen
+	p("head", Kit.loft([
+		[Vector3(0, 0.085, 0.074), 0.056, 0.034], [Vector3(0, 0.13, 0.066), 0.084, 0.052],
+		[Vector3(0, 0.185, 0.052), 0.097, 0.070], [Vector3(0, 0.225, 0.026), 0.098, 0.092], [Vector3(0, 0.255, 0.008), 0.088, 0.101],
+		[Vector3(0, 0.290, 0.010), 0.055, 0.068], [Vector3(0, 0.303, 0.012), 0.015, 0.02]], 14), c.darkened(0.25))
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 5
+	var n := 230 if WorldLook.fine else 60
+	for i in n:
+		# Gleichmäßig über den Schädel, nur wo Haar wächst.
+		var k := (i + 0.5) / n
+		var y := lerpf(1.0, -0.42, k)
+		var a := i * 2.39996
+		var r := sqrt(1.0 - y * y)
+		var d := Vector3(sin(a) * r, y, cos(a) * r)
+		if d.z < -0.30 and d.y < 0.52:
+			continue
+		if d.z < 0.10 and d.y < 0.05:
+			continue
+		var root := Vector3(d.x * 0.094, 0.180 + d.y * 0.116, 0.012 + d.z * 0.102)
+		var front := d.z < -0.15 and d.y < 0.93
+		# Wohin es fällt: vorn in die Stirn, oben nach hinten hoch, hinten hinab.
+		var way := Vector3(d.x * 1.0, 0.75, 0.65 + d.z * 0.4)
+		if front:
+			way = Vector3(d.x * 1.2 + (0.35 if d.x > -0.02 else -0.25), 0.10, -1.0)
+		elif d.y < 0.55:
+			way = Vector3(d.x * 0.9, -0.55, d.z * 0.9 + 0.15)
+		way = (way.normalized() + Vector3(dice.randf_range(-0.22, 0.22), dice.randf_range(-0.16, 0.22), dice.randf_range(-0.22, 0.22))).normalized()
+		var long := dice.randf_range(0.085, 0.130) if front else (dice.randf_range(0.10, 0.165) if d.y > 0.5 else dice.randf_range(0.085, 0.125))
+		# y zeigt die Strähne entlang, -z nach innen (dorthin biegt sie sich).
+		var inside := -d if not front else Vector3(-d.x * 0.3, -1.0, 0.35)
+		var side := way.cross(inside).normalized()
+		var b := Basis(side, way, side.cross(way).normalized())
+		if b.z.dot(inside) > 0.0:
+			b = Basis(-side, way, (-side).cross(way).normalized())
+		var thin := dice.randf_range(0.5, 0.8) if WorldLook.fine else 0.9
+		p("head", prim("lock%d" % (i % 5), Kit.lock.bind(1.0, 0.15 + 0.02 * (i % 5), 0.75 + 0.16 * (i % 5))), c.lightened(dice.randf_range(0.0, 0.10)) if dice.randf() < 0.5 else c.darkened(dice.randf_range(0.0, 0.16)), root, b.get_euler() * (180.0 / PI), Vector3(thin, 1.0, thin) * long)
+	stuff = -1
+
+
+## Eine Hand, die etwas hält: Ballen, vier gekrümmte Finger, Daumen.
+func _hand(joint: String, c: Color, s: float, big: float) -> void:
+	p(joint, Kit.loft([[Vector3(0, -0.045, 0), 0.020, 0.032], [Vector3(0, -0.015, 0), 0.024, 0.040], [Vector3(0, 0.025, 0), 0.022, 0.034], [Vector3(0, 0.045, 0), 0.020, 0.024]], 10), c, Vector3(s * 0.010, 0, 0), Vector3.ZERO, Vector3.ONE * big)
+	for i in 4:
+		var z := (-0.030 + i * 0.0195) * big
+		var a := Vector3(s * 0.018 * big, -0.040 * big, z)
+		var b := a + Vector3(-s * 0.016, -0.026, 0) * big
+		var e := b + Vector3(-s * 0.026, 0.008, 0) * big
+		bar(joint, a, b, 0.0098 * big, c)
+		bar(joint, b, e, 0.0092 * big, c, 0.0, 0.0072 * big)
+		p(joint, ball(0.0100), c, b, Vector3.ZERO, Vector3.ONE * big)
+	bar(joint, Vector3(0, 0.005, -0.034) * big, Vector3(-s * 0.026, -0.022, -0.038) * big, 0.0112 * big, c, 0.0, 0.0085 * big)
 
 
 func _hilt() -> void:
@@ -373,7 +465,7 @@ func _night(stage: int) -> void:
 				for k in 3:
 					c[i + k] = Color(NIGHT.lerp(c[i + k], 0.18), 1.0)
 		_buf[joint][2] = c
-	p("head", ball(0.024, 1.7), Color(0.75, 0.73, 1.0), Vector3(-0.050, 0.155, -0.122), Vector3(0, 16, 0), Vector3(0.9, 1, 0.45), 1.0)
+	p("head", ball(0.0145), Color(0.75, 0.73, 1.0), Vector3(-0.0335, 0.176, -0.087), Vector3.ZERO, Vector3.ONE, 1.0)
 	if stage >= 3:
 		var n := 24
 		var pale := Color(0.86, 0.86, 1.0)

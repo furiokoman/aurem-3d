@@ -156,7 +156,16 @@ func _ready() -> void:
 ## Fürs Handy. 1: ohne Leuchten um helle Stellen, Schatten nur in der Nähe,
 ## 2: auch ohne Schatten.
 func save(step: int) -> void:
-	_env.glow_enabled = false
+	if fine:
+		# PC: erst das teure Streulicht, dann der Rest.
+		_env.ssil_enabled = false
+		_env.volumetric_fog_enabled = false
+		if step >= 2:
+			_env.ssao_enabled = false
+			_sun.directional_shadow_max_distance = minf(_sun.directional_shadow_max_distance, 45.0)
+			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		return
+	_env.glow_enabled = step < 2
 	_sun.directional_shadow_max_distance = 26.0
 	_sun.shadow_enabled = step < 2
 
@@ -344,7 +353,14 @@ func _shine(l: Dictionary) -> void:
 	for k: String in SKY_KEYS:
 		_sky_mat.set_shader_parameter(k, l.sky.get(k, 0.0))
 	_sky_mat.set_shader_parameter("sun_dir", l.from)
-	_ambient = float(l.ambient) * (1.0 if rich() else 1.9)
+	_ambient = float(l.ambient)
+	if not rich():
+		# OpenGL kennt kein Licht, das zwischen den Dingen hin und her geht:
+		# dafür ist der Schatten von sich aus heller.
+		var z: Color = l.sky.zenith
+		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_env.ambient_light_color = z.lerp(l.sky.horizon, 0.5).lerp(Color.WHITE, 0.25)
+		_ambient *= 0.85
 	_env.ambient_light_energy = _ambient * (1.0 - maxf(_night_now, 0.0) * 0.94)
 	_env.fog_light_color = l.air
 	_env.fog_density = l.fog
@@ -1211,3 +1227,18 @@ func relief(n: Node2D, brush: MeshBrush) -> void:
 		b.add(brush)
 		out = b.bake(solid, light, glow)
 	n.sketch.hold(out)
+	var opts := {}
+	var p := n.get_parent()
+	if p is AnimatableBody2D and p.is_in_group("movers"):
+		opts = {"back": true, "tough": 3.0, "ground": -4.0,
+			"on_down": func() -> void: _walk(p, false), "on_back": func() -> void: _walk(p, true)}
+	ruins.hold(n, out, "", opts)
+
+
+## Ein fahrendes Brett ist weg oder wieder da. Online bleibt es begehbar.
+static func _walk(body: Node, on: bool) -> void:
+	if not is_instance_valid(body) or Net.is_coop() or VersusData.on():
+		return
+	for s in body.get_children():
+		if s is CollisionShape2D:
+			s.set_deferred("disabled", not on)

@@ -179,7 +179,7 @@ static func patch(sk: Sketch, p: Node2D) -> void:
 	var w: float = p.width * 0.5
 	match p.style:
 		"ember":
-			flames(sk, Vector3.ZERO, Vector2(w, minf(w, 34.0)), int(w * 2.0 / 9.0) + 4, 22.0, t, Color(1.0, 0.5, 0.15), fade)
+			Comet.blaze(p, Vector2(w, minf(w, 34.0)) * S, 0.75)
 		"blossom":
 			var grow := minf(t * 3.0, 1.0)
 			sk.rod3(Vector3.ZERO, Vector3(0, -14.0 * grow, 0), 1.5, Color(0.4, 0.75, 0.3, fade))
@@ -197,19 +197,6 @@ static func patch(sk: Sketch, p: Node2D) -> void:
 				var on := Vector3(-sin(a), 0, cos(a))
 				var h := (38.0 + 14.0 * sin(i * 1.7)) * up
 				sk.path3([out * w * 0.5, out * w * 0.7 + UP * h * 0.45 + on * 6.0, out * w * 0.45 + UP * h * 0.85, out * w * 0.16 + UP * h - on * 5.0], 2.6, Color(0.5, 0.8, 0.35, 0.95 * fade))
-
-
-## Ein Stück brennender Boden, halb so breit wie `half`.
-static func flames(sk: Sketch, at: Vector3, half: Vector2, n: int, h: float, t: float, c: Color, fade: float) -> void:
-	sk.glow3(at + UP * h * 0.4, maxf(half.x, half.y) * 1.5, Color(c, 0.45 * fade))
-	for i in n:
-		var a := i * 2.4
-		var q := sqrt((i + 0.5) / n)
-		var p := at + Vector3(cos(a) * half.x * q, 0, sin(a) * half.y * q)
-		var l := h * (0.6 + 0.4 * absf(sin(t * 7.0 + i * 1.9))) * fade * (1.2 - 0.5 * q)
-		sk.seed3(p + UP * l * 0.42, Vector3(sin(t * 6.0 + i) * 0.2, -1, cos(t * 5.0 + i) * 0.2), l * 0.62, h * 0.2, Color(c.lightened(0.12 * (i % 3)), 0.75 * fade))
-		if i % 2 == 0:
-			sk.seed3(p + UP * l * 0.25, UP, l * 0.34, h * 0.12, Color(1.0, 0.9, 0.45, 0.9 * fade))
 
 
 ## Geschosse der Spielfigur (player_projectile.gd).
@@ -287,7 +274,7 @@ static func foe(sk: Sketch, p: Node2D) -> bool:
 			Comet.surge(p, 1.5 * k, Deep.HALF * S + 0.8 if not Deep.flat else 1.2, Color(0.12, 0.42, 0.85) * tint)
 			return true
 		"fire":
-			flames(sk, Vector3.ZERO, Vector2(40, 34), 16, 34.0, t * 1.6, Color(1.0, 0.5, 0.12), clampf(p.lifetime - t, 0.0, 1.0))
+			Comet.blaze(p, Vector2(40, 34) * S, 1.1)
 		"glass":
 			var fade := clampf(p.lifetime - t, 0.0, 1.0)
 			for i in 14:

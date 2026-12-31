@@ -89,7 +89,7 @@ float shatter(inout vec3 v, inout vec3 n, vec4 part, float seed) {
 	p.xz += push.xz * 0.16 * (1.0 - (1.0 - after) * (1.0 - after));
 	vec3 axis = normalize(vec3(r2 - 0.5, 0.25 * (r1 - 0.5), r4 - 0.5) + 0.001);
 	mat3 m = turn(axis, (2.0 + 7.0 * r3) * tt + after * 0.4 * (r2 - 0.5));
-	v = p + m * (v - c) * 0.94;
+	v = p + m * (v - c) * min(0.94, 1.5 / (part.w * scale + 0.4)) ;   // riesige Platten zerspringen im Flug weiter
 	n = m * n;
 	return t;
 }

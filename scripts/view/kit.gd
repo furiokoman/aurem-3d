@@ -73,7 +73,7 @@ static func loft(rings: Array, seg := 12) -> ArrayMesh:
 
 
 static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	if (b - a).cross(c - a).length_squared() < 1e-12:
+	if (b - a).cross(c - a).length_squared() < 1e-20:
 		return
 	for p: Vector3 in [a, b, c]:
 		st.add_vertex(p)
@@ -112,3 +112,127 @@ static func box(size: Vector3) -> BoxMesh:
 	var b := BoxMesh.new()
 	b.size = size
 	return b
+
+
+static func _bell(x: float, w: float) -> float:
+	return exp(-(x * x) / (w * w))
+
+
+## Ein Kopf mit Gesicht: Stirn, Augenhöhlen, Nase, Lippen, Kinn, Kiefer.
+## Mitte bei y = 0.165, vorn ist -Z.
+static func head() -> ArrayMesh:
+	var n := 72 if WorldLook.fine else 40
+	var m := 56 if WorldLook.fine else 30
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	var rows: Array[PackedVector3Array] = []
+	for k in m + 1:
+		var row := PackedVector3Array()
+		var b := -PI * 0.5 + PI * k / m
+		for i in n:
+			# Vorn liegen die Ecken dichter.
+			var t := float(i) / n * TAU
+			var a := t + 0.42 * sin(t)
+			row.append(_skull(Vector3(-sin(a) * cos(b), sin(b), cos(a) * cos(b))))
+		rows.append(row)
+	for k in m:
+		for i in n:
+			var j := (i + 1) % n
+			_quad(st, rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i])
+	st.generate_normals()
+	return st.commit()
+
+
+static func _skull(d: Vector3) -> Vector3:
+	var p := Vector3(d.x * 0.094, d.y * 0.132, d.z * 0.110)
+	var low := smoothstep(0.15, -0.95, d.y)
+	p.x *= 1.0 - 0.13 * smoothstep(0.35, -0.45, d.y) * smoothstep(0.6, -0.3, d.z)
+	p.x *= 1.0 - 0.36 * low * smoothstep(0.7, -0.5, d.z)
+	p.z *= 1.0 - (0.10 if d.z < 0.0 else 0.42) * low
+	if d.z > 0.0:
+		p.z *= 1.06                      # Hinterkopf
+	if d.z < 0.1:
+		var f := smoothstep(0.1, -0.55, d.z)
+		var x := absf(p.x)
+		var y := p.y
+		var out := 0.0
+		out += 0.0055 * _bell(x - 0.030, 0.024) * _bell(y - 0.034, 0.010)      # Brauen
+		out -= 0.0125 * _bell(x - 0.034, 0.018) * _bell(y - 0.012, 0.013)      # Augenhöhlen
+		out += 0.0060 * _bell(x - 0.052, 0.022) * _bell(y + 0.016, 0.016)      # Wangen
+		out -= 0.0050 * _bell(x - 0.050, 0.018) * _bell(y + 0.052, 0.020)
+		var t := clampf((0.026 - y) / 0.052, 0.0, 1.0)                          # Nase
+		var tip := smoothstep(-0.036, -0.024, y)
+		out += (0.005 + 0.019 * t) * _bell(x, 0.0075 + 0.0065 * t) * tip * smoothstep(0.036, 0.012, y)
+		out += 0.0050 * _bell(x - 0.0115, 0.0055) * _bell(y + 0.025, 0.0060)   # Nasenflügel
+		out += 0.0060 * _bell(x, 0.021) * _bell(y + 0.0530, 0.0055)            # Lippen
+		out += 0.0065 * _bell(x, 0.018) * _bell(y + 0.0650, 0.0060)
+		out -= 0.0050 * _bell(x, 0.024) * _bell(y + 0.0590, 0.0026)
+		out -= 0.0030 * _bell(x, 0.020) * _bell(y + 0.0765, 0.0050)
+		out += 0.0085 * _bell(x, 0.022) * _bell(y + 0.0960, 0.0160)            # Kinn
+		p.z -= out * f
+	return p + Vector3(0, 0.165, 0)
+
+
+## Eine Haarsträhne: flach, spitz, gebogen. Wächst nach +Y, biegt sich nach -Z.
+static func lock(length: float, wide: float, bend: float) -> ArrayMesh:
+	var rings := []
+	var n := 6
+	for i in n + 1:
+		var k := float(i) / n
+		var a := bend * k
+		var at := Vector3(0, sin(a) / maxf(bend, 0.01), -(1.0 - cos(a)) / maxf(bend, 0.01)) * length
+		var w := wide * (1.0 - pow(k, 2.2)) * (0.65 + 0.35 * minf(k * 5.0, 1.0))
+		rings.append([at, w, w * 0.42])
+	return loft(rings, 7)
+
+
+## Stoff in Falten: Ringe wie bei loft, der Halbmesser wellt sich.
+static func folds(rings: Array, waves: int, amp: float, seg := 48) -> ArrayMesh:
+	if not WorldLook.fine:
+		seg = 26
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	var pts: Array[PackedVector3Array] = []
+	var n := (rings.size() - 1) * 4
+	for i in n + 1:
+		var q := float(i) / 4.0
+		var k := mini(int(q), rings.size() - 2)
+		var f := q - k
+		var a: Array = rings[k]
+		var b: Array = rings[k + 1]
+		var at: Vector3 = (a[0] as Vector3).lerp(b[0], f)
+		var rx := lerpf(a[1], b[1], f)
+		var rz := lerpf(a[2], b[2], f)
+		var h := 1.0 - float(i) / n       # unten mehr
+		var row := PackedVector3Array()
+		for s in seg:
+			var t := TAU * s / seg
+			var w := 1.0 + amp * (0.25 + 0.75 * h) * (sin(t * waves + sin(t * 3.0) * 0.8) * 0.7 + sin(t * (waves * 2 - 3) + h * 2.0) * 0.3)
+			row.append(at + Vector3(cos(t) * rx * w, 0, sin(t) * rz * w))
+		pts.append(row)
+	for i in n:
+		for s in seg:
+			var e := (s + 1) % seg
+			_quad(st, pts[i][s], pts[i][e], pts[i + 1][e], pts[i + 1][s])
+	for s in seg:
+		var e := (s + 1) % seg
+		_tri(st, rings[0][0], pts[0][e], pts[0][s])
+		_tri(st, rings[-1][0], pts[-1][s], pts[-1][e])
+	st.generate_normals()
+	return st.commit()
+
+
+## Ärmel oder Hosenbein: Gliedmaße mit Querfalten.
+static func sleeve(length: float, top: float, bottom: float, creases := 5, amp := 0.05) -> ArrayMesh:
+	var rings := []
+	var n := creases * 4
+	for i in n + 1:
+		var k := float(i) / n
+		var r := lerpf(bottom, top, k) * (1.0 + 0.06 * sin(k * PI))
+		r *= 1.0 + amp * sin(k * creases * TAU) * (0.4 + 0.6 * absf(k - 0.5) * 2.0)
+		rings.append([Vector3(0.0, -length * (1.0 - k), 0.004 * sin(k * creases * TAU + 1.0)), r, r])
+	rings.insert(0, [Vector3(0, -length - bottom * 0.3, 0), bottom * 0.6, bottom * 0.6])
+	rings.append([Vector3(0, top * 0.55, 0), top * 0.62, top * 0.62])
+	return loft(rings, 10)

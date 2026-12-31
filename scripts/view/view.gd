@@ -93,7 +93,7 @@ func _detail(k: float) -> void:
 	get_viewport().scaling_3d_scale = k
 
 
-## Kommt ein Handy nicht mit: erst weniger Bildpunkte, dann keine Schatten.
+## Kommt das Gerät nicht mit: weniger Bildpunkte, weniger Licht.
 func _spare(delta: float) -> void:
 	if get_tree().paused or not is_instance_valid(main):
 		return
@@ -102,6 +102,15 @@ func _spare(delta: float) -> void:
 		return
 	_slow_t = 0.0
 	var k := get_viewport().scaling_3d_scale
+	if WorldLook.fine:
+		# PC: Streulicht, dann Schattenfeinheit, dann Bildpunkte.
+		if _saved < 2:
+			_saved += 1
+			place.save(_saved)
+		elif k > 0.6:
+			get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if WorldLook.rich() else Viewport.SCALING_3D_MODE_BILINEAR
+			_detail(maxf(k - 0.15, 0.59))
+		return
 	if k > 0.5:
 		_detail(maxf(k - 0.12, 0.5))
 	elif _saved == 0:
@@ -112,8 +121,7 @@ func _spare(delta: float) -> void:
 func _process(delta: float) -> void:
 	if not on:
 		return
-	if OS.has_feature("mobile"):
-		_spare(delta)
+	_spare(delta)
 	cam.follow(delta)
 	_punching(delta)
 	var cam_basis := cam.cam.global_basis

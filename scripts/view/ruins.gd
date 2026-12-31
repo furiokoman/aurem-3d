@@ -37,6 +37,8 @@ class Ruin:
 	var from: Dictionary = {}    # wer zuletzt wann traf
 	var back := false            # setzt sich wieder zusammen
 	var stands := false          # stürzt nie ganz ein
+	var holes := false           # ... bekommt aber richtige Löcher
+	var local := AABB()          # im Netz, für alles, was sich bewegt
 	var on_down := Callable()
 	var on_back := Callable()
 	var mats: Array = []
@@ -46,6 +48,7 @@ class Ruin:
 var look: WorldLook
 var _bins := {}
 var _mending: Array[Ruin] = []
+var _held: Array[Ruin] = []     # hängt an einem Knoten des Spiels und kann sich bewegen
 var _late: Array = []           # [wann, was]
 var _booms := 0
 var _wild := ShaderMaterial.new()
@@ -57,6 +60,7 @@ func _init(l: WorldLook) -> void:
 
 func clear() -> void:
 	_bins.clear()
+	_held.clear()
 	_mending.clear()
 	_late.clear()
 
@@ -82,8 +86,13 @@ func add(node: Node3D, kind := "", opts := {}) -> Ruin:
 	r.ground = opts.get("ground", minf(0.0, local.position.y) if not opts.has("ground") else 0.0)
 	r.back = opts.get("back", false)
 	r.stands = opts.get("stands", false)
+	r.holes = opts.get("holes", false)
+	r.local = local
 	r.on_down = opts.get("on_down", Callable())
 	r.on_back = opts.get("on_back", Callable())
+	if opts.get("held", false):
+		_held.append(r)
+		return r
 	for i in range(floori(r.box.position.x / CELL), floori(r.box.end.x / CELL) + 1):
 		if not _bins.has(i):
 			_bins[i] = []
@@ -91,30 +100,75 @@ func add(node: Node3D, kind := "", opts := {}) -> Ruin:
 	return r
 
 
+## Was ein Knoten des Spiels in die Welt stellt (WorldLook.relief). Zeichnet er
+## sich neu, behält er seine Schäden.
+func hold(n: Node2D, node: Node3D, kind := "", opts := {}) -> void:
+	if n.is_in_group("small_life"):
+		return   # Vögel und Laternen haben ihr eigenes Leben
+	var old: Ruin = n.get_meta("ruin") if n.has_meta("ruin") else null
+	opts.held = true
+	var r := add(node, kind, opts)
+	if r == null:
+		return
+	var s := r.box.size
+	if maxf(s.x, s.z) > 9.0:
+		# Ganze Häuserzeilen aus einem Stück: Löcher ja, aber nicht alles auf einmal.
+		r.stands = true
+		r.holes = true
+	elif not opts.has("back"):
+		r.back = true
+	if old:
+		_held.erase(old)
+		r.tough = old.tough
+		r.hits = old.hits
+		r.down = old.down
+		r.mend_at = old.mend_at
+		if old in _mending:
+			_mending.erase(old)
+			_mending.append(r)
+		if not r.hits.is_empty():
+			_wear(r)
+			_lights(r)
+	n.set_meta("ruin", r)
+
+
 ## Alles um `at` (m) bekommt `power` ab. dir: wohin die Wucht geht.
 ## who: wer da trifft; derselbe trifft dasselbe nur ein paarmal je Sekunde.
 func strike(at: Vector3, reach: float, power: float, dir := Vector3.ZERO, who := 0) -> bool:
 	var any := false
 	var seen := {}
+	var near_by: Array = []
 	for i in range(floori((at.x - reach) / CELL), floori((at.x + reach) / CELL) + 1):
-		for r: Ruin in _bins.get(i, []):
-			if seen.has(r) or not is_instance_valid(r.node):
+		near_by.append_array(_bins.get(i, []))
+	var k := 0
+	while k < _held.size():
+		var h := _held[k]
+		if not is_instance_valid(h.node):
+			_held[k] = _held[-1]
+			_held.pop_back()
+			continue
+		if h.node.is_visible_in_tree():
+			h.box = h.node.global_transform * h.local
+			near_by.append(h)
+		k += 1
+	for r: Ruin in near_by:
+		if seen.has(r) or not is_instance_valid(r.node):
+			continue
+		seen[r] = true
+		if r.down >= 0.0:
+			continue
+		var near := at.clamp(r.box.position, r.box.end)
+		var d := near.distance_to(at)
+		if d > reach:
+			continue
+		if who != 0:
+			if look.clock - float(r.from.get(who, -9.0)) < 0.28:
 				continue
-			seen[r] = true
-			if r.down >= 0.0:
-				continue
-			var near := at.clamp(r.box.position, r.box.end)
-			var d := near.distance_to(at)
-			if d > reach:
-				continue
-			if who != 0:
-				if look.clock - float(r.from.get(who, -9.0)) < 0.28:
-					continue
-				if r.from.size() > 12:
-					r.from.clear()
-				r.from[who] = look.clock
-			any = true
-			hurt(r, near, reach, power * (1.0 - 0.6 * d / reach), dir)
+			if r.from.size() > 12:
+				r.from.clear()
+			r.from[who] = look.clock
+		any = true
+		hurt(r, near, reach, power * (1.0 - 0.6 * d / reach), dir)
 	return any
 
 
@@ -128,7 +182,7 @@ func hurt(r: Ruin, at: Vector3, reach: float, power: float, dir: Vector3) -> voi
 	var way := (inv.basis * dir).normalized() * minf(dir.length(), 7.0) if dir != Vector3.ZERO else Vector3.ZERO
 	# Wie tief es hineingeht: Wucht gegen Festigkeit.
 	var size := clampf(reach * (0.35 + 0.65 * clampf(power / maxf(r.full, 0.1) * 2.5, 0.0, 1.0)), 0.18, 3.6) * k
-	if r.stands:
+	if r.stands and not r.holes:
 		size = minf(size, 0.55 * k)
 	var merged := false
 	if r.hits.size() >= HITS:

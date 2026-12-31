@@ -408,6 +408,17 @@ static func ignite(at: Vector3, way: Vector3, h: float, col: Color) -> void:
 	View.punch(at, clampf(0.35 + h * 0.3, 0.0, 1.0))
 
 
+## Brennender Boden.
+static func blaze(n: Node2D, half: Vector2, high: float) -> void:
+	ride(n, func(c: Comet) -> void:
+		var box := Vector3(half.x, 0.05, half.y)
+		c.flow("quad", mat("flame"), int(26 + 30 * half.x), 0.75, {"dir": Vector3.UP, "spread": 8.0, "speed": [0.6 * high, 1.8 * high], "gravity": -1.2, "size": [0.25 * high, 0.55 * high], "box": box, "grow": SHRINK, "ramp": [Color(1.0, 0.72, 0.3, 0.0), Color(1.0, 0.52, 0.14, 0.9), Color(0.9, 0.2, 0.06, 0.0)]}, Vector3(0, 0.3 * high, 0))
+		c.flow("spark", mat("spark"), 16, 1.2, {"dir": Vector3.UP, "spread": 25.0, "speed": [1.0, 3.0], "gravity": -1.0, "size": [0.05, 0.14], "box": box, "swirl": 1.5, "ramp": [Color(1.0, 0.7, 0.3), Color(1.0, 0.35, 0.1, 0.0)]}, Vector3(0, 0.3, 0))
+		c.flow("quad", mat("puff"), 10, 1.8, {"dir": Vector3.UP, "spread": 14.0, "speed": [0.6, 1.4], "gravity": -0.5, "size": [0.35, 0.8], "box": box, "grow": OUT, "ramp": [Color(0.2, 0.18, 0.18, 0.0), Color(0.24, 0.22, 0.22, 0.35), Color(0.3, 0.29, 0.3, 0.0)]}, Vector3(0, high, 0))
+		c.shine(Color(1.0, 0.5, 0.18), 2.2, 4.0 + half.x * 2.0, Vector3(0, 0.6, 0))
+		View.place.scar(c.global_position, clampf(half.x, 0.4, 2.0), Color(1.0, 0.4, 0.12)))
+
+
 ## Leerensäule der Bosse.
 static func column(n: Node2D, w: float, h: float, col: Color) -> void:
 	ride(n, func(c: Comet) -> void:

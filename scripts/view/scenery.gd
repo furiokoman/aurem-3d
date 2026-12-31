@@ -24,8 +24,7 @@ var _cards := {}
 
 func _init(l: WorldLook) -> void:
 	look = l
-	_fire = ShaderMaterial.new()
-	_fire.shader = preload("res://assets/shaders/fire.gdshader")
+	_fire = SolidBrush.fire_mat()
 	if _quad == null:
 		_quad = QuadMesh.new()
 		_quad.center_offset = Vector3(0, 0.5, 0)
@@ -52,7 +51,6 @@ func put(root: Node3D, make: String, n: int, at: Vector3, yaw := 0.0, k := 1.0) 
 			q.position = f[0]
 			q.scale = Vector3(f[1], f[2], 1)
 			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			q.set_instance_shader_parameter("seed", rng.randf() * 50.0)
 			node.add_child(q)
 		_made[key] = [node, _lamps]
 	var out: Node3D = _made[key][0].duplicate()

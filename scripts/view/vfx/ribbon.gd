@@ -47,13 +47,31 @@ func _process(delta: float) -> void:
 			points[i] = points[i - 1] + d.normalized() * seg
 	var im: ImmediateMesh = mesh
 	im.clear_surfaces()
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, body_mat)
-	for i in points.size():
-		var dir := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized()
-		var w := (Vector3.UP * 0.8 + side * 0.6).slide(dir).normalized() * width * 0.5 * (1.0 - 0.25 * float(i) / points.size())
+	# Weich durch die Punkte, quer leicht gewölbt, damit es Stoff ist.
+	var fine := 4 if WorldLook.fine else 2
+	var rows := (points.size() - 1) * fine
+	var last := []
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, body_mat)
+	for r in rows + 1:
+		var i := mini(r / fine, points.size() - 2)
+		var f := float(r) / fine - i
+		var p0 := points[maxi(i - 1, 0)]
+		var p3 := points[mini(i + 2, points.size() - 1)]
+		var at := points[i].cubic_interpolate(points[i + 1], p0, p3, f)
+		var dir := (points[i + 1] - p0).normalized().lerp((p3 - points[i]).normalized(), f).normalized()
+		var k := float(r) / rows
+		var w := (Vector3.UP * 0.8 + side * 0.6).slide(dir).normalized() * width * 0.5 * (1.0 - 0.3 * k)
 		var n := dir.cross(w).normalized()
-		im.surface_set_normal(n)
-		im.surface_add_vertex(points[i] + w)
-		im.surface_set_normal(n)
-		im.surface_add_vertex(points[i] - w)
+		var row := []
+		for q in 5:
+			var x := q / 2.0 - 1.0
+			var fold := sin(x * 4.2 + k * 5.0 + _t * 1.7) * 0.10 * width
+			row.append([at + w * x + n * (fold - x * x * width * 0.12), (n - w.normalized() * (cos(x * 4.2 + k * 5.0 + _t * 1.7) * 0.6 - x * 0.35)).normalized(), Vector2(q / 4.0 * width, k * rows * seg / fine)])
+		if r > 0:
+			for q in 4:
+				for c: Array in [last[q], last[q + 1], row[q + 1], last[q], row[q + 1], row[q]]:
+					im.surface_set_normal(c[1])
+					im.surface_set_uv(c[2])
+					im.surface_add_vertex(c[0])
+		last = row
 	im.surface_end()

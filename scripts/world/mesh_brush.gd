@@ -20,6 +20,7 @@ enum { FACE, FAN, GLOW }
 ## [Anfang, Ende, Radius, Radius, Farbe, Farbe]; px, y nach unten, z quer zum Weg.
 var blocks: Array[Array] = []
 var poles: Array[Array] = []
+var fires: Array = []         # [Fuß, Breite, Höhe, Farbe, Neigung]
 var balls: Array[Array] = []
 var lathes: Array[Array] = []
 var tris: Array[Array] = []
@@ -127,7 +128,7 @@ func pole(a: Vector3, b: Vector3, r: float, c: Color) -> void:
 
 ## Kegel, dessen Spitze verblasst: Flammen, Gischt.
 func flame(at: Vector3, w: float, h: float, c: Color, lean := 0.0, tip := -1.0) -> void:
-	poles.append([at, at + Vector3(lean, -h, 0), w, 0.0, c, Color(c, c.a * maxf(tip, 0.0))])
+	fires.append([at, w, h, c, lean])
 
 
 ## Freies Dreieck im Raum.

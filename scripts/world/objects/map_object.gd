@@ -207,9 +207,8 @@ func _paint_glint() -> void:
 			var a := i * 2.1 + 0.4
 			var c := Vector3(r.get_center().x + cos(a) * r.size.x * 0.55, r.position.y + r.size.y * (0.12 + 0.36 * i), sin(a) * maxf(r.size.x, 50.0) * 0.55)
 			var s := 9.0 - i
-			for d: Vector3 in [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]:
-				for q: float in [-1.0, 1.0]:
-					b.pole(c, c + d * s * q, 1.8, Color(1, 0.95, 0.75))
+			b.glow_at(c, s * 1.7, Color(1.0, 0.9, 0.55, 0.55))
+			b.glow_at(c, s * 0.55, Color(1.0, 1.0, 0.92, 1.0))
 		b.commit(_glint)
 		return
 	for p: Vector2 in [Vector2(0.08, 0.12), Vector2(0.95, 0.3), Vector2(0.3, 0.92)]:

@@ -10,6 +10,7 @@ uniform float glow = 0.0;
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform bool use_vertex_color = false;
 
+global uniform sampler2DArray surf : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 base;
 
 void vertex() {
@@ -19,6 +20,8 @@ void vertex() {
 void fragment() {
 	vec3 c = color.rgb * (use_vertex_color ? base : vec3(1.0));
 	ALBEDO = mix(c, vec3(1.0), flash.a);
+	vec4 w = texture(surf, vec3(UV * 2.5, 7.0));
+	ALBEDO *= mix(1.0, w.b * 2.0, 0.6);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.25;
 	BACKLIGHT = c * 0.4;
