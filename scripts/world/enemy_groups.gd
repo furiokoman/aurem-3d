@@ -219,6 +219,8 @@ func _way_spots(i: int) -> Array:
 			continue
 		if not is_finite(at.y) or not _level(at, 60.0) or _too_near(at) or _taken(at):
 			continue
+		if absf(MapGen.ground_of(at + Vector3(0, -60, 0)) - at.y) > 12.0:
+			continue   # unter einer Kiste oder einem Vordach ist kein Platz zum Stehen
 		if out.all(func(o: Vector3) -> bool: return o.distance_to(at) > 420.0):
 			out.append(at)
 	out.shuffle()

@@ -153,6 +153,14 @@ func _check(stage: int) -> void:
 		var what := _go(a, b)
 		if what:
 			_say(stage, "%d nach %d, %s nach %s: %s" % [l[0], l[1], _m(a), _m(b), what])
+	# Podeste für Schützen stehen frei, nicht in einem Haus.
+	for s: Dictionary in m.sections:
+		for w: Dictionary in s.works:
+			if w.has("perch"):
+				var at: Vector3 = MG.px(w.at)
+				var y: float = MG.ground_of(at + Vector3(0, -20, 0))
+				if absf(y - at.y) > 30.0:
+					_say(stage, "Podest %s steckt in einem Bau, oben ist %.1f" % [_m(at), -y / 50.0])
 	# Worauf ein Tor oder Riss wartet, muss auch als nötig angezeigt werden.
 	for p: Dictionary in m.places:
 		if p.kind in ["gate", "portal"] and p.get("all", []).size() == 2 and not p.get("side", false):

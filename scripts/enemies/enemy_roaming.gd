@@ -195,13 +195,28 @@ func _scatter(delta: float) -> void:
 	if not _seat.is_finite() or Vector2(here.x - _seat_at.x, here.z - _seat_at.z).length() > 420.0:
 		_seat_at = here
 		_seat = here
-		for i in 10:
+		var taken := get_tree().get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e != self and e.waiting and e._seat.is_finite())
+		for i in 26:
 			var a := randf() * TAU
-			var q := here + Vector3(cos(a), 0, sin(a)) * lerpf(380.0, 60.0, i / 9.0) * randf_range(0.6, 1.0)
-			q.y = MapGen.ground_of(q + Vector3(0, -30, 0))
-			if is_finite(q.y) and MapGen.runs(here + (Vector3(0, 90, 0) if _is_flyer() else Vector3.ZERO), q):
-				_seat = q + (Vector3(0, randf_range(-170.0, -80.0), 0) if _is_flyer() else Vector3.ZERO)
-				break
+			var q := here + Vector3(cos(a), 0, sin(a)) * lerpf(380.0, 50.0, i / 25.0) * randf_range(0.6, 1.0)
+			var room := 55.0 if i < 16 else 34.0
+			if taken.any(func(e: Node) -> bool: return Vector2(e._seat.x - q.x, e._seat.z - q.z).length() < room):
+				continue
+			if _is_flyer():   # over the edge is fine for them
+				q.y = here.y + randf_range(-60.0, 30.0)
+				if Solid.between(here + Vector3(0, -30, 0), q + Vector3(0, -30, 0)):
+					continue
+			else:
+				q.y = _stroll_to(here, q)
+				if not is_finite(q.y):
+					continue
+			_seat = q
+			break
+		if _seat == here and _gap > 330.0 and taken.any(func(e: Node) -> bool: return Vector2(e._seat.x - here.x, e._seat.z - here.z).length() < 34.0):
+			# A small rock, and it is full: on to the next place.
+			_gap = maxf(330.0, _gap - 160.0)
+			_seat = Vector3.INF
+			return
 	var to := Vector2(_seat.x - here.x, _seat.z - here.z)
 	if to.length() < 6.0:
 		return
@@ -213,6 +228,19 @@ func _scatter(delta: float) -> void:
 			_seat = here
 			return
 	set_spot(Vector3(on.x, y, on.y))
+
+
+## The ground at `to` if one gets there step by step, INF if not.
+func _stroll_to(from: Vector3, to: Vector3) -> float:
+	var y := MapGen.ground_of(from + Vector3(0, -10, 0))
+	var n := maxi(1, ceili(Vector2(to.x - from.x, to.z - from.z).length() / 30.0))
+	for i in range(1, n + 1):
+		var p := from.lerp(to, i / float(n))
+		var next := MapGen.ground_of(Vector3(p.x, y - 10.0, p.z))
+		if not is_finite(next) or absf(next - y) > 50.0:
+			return INF
+		y = next
+	return y
 
 
 func _holds() -> bool:

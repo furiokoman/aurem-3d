@@ -582,7 +582,13 @@ func _all_enemies() -> void:
 		await _frames(30)
 		_kill_all(director)
 		await _frames(50)
-	check(director._alive.is_empty(), "all spawned enemies are gone")
+	# The boss may have come: whoever gets that far in the fight has met him.
+	var rest := func() -> int: return director._alive.filter(func(e: Node) -> bool: return e.type_key != "boss").size()
+	for i in 90:   # what sat under the ground, and what crawls out of a brood
+		_kill_all(director)
+		if await _until(func() -> bool: return rest.call() == 0, 7):
+			break
+	check(rest.call() == 0, "all spawned enemies are gone")
 	_godmode = false
 
 
@@ -2383,9 +2389,9 @@ func _boss(stage: int) -> void:
 	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	for i in 12:   # some hide under the ground and have to come out first
+	for i in 90:   # some hide under the ground and are only up for a moment
 		_kill_all(director)
-		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 50):
+		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 7):
 			break
 	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
 	_beat(main, range(lay.waves.size()))
@@ -3304,13 +3310,17 @@ func _versus_maps() -> void:
 		for at: Vector3 in m._lay.spawns:
 			check(absf(gen.ground_of(at + Vector3(0, -40, 0)) - at.y) < 12.0, "%s: a start at %s stands on the ground (%.0f)" % [map, at, gen.ground_of(at + Vector3(0, -40, 0))])
 		m.autoplay()
-		var from: Vector3 = m.main.player.spot()
+		# All of them together: one alone may stand and charge a skill that long.
+		var from := {}
 		var way := 0.0
 		for i in 30:
 			await _frames(10)
-			way += m.main.player.spot().distance_to(from)
-			from = m.main.player.spot()
-		check(way > 100.0, "%s: the fighters move (%.0f, %s)" % [map, way, m.main.player.spot()])
+			for k in m.figures:
+				if is_instance_valid(m.figures[k]):
+					var here: Vector3 = m.figures[k].spot()
+					way += here.distance_to(from.get(k, here))
+					from[k] = here
+		check(m.figures.size() == 4 and way > 300.0, "%s: the fighters move (%.0f, %s)" % [map, way, from])
 		root.get_node("Versus").end()
 		await _frames(10)
 	root.get_node("Versus").leave()

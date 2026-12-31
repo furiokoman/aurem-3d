@@ -457,7 +457,35 @@ func perches(c: Vector3, r: float, n: int, look := "stone", h := 2.3) -> void:
 		var a := rad(65.0 + 360.0 * (i + rng.randf_range(-0.15, 0.15)) / n)
 		var p := c + Vector3(cos(a), 0, sin(a)) * (r * 0.72)
 		var up := h * rng.randf_range(0.9, 1.15)
-		works.append({"k": "slab", "at": p + Vector3(0, up, 0), "size": Vector3(3.6, up + 1.0, 3.6), "yaw": a, "look": look, "n": i, "perch": true})
+		works.append({"k": "slab", "at": p + Vector3(0, up, 0), "size": Vector3(3.6, up + 1.0, 3.6), "yaw": a, "look": look, "n": i, "perch": true, "round": c})
+
+
+## Ein Podest, das in einem Haus oder einem anderen Bau steckt, rückt auf
+## seinem Kreis weiter, bis es frei steht.
+func _make_room(w: Dictionary) -> void:
+	var c: Vector3 = w.round
+	var arm: Vector3 = w.at - c
+	w.erase("round")
+	for turn: float in [0.0, 12.0, -12.0, 24.0, -24.0, 36.0, -36.0, 48.0, -48.0]:
+		var p := c + arm.rotated(Vector3.UP, -rad(turn))
+		if not works.any(func(o: Dictionary) -> bool: return o != w and _in_building(p, o, c.y)):
+			w.at = p
+			w.yaw += rad(turn)
+			return
+
+
+func _in_building(p: Vector3, o: Dictionary, floor_y: float) -> bool:
+	if not o.has("at"):
+		return false
+	var half: Vector2
+	if o.k == "prop" and "house" in String(o.make):
+		half = Vector2(4.6, 3.6) * float(o.get("scale", 1.0))
+	elif o.k == "slab" and o.at.y > floor_y + 0.5 and o.at.y - o.size.y < floor_y + 5.0:
+		half = Vector2(o.size.x, o.size.z) * 0.5
+	else:
+		return false
+	var d := Vector2(p.x - o.at.x, p.z - o.at.z).rotated(-float(o.get("yaw", 0.0)))
+	return absf(d.x) < half.x + 1.8 and absf(d.y) < half.y + 1.8
 
 
 func place(kind: String, how := {}) -> Dictionary:
@@ -500,6 +528,9 @@ func left_over() -> int:
 
 ## Bauten, die brechen oder kommen und gehen, werden Orte mit eigener Regel.
 func settle() -> void:
+	for w: Dictionary in works:
+		if w.has("round"):
+			_make_room(w)
 	var still := []
 	for w: Dictionary in works:
 		if w.get("crumble", false):
