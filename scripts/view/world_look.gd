@@ -142,7 +142,7 @@ func _ready() -> void:
 	add_child(_sun)
 
 
-## Handy: 1 = Schatten nur in der Nähe, 2 = ohne Leuchten und ohne Schatten.
+## Handy: 1 = Schatten nur in der Nähe, 2 = ohne Schatten, 3 = auch ohne Leuchten.
 ## Geht auch wieder zurück.
 func save(step: int) -> void:
 	if fine:
@@ -154,7 +154,7 @@ func save(step: int) -> void:
 		_sun.shadow_enabled = step < 3
 		get_viewport().msaa_3d = _smooth if step < 2 else Viewport.MSAA_DISABLED
 		return
-	_env.glow_enabled = step < 2
+	_env.glow_enabled = step < 3
 	_sun.directional_shadow_max_distance = 26.0
 	_sun.shadow_enabled = step < 2
 

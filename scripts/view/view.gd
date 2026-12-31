@@ -126,7 +126,7 @@ func _refit() -> void:
 	if WorldLook.fine:
 		place.save(maxi(_saved, Budget.level - 1))
 	else:
-		place.save(2 if _saved > 0 or Budget.level >= 3 else 1)
+		place.save(1 + _saved)
 	place.ruins.reach()
 	GameFeel.light = Budget.level >= 2
 
@@ -182,11 +182,13 @@ func _spare(delta: float) -> void:
 	Budget.level = maxi(Budget.level, Budget.goal_for(Budget.load_now))
 	if WorldLook.fine and _saved < 2:
 		_saved += 1     # PC: Streulicht, dann Schattenfeinheit, dann Bildpunkte
+	elif Budget.level == Budget.TOP and _saved == 0:
+		_saved = 1      # Handy: auf der letzten Stufe auch die letzten Schatten
 	elif WorldLook.fine or before == Budget.TOP or Budget.mode() == Budget.OFF or Budget.slow % 2 == 0:
 		if _sharp > 0.6:
 			_sharp = maxf(_sharp - 0.14, 0.58)
 		else:
-			_saved = maxi(_saved, 1)
+			_saved = mini(_saved + 1, 2)
 	_refit()
 
 

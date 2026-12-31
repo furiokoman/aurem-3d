@@ -201,9 +201,10 @@ func _touching() -> Node:
 
 # --- online co-op ---
 func net_state() -> Dictionary:
-	return {"id": net_id, "s": style, "x": roundf(global_position.x), "y": roundf(global_position.y), "z": roundf(depth), "ux": snappedf(lane.x, 0.01), "uz": snappedf(lane.y, 0.01), "wy": roundf(_way),
+	return Net.slim({"id": net_id, "s": style, "x": roundf(global_position.x), "y": roundf(global_position.y), "z": roundf(depth), "ux": snappedf(lane.x, 0.01), "uz": snappedf(lane.y, 0.01), "wy": roundf(_way),
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "k": scale_k, "r": reflected, "b": blast_radius,
-		"ar": snappedf(maxf(arm - _t, 0.0), 0.01), "bd": beam_dir}
+		"ar": snappedf(maxf(arm - _t, 0.0), 0.01), "bd": beam_dir},
+		{"z": 0.0, "ux": 1.0, "uz": 0.0, "wy": 0.0, "vx": 0.0, "vy": 0.0, "k": 1.0, "r": false, "b": 0.0, "ar": 0.0})
 
 
 func net_apply(d: Dictionary) -> void:

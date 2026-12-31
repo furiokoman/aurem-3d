@@ -9,7 +9,7 @@ extends RefCounted
 ## im Raum darf es anders eingestellt haben.
 ##
 ## Stufen: 0 alles, 1 etwas weniger Funken, 2 dazu Lichter, ferne Haltungen und
-## Kleinkram, 3 dazu Schatten und Schals in der Ferne, 4 nur das Nötigste.
+## Kleinkram, 3 dazu Schatten der Karte und Schals in der Ferne, 4 nur das Nötigste.
 
 const TOP := 4
 const AUTO := "auto"

@@ -72,6 +72,9 @@ func _far_as(node: Node3D) -> void:
 		if c is MeshInstance3D or (c is MultiMeshInstance3D and c.name == &"glow"):
 			var g: GeometryInstance3D = c
 			var r: float = Budget.seen((g.get_aabb().size * k).length())
+			# Auf den oberen Stufen werfen nur noch Figuren Schatten.
+			if g is MeshInstance3D and g.name != &"light":
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Budget.level < 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if g.visibility_range_end != r:
 				g.visibility_range_end = r
 
