@@ -16,7 +16,7 @@ const GamepadScript := preload("res://scripts/core/gamepad.gd")
 const SAVE_PATH := "user://settings.cfg"
 
 const SAVED := {
-	"video": ["fullscreen", "window_height", "render_height", "vsync"],
+	"video": ["fullscreen", "window_height", "render_height", "vsync", "performance"],
 	"audio": ["volume_master", "volume_music", "volume_sfx", "muted"],
 	"touch": ["touch_opacity", "touch_size", "touch_mirror"],
 	"access": ["color_filter", "ui_scale", "shake", "reduce_flashes", "dim_background",
@@ -39,6 +39,7 @@ var fullscreen := false
 var window_height := 720
 var render_height := 0         # fullscreen: 0 = the screen's own resolution
 var vsync := true
+var performance := "auto"      # Leistungsmodus: auto, max, off (view/budget.gd)
 # --- Audio, 0..1 ---
 var volume_master := 1.0
 var volume_music := 1.0

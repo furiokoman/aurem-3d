@@ -71,6 +71,7 @@ func _run() -> void:
 	var tops := {}
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	var rcpu := []
+	root.get_node("Settings").performance = _env("PERF", "auto")
 	var frames := int(float(_env("SECONDS", "20")) * 60.0)
 	var t := Time.get_ticks_msec()
 	var drawn := 0
@@ -136,6 +137,7 @@ func _what() -> void:
 	var keys := sums.keys()
 	keys.sort_custom(func(a: String, b: String) -> bool: return sums[a][0] > sums[b][0])
 	for k: String in keys: print("PERF   %4d Stück %7d Dreiecke, %4d mit Schatten  %s" % [sums[k][0], sums[k][1], sums[k][2], k])
+	print("PERF Stufe ", load("res://scripts/view/budget.gd").level)
 	print("PERF Lichter ", root.find_children("*", "OmniLight3D", true, false).filter(func(l: Node3D) -> bool: return l.is_visible_in_tree()).size())
 
 

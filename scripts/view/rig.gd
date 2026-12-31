@@ -159,7 +159,17 @@ func wear() -> void:
 		arr[Mesh.ARRAY_TEX_UV2] = all[3]
 		var m := ArrayMesh.new()
 		if not all[0].is_empty():
-			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			# Jede Ecke nur einmal: ein Fünftel der Arbeit für die Grafikkarte.
+			var st := SurfaceTool.new()
+			st.create_from_arrays(arr)
+			st.index()
+			arr = st.commit_to_arrays()
+			if WorldLook.fine or View.calm():
+				m = _with_far(arr)
+			else:
+				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				if OS.has_feature("threads"):
+					WorkerThreadPool.add_task(_later.bind(_key, arr))
 		# Arme und Waffen reichen weiter als in Ruhe.
 		_store[_key] = [m, names, box.grow(box.get_longest_axis_size() * 0.8)]
 		_buf = {}
@@ -184,6 +194,30 @@ func wear() -> void:
 	_carry()
 
 
+## Dasselbe Netz mit gröberen Fassungen für die Ferne (Godot wählt selbst).
+static func _with_far(arr: Array) -> ArrayMesh:
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(60.0, 0.0, [])
+	return im.get_mesh()
+
+
+## Mitten im Kampf auf dem Handy: nebenher, damit eine Verwandlung nicht
+## ruckelt. Der Browser hat nur einen Strang und lässt es dann.
+static func _later(key: String, arr: Array) -> void:
+	_finer.call_deferred(key, _with_far(arr))
+
+
+static func _finer(key: String, m: ArrayMesh) -> void:
+	if not _store.has(key):
+		return
+	var was: Mesh = _store[key][0]
+	_store[key][0] = m
+	for r in View.rigs:
+		if r.body and r.body.mesh == was:
+			r.body.mesh = m
+
+
 ## Lage eines Gelenks, von der Figur aus gesehen.
 func _rel(n: Node3D) -> Transform3D:
 	var t := n.transform
@@ -195,8 +229,37 @@ func _rel(n: Node3D) -> Transform3D:
 
 
 func _process(_delta: float) -> void:
-	if visible and body:
+	if visible and body and not still:
 		_carry()
+
+
+## Im Leistungsmodus bewegen sich ferne Figuren nur jedes zweite oder dritte
+## Bild, ihr Platz stimmt trotzdem immer.
+var still := false
+var _owed := 0.0
+var _turn := randi() % 12
+
+
+func due(n: Node2D, delta: float, pace_: int) -> float:
+	_owed += delta
+	_turn += 1
+	if pace_ > 1 and _turn % pace_ != 0:
+		position = Vector3(n.global_position.x, -n.global_position.y, n.depth) * Sketch.S
+		still = true
+		return -1.0
+	still = false
+	var out := _owed
+	_owed = 0.0
+	return out
+
+
+## Jede halbe Sekunde: was diese Figur in dieser Entfernung (m) braucht.
+func thrift(d: float) -> void:
+	if body:
+		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Budget.level < 1 or d < 14.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in get_children():
+		if c is Ribbon:
+			c.far = Budget.level >= 3 and d > 14.0
 
 
 ## Die Haltung an den Shader geben: je Gelenk drei Zeilen.

@@ -33,7 +33,7 @@ const HITSTOP_BIG := 0.07
 ## Floating numbers / sparks alive at once; the oldest go first.
 const MAX_NUMBERS := 18
 const MAX_SPARKS := 24
-## Set by a match on a device that can't keep up (match.gd): fewer effects, and
+## Set by the performance mode (view/budget.gd) from step 2 on: fewer effects, and
 ## the other figures change their pose only every second step.
 var light := false
 

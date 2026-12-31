@@ -51,6 +51,7 @@ var _mending: Array[Ruin] = []
 var _held: Array[Ruin] = []     # hängt an einem Knoten des Spiels und kann sich bewegen
 var _late: Array = []           # [wann, was]
 var _booms := 0
+var _all: Array = []            # alles, was steht oder hängt
 var _wild := ShaderMaterial.new()
 
 
@@ -58,7 +59,25 @@ func _init(l: WorldLook) -> void:
 	look = l
 
 
+## Der Leistungsmodus hat eine neue Stufe: Kleinkram nur noch in der Nähe.
+func reach() -> void:
+	_all = _all.filter(func(n: Variant) -> bool: return is_instance_valid(n))
+	for n: Node3D in _all:
+		_far_as(n)
+
+
+func _far_as(node: Node3D) -> void:
+	var k := node.scale.x
+	for c in node.get_children():
+		if c is MeshInstance3D or (c is MultiMeshInstance3D and c.name == &"glow"):
+			var g: GeometryInstance3D = c
+			var r: float = Budget.seen((g.get_aabb().size * k).length())
+			if g.visibility_range_end != r:
+				g.visibility_range_end = r
+
+
 func clear() -> void:
+	_all.clear()
 	_bins.clear()
 	_held.clear()
 	_mending.clear()
@@ -78,6 +97,8 @@ func add(node: Node3D, kind := "", opts := {}) -> Ruin:
 			first = false
 	if first:
 		return null
+	_all.append(node)
+	_far_as(node)
 	var local := r.box
 	r.box = (node.global_transform if node.is_inside_tree() else node.transform) * r.box
 	var s := r.box.size

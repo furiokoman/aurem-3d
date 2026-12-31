@@ -105,6 +105,18 @@ msgid "VSync"
 msgstr "垂直同步"
 
 #: options
+msgid "Leistungsmodus"
+msgstr "性能模式"
+
+#: options
+msgid "Weniger Effekte, je mehr mitspielen. Ändert nichts am Kampf"
+msgstr "人越多，特效越少。不影响战斗"
+
+#: options
+msgid "Maximal"
+msgstr "最大"
+
+#: options
 msgid "Verhindert Risse im Bild"
 msgstr "防止画面撕裂"
 

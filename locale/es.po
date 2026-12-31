@@ -105,6 +105,18 @@ msgid "VSync"
 msgstr "VSync"
 
 #: options
+msgid "Leistungsmodus"
+msgstr "Modo rendimiento"
+
+#: options
+msgid "Weniger Effekte, je mehr mitspielen. Ändert nichts am Kampf"
+msgstr "Menos efectos cuantos más jueguen. No cambia nada del combate"
+
+#: options
+msgid "Maximal"
+msgstr "Máximo"
+
+#: options
 msgid "Verhindert Risse im Bild"
 msgstr "Evita cortes en la imagen"
 

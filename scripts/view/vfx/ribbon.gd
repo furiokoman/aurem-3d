@@ -8,6 +8,7 @@ var old: PackedVector3Array = []
 var seg := 0.13
 var width := 0.12
 var sway := 1.0
+var far := false              # zu weit weg, um ihn zu sehen (Leistungsmodus)
 var _t := randf() * 9.0
 
 
@@ -64,6 +65,7 @@ static func _strip(rows: int) -> ArrayMesh:
 
 
 func _process(delta: float) -> void:
+	visible = not far
 	if anchor == null or not anchor.is_inside_tree() or delta <= 0.0 or not is_visible_in_tree():
 		return
 	_t += delta

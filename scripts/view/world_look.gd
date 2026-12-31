@@ -60,6 +60,7 @@ var _sun_full := 1.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	fine = not View.phone()
+	_smooth = get_viewport().msaa_3d
 	if not fine:
 		SolidBrush.shard = 1.9
 		SolidBrush.deep_shards = false
@@ -141,17 +142,17 @@ func _ready() -> void:
 	add_child(_sun)
 
 
-## Fürs Handy. 1: ohne Leuchten um helle Stellen, Schatten nur in der Nähe,
-## 2: auch ohne Schatten.
+## Handy: 1 = Schatten nur in der Nähe, 2 = ohne Leuchten und ohne Schatten.
+## Geht auch wieder zurück.
 func save(step: int) -> void:
 	if fine:
 		# PC: erst das teure Streulicht, dann der Rest.
-		_env.ssil_enabled = false
-		_env.volumetric_fog_enabled = false
-		if step >= 2:
-			_env.ssao_enabled = false
-			_sun.directional_shadow_max_distance = minf(_sun.directional_shadow_max_distance, 45.0)
-			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		_env.ssil_enabled = step < 1
+		_env.volumetric_fog_enabled = step < 1
+		_env.ssao_enabled = step < 2
+		_sun.directional_shadow_max_distance = 75.0 if step < 2 else 45.0
+		_sun.shadow_enabled = step < 3
+		get_viewport().msaa_3d = _smooth if step < 2 else Viewport.MSAA_DISABLED
 		return
 	_env.glow_enabled = step < 2
 	_sun.directional_shadow_max_distance = 26.0
@@ -160,6 +161,7 @@ func save(step: int) -> void:
 
 ## Uhr der Welt für alles, was zerbricht. Steht mit dem Spiel still.
 var clock := 0.0
+var _smooth := Viewport.MSAA_DISABLED
 
 
 func _process(delta: float) -> void:
