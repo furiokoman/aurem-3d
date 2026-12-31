@@ -9,6 +9,7 @@ var velocity := Vector2.ZERO
 ## So groß ist der Körper (px).
 var girth := Vector2(32, 84)
 var on_floor := false
+var wedged := 0
 var on_wall := false
 var on_ceiling := false
 var _hull: CharacterBody3D

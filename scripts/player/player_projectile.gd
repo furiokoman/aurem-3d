@@ -93,7 +93,7 @@ func _act(delta: float) -> void:
 ## Homing light bolts bend toward the nearest enemy ahead of them.
 func _steer(delta: float) -> void:
 	var best := Vector2.ZERO
-	var goal: Node2D
+	var goal: Node
 	var best_d := 700.0 if seeks_all_around else 420.0
 	for e in player.foes():
 		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:

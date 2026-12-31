@@ -321,8 +321,8 @@ func _w_clock() -> void:
 		if two:
 			for s: float in [-1.0, 1.0]:
 				var here := (s > 0.0) == (i % 2 == 0)
-				slab(p + ahead(90.0) * 2.8 * s, Vector3(4.6, 0.6, 4.0), "glass", 0.0, clock_(5.8 - hard, 0.0 if here else 0.5, 0.58))
-				if here:
+				slab(p + ahead(90.0) * 2.8 * s, Vector3(4.6, 0.6, 4.0), "glass", 0.0, clock_(5.8 - hard, 0.0 if here else 0.5, 0.66))
+				if s > 0.0:
 					mark(p + ahead(90.0) * 2.8 * s)
 		else:
 			p += ahead(90.0) * (1.4 if i % 2 else -1.4)
@@ -656,6 +656,7 @@ func _temple() -> void:
 	mark()
 	paved = 1.0
 	edges("bank", "bank")
+	free_count = arms
 	if arms > 0:
 		place("gate", {"w": 10.0, "h": 6.4, "all": [0, arms], "look": "stone"})
 	walk(6.0)

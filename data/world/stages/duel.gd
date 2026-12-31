@@ -194,8 +194,8 @@ func _fleet() -> void:
 		extras.append({"kind": "ship", "no": i, "at": Vector3((i - 1) * 25.0, 0, 0), "size": Vector3(58, 6, 17)})
 	for z: float in [-15.0, 0.0, 15.0]:
 		plat(Vector3(-12.5, 0.5, z), Vector3(3.6, 0.5, 3.6), "plank")
-	homes([Vector3(-26, 0, -14), Vector3(-26, 0, 12), Vector3(-21, 0, -3), Vector3(-3, 0, 17)])
-	beacons(Vector3.ZERO, Vector3(-12.5, 0.5, 0), Vector3(-25, 0, 18))
+	homes([Vector3(-26, 0, -12), Vector3(-26, 0, 12), Vector3(-21, 0, -3), Vector3(-3, 0, 12)])
+	beacons(Vector3.ZERO, Vector3(-12.5, 0.5, 0), Vector3(-28, 0, 6))
 
 
 # -- groß ------------------------------------------------------------------------

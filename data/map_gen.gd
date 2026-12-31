@@ -151,14 +151,26 @@ static func _join(m: Dictionary, b: Level, done: int, last: Level) -> void:
 		if a.has("late"):
 			a.late += done
 		m.arenas.append(a)
+	# Was sich erst nach einem Sieg aufbaut, braucht den Sieg.
+	for id: String in b.groups:
+		var g: Dictionary = b.groups[id]
+		if g.get("mode", "") == "won" and int(g.get("from", -1)) >= 0:
+			m.arenas[int(g.from) + done]["must"] = true
 	if b.free_order:
-		m.free.append([done, done + b.arenas.size()])
+		m.free.append([done, done + (b.free_count if b.free_count >= 0 else b.arenas.size())])
 	for p: Dictionary in b.places:
 		for key in ["after", "until"]:
 			if p.has(key):
 				p[key] = int(p[key]) + done
 		if p.has("all"):
 			p.all = [int(p.all[0]) + done, int(p.all[1]) + done]
+		# Ein Tor oder Riss, der auf Gruppen wartet: ohne sie kommt keiner weiter.
+		if p.kind in ["gate", "portal"] and (p.has("all") or p.has("after")) and not p.get("side", false):
+			for i in (range(p.all[0], p.all[1]) if p.get("all", []).size() == 2 else ([int(p.after) - 1] if int(p.get("after", 0)) > 0 else [])):
+				m.arenas[i]["must"] = true
+		for i in p.get("needs", []):
+			if int(i) > 0:
+				m.arenas[int(i) - 1 + done]["must"] = true
 		p["base"] = done
 		p = _to_px(p)
 		m.places.append(p)

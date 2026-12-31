@@ -166,6 +166,7 @@ func _too_near(at: Vector3) -> bool:
 ## Plätze im Kreis der Arena, von innen nach außen.
 func _floor_spots(a: Dictionary) -> Array:
 	var out := []
+	var roofed := []
 	var most := float(a.r) - 70.0
 	var turn := randf() * TAU
 	for i in 34:
@@ -177,8 +178,13 @@ func _floor_spots(a: Dictionary) -> Array:
 		var at: Vector3 = a.at + Vector3(way.x * r, 0, way.y * r)
 		at.y = MapGen.ground_of(at)
 		if absf(at.y - a.at.y) < 100.0 and _level(at, 34.0) and not _too_near(at):
-			out.append(at)
-	return out
+			# Nicht in einem Podest oder einer Mauer; unter einem Dach geht es.
+			if Solid.between(at + Vector3(0, -420, 0), at + Vector3(0, -12, 0)):
+				if absf(MapGen.ground_of(at + Vector3(0, -60, 0)) - at.y) < 12.0:
+					roofed.append(at)
+			else:
+				out.append(at)
+	return out if out.size() > 7 else out + roofed
 
 
 ## Roofs, rocks and galleries of the arena where a shooter can stand
@@ -207,6 +213,10 @@ func _way_spots(i: int) -> Array:
 			continue
 		var at := p.lerp(q, 0.5)
 		at.y = MapGen.ground_of(at)
+		# Nur auf dem Land: eine Platte oder ein Floß kann gleich fort sein.
+		var land := MapGen.land_at(at.x, at.z)
+		if land == null or land.off_way(at.x / MapGen.M, at.z / MapGen.M) > 0.2 or absf(-at.y / MapGen.M - land.height(at.x / MapGen.M, at.z / MapGen.M)) > 0.5:
+			continue
 		if not is_finite(at.y) or not _level(at, 60.0) or _too_near(at) or _taken(at):
 			continue
 		if out.all(func(o: Vector3) -> bool: return o.distance_to(at) > 420.0):

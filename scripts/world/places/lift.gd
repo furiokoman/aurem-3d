@@ -59,7 +59,7 @@ func _on_board(p: Node2D) -> bool:
 
 
 func _free(i: int) -> bool:
-	return i < _stops.size() and (int(place.needs[i]) <= 0 or MapGen.won.has(int(place.needs[i]) - 1 + int(place.get("base", 0))))
+	return i < _stops.size() and (not place.has("needs") or int(place.needs[i]) <= 0 or MapGen.won.has(int(place.needs[i]) - 1 + int(place.get("base", 0))))
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +78,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var who := (get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_player")).filter(func(p: Node2D) -> bool: return p.is_alive())
 	if who.any(_on_board):
+		if not _free(_i):   # wer in den Schacht gestürzt ist, kommt wieder hinauf
+			_start(range(_stops.size()).filter(_free).back())
+			return
 		if _i < _stops.size() - 1 and _free(_i + 1) and not _fight():
 			_start(_i + 1)
 		return
@@ -86,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		var q := Solid.m(p.global_position.x, p.global_position.y, Deep.z(p))
 		for i in _stops.size():
 			var d: Vector3 = q - _stops[i]
-			if i != _i and absf(d.y) < 2.5 and Vector2(d.x, d.z).length() < _r + 9.0 and _free(i):
+			if i != _i and absf(d.y) < 2.5 and Vector2(d.x, d.z).length() < _r + 9.0:
 				_start(i)
 				return
 

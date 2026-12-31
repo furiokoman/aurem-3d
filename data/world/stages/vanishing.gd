@@ -35,8 +35,8 @@ func twin(n: int, up: float) -> void:
 	for i in n:
 		for s: float in [-1.0, 1.0]:
 			var p := from + ahead() * (4.4 + i * 5.8) + ahead(90.0) * 2.8 * s + Vector3(0, up * (i + 1.0) / (n + 1.0), 0)
-			slab(p, Vector3(4.6, 0.6, 4.0), "glass", 0.0, beat(5.6, 0.0 if (s > 0.0) == (i % 2 == 0) else 0.5, 0.58))
-			if s > 0.0 == (i % 2 == 0):
+			slab(p, Vector3(4.6, 0.6, 4.0), "glass", 0.0, beat(5.6, 0.0 if (s > 0.0) == (i % 2 == 0) else 0.5, 0.66))
+			if s > 0.0:       # auf einer Seite bleiben: dort kommt immer der nächste
 				mark(p)
 	at = from + ahead() * (4.4 + n * 5.8) + Vector3(0, up, 0)
 	stamp(at + ahead() * 1.4, at + ahead() * 3.0, wide)

@@ -12,6 +12,7 @@ func trees(d: float) -> void:
 
 func lay() -> void:
 	free_order = true
+	free_count = 3
 	must = true
 	wide = 3.6
 	edges("bank", "bank")

@@ -10,7 +10,7 @@ var _side := 0.0
 
 func _build() -> void:
 	_r = float(place.r)
-	_h = float(place.h)
+	_h = float(place.get("h", 14.0))
 	_side = float(place.get("push", 0.0))
 	_art = _layer(_paint)
 

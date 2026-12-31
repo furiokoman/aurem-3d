@@ -959,7 +959,7 @@ func _check_fall() -> void:
 	_last = here
 	if is_on_floor() and state != State.DEAD and Engine.get_physics_frames() % 6 == 0 and _stands_well(here):
 		_safe = here
-	if not MapGen.fallen(here):
+	if not MapGen.fallen(here) and not _over_nothing(here):
 		return
 	var back := _safe if _safe.is_finite() else MapGen.rescue(here)
 	if absf(MapGen.ground_of(back) - back.y) > 8.0:
@@ -976,6 +976,15 @@ func _check_fall() -> void:
 		Sfx.play("hurt")
 	if not is_clone and not puppet and self == View.player and is_instance_valid(View.cam):
 		View.cam.snap()
+
+
+## Im freien Fall unter dem Weg, und darunter kommt nichts mehr: nicht erst
+## warten, bis man unten aus der Welt fällt.
+func _over_nothing(at: Vector3) -> bool:
+	if flying or velocity.y < 900.0 or is_finite(MapGen.ground_of(at)):
+		return false
+	var i := MapGen.way_index(at)
+	return i >= 0 and at.y > float(MapGen.current.path[i].y) + 700.0
 
 
 ## Fester Boden, der bleibt, auch einen Schritt weiter in jede Richtung?

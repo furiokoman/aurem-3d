@@ -307,6 +307,8 @@ func sees(at: Vector2, reach: float) -> bool:
 
 ## Wie weit ein Ort (px) von dem entfernt ist, worauf die Kamera schaut.
 func away(at: Vector3) -> float:
+	if not on:   # ohne Bild folgt keine Kamera
+		return player.spot().distance_to(at) if is_instance_valid(player) else 0.0
 	return 0.0 if cam == null else cam.spot().distance_to(at)
 
 

@@ -171,8 +171,7 @@ static func stun(e: Node, seconds: float) -> void:
 # -- frame -----------------------------------------------------------------------
 
 func _awake() -> bool:
-	var cam := get_viewport().get_camera_2d()
-	return cam == null or absf(cam.get_screen_center_position().x - global_position.x) < AWAKE
+	return View.away(Vector3(global_position.x, global_position.y, depth)) < AWAKE
 
 
 func _physics_process(delta: float) -> void:

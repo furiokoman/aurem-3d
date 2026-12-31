@@ -39,6 +39,9 @@ static func ray(a: Vector3, b: Vector3, mask := GROUND) -> Dictionary:
 static func top(x: float, y: float, z: float, down := 6000.0) -> float:
 	var a := m(x, y, z)
 	var hit := ray(a, a - Vector3(0, down * S, 0))
+	if hit.is_empty():   # genau auf der Naht zweier Dreiecke trifft er nichts
+		a += Vector3(0.03, 0, 0.04)
+		hit = ray(a, a - Vector3(0, down * S, 0))
 	return INF if hit.is_empty() else -hit.position.y / S
 
 
@@ -99,6 +102,7 @@ static func step(n: PaintBody) -> void:
 	var v := Vector3(n.velocity.x * k.x, -n.velocity.y, n.velocity.x * k.y) * S
 	c.velocity = v
 	var stood := c.is_on_floor()
+	var from_y := n.global_position.y
 	c.move_and_slide()
 	if stood and v.y <= 0.01 and c.is_on_wall() and Vector2(v.x, v.z).length() > 0.4:
 		_step_over(c, v)
@@ -109,6 +113,13 @@ static func step(n: PaintBody) -> void:
 	# An einer Wand bleibt nur, was an ihr entlang geht.
 	n.velocity = Vector2(w.x * k.x + w.z * k.y, -w.y)
 	n.on_floor = c.is_on_floor()
+	# Zwischen zwei Schrägen eingeklemmt: kein Boden, aber auch kein Fallen.
+	# Dann gilt es als Stehen, damit man wieder herausspringen kann.
+	if not n.on_floor and v.y < -0.1 and absf(at.y - from_y) < 0.2:
+		n.wedged += 1
+		n.on_floor = n.wedged > 8
+	else:
+		n.wedged = 0
 	n.on_wall = c.is_on_wall()
 	n.on_ceiling = c.is_on_ceiling()
 

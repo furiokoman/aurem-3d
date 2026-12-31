@@ -58,6 +58,7 @@ var floating := false
 var sea := NAN
 ## Die Gruppen dürfen in beliebiger Reihenfolge fallen / der Weg braucht sie.
 var free_order := false
+var free_count := -1          # so viele davon, -1 = alle
 var must := false
 var groups := {}
 var weather := ""             # "wind" über dem ganzen Abschnitt
