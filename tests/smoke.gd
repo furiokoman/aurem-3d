@@ -26,6 +26,7 @@ const REAL := ["_fresh_player", "_prologue", "_ending", "_daily_stage", "_boss",
 var _started := false
 var _failed := 0
 var _checks := 0
+var _frozen := 0   # frames the current hit stop has lasted
 ## Keeps the player alive and full of energy while a scenario runs.
 var _godmode := false
 var _gs: Node
@@ -62,6 +63,7 @@ func _run() -> void:
 	_weave_data = load("res://data/weave_data.gd")
 	_lang = load("res://scripts/core/lang.gd")
 	root.get_node("Sfx").muted = true
+	physics_frame.connect(_thaw)
 	root.get_node("Net")._url = "ws://127.0.0.1:9/ws"   # nobody there: tests stay off the real server
 
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
@@ -324,6 +326,9 @@ func _tutorial() -> void:
 	var main := await _load_stage(1)
 	_godmode = true
 	var hint := func() -> String: return main.tutorial._step.get("id", "")
+	# Nobody notices the player until it is about fighting: a scout on the way
+	# would bring that hint forward.
+	_hold(main, true)
 	check(_gs.tutorial_running() and hint.call() == "learn", "a new player hears about the Skilltree")
 	main._open_tree()
 	await _frames(20)
@@ -343,6 +348,7 @@ func _tutorial() -> void:
 	check(await _until(func() -> bool: return hint.call() == "skill", 120), "then the first skill")
 	await _tap_until("skill_1", func() -> bool: return _gs.tutorial.has("skill"))
 	check(_gs.tutorial.has("skill"), "using it completes the hint")
+	_hold(main, false)
 	_put(main.player, _stage_data.layout(1).waves[0].at, 5.0)
 	check(await _until(func() -> bool: return hint.call() == "attack", 120), "the first group explains the combo")
 	for i in 60:
@@ -2048,6 +2054,8 @@ func _wards() -> void:
 	_put(p, _stage_data.layout(10).waves[0].at, 10.0)
 	await _frames(10)
 	_alone(main)
+	for o in get_nodes_in_group("map_objects"):
+		o.queue_free()   # a whirl sets them off, and they hurt too
 	await _frames(60)
 	var sk: Node = p.skills
 	for skill: String in dd.WARDS:
@@ -2445,10 +2453,18 @@ func _boss(stage: int) -> void:
 	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
+	var last_at: Vector3 = lay.arenas[-1].at
 	for i in 90:   # some hide under the ground and are only up for a moment
+		# The combo may have carried the player off, and enemies far away sleep.
+		if main.player.spot().distance_to(last_at) > 900.0:
+			_put(main.player, last_at)
+			await _frames(30)
 		_kill_all(director)
 		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 7):
 			break
+	if not map_gen.won.has(lay.waves.size() - 1):
+		for e: Node in director.groups._members[-1]:
+			print("  left: %s at %s, awake %s, dozing %s, buried %s, player at %s" % [e.type_key, e.spot(), e.awake, e.dozing, e.is_buried(), main.player.spot()])
 	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
 	_beat(main, range(lay.waves.size()))
 	# Boss.
@@ -3442,6 +3458,15 @@ func _load_stage(stage: int, skip_title := true) -> Node:
 	return current_scene
 
 
+## A hit stop lasts a moment of real time. The tests run many times faster than
+## that, and the game would stand still for hundreds of their frames, more on a
+## fast computer than on a slow one. So here it lasts as long as it would at 60 Hz.
+func _thaw() -> void:
+	_frozen = _frozen + 1 if Engine.time_scale == 0.0 else 0
+	if _frozen > 6:
+		Engine.time_scale = 1.0
+
+
 func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
@@ -3531,6 +3556,19 @@ func _alone(main: Node) -> void:
 		if is_instance_valid(e):
 			e.queue_free()
 	main.director._alive.clear()
+
+
+## Puts everybody on the map to sleep where they are, or lets them go on.
+func _hold(main: Node, on: bool) -> void:
+	var mode := Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	main.director.process_mode = mode   # it lets them look around
+	if on:
+		main.director._fight = false
+	for g: Array in main.director.groups._members:
+		for e: Node in g:
+			e.process_mode = mode
+			if on:
+				e.awake = false   # one may have seen the player while the stage loaded
 
 
 ## As if these groups were beaten.
