@@ -18,10 +18,13 @@ var j := {}
 var pose := {}
 var hip_height := 0.9
 var mat: ShaderMaterial
-var line: ShaderMaterial
 ## Alle Maße der Teile beziehen sich auf eine Figur von 1,75 m.
 var u := 1.0
 var human := false
+## Stoff der nächsten Teile (Surfaces), -1 = aus der Farbe.
+var stuff := -1
+## Haarfarbe: bekommt Strähnen.
+var hair := Color(0, 0, 0, 0)
 var flash := 0.0
 var flash_color := Color.WHITE
 var yaw := 0.0
@@ -98,11 +101,22 @@ func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vect
 	c.resize(v.size())
 	c.fill(Color(color, 1.0 - glow))
 	if not _buf.has(joint):
-		_buf[joint] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+		_buf[joint] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array(), PackedVector2Array()]
 	var t: Array = _buf[joint]
 	t[0].append_array(v)
 	t[1].append_array(n)
 	t[2].append_array(c)
+	var uv := PackedVector2Array()
+	uv.resize(v.size())
+	for i in v.size():
+		var q := v[i]
+		var m := n[i - i % 3].abs()   # je Dreieck eine Richtung
+		uv[i] = Vector2(q.x, -q.z) if m.y > m.x and m.y > m.z else (Vector2(q.z, -q.y) if m.x > m.z else Vector2(q.x, -q.y))
+	t[3].append_array(uv)
+	var k := PackedVector2Array()
+	k.resize(v.size())
+	k.fill(Vector2(stuff if stuff >= 0 else (Surfaces.WOOD if color == hair else Surfaces.guess_wear(color)), 0))
+	t[4].append_array(k)
 
 
 ## Fertig: die Netze an die Gelenke hängen.
@@ -115,6 +129,8 @@ func wear() -> void:
 			arr[Mesh.ARRAY_VERTEX] = _buf[joint][0]
 			arr[Mesh.ARRAY_NORMAL] = _buf[joint][1]
 			arr[Mesh.ARRAY_COLOR] = _buf[joint][2]
+			arr[Mesh.ARRAY_TEX_UV] = _buf[joint][3]
+			arr[Mesh.ARRAY_TEX_UV2] = _buf[joint][4]
 			var m := ArrayMesh.new()
 			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			set_[joint] = m
@@ -122,9 +138,6 @@ func wear() -> void:
 		_buf = {}
 	mat = ShaderMaterial.new()
 	mat.shader = preload("res://assets/shaders/figure.gdshader")
-	line = ShaderMaterial.new()
-	line.shader = preload("res://assets/shaders/figure_line.gdshader")
-	mat.next_pass = line
 	mat.set_shader_parameter("shade", View.place.figure_shade())
 	var worn: Dictionary = _store[_key]
 	for joint: String in worn:
@@ -241,7 +254,6 @@ func pace(n: Node2D) -> Vector3:
 
 func set_fade(k: float) -> void:
 	mat.set_shader_parameter("fade", k)
-	line.set_shader_parameter("fade", k)
 
 
 func tick_flash(delta: float) -> void:

@@ -88,9 +88,6 @@ static func _mat(k: int) -> ShaderMaterial:
 	if _solid == null:
 		_solid = ShaderMaterial.new()
 		_solid.shader = preload("res://assets/shaders/shape.gdshader")
-		var line := ShaderMaterial.new()
-		line.shader = preload("res://assets/shaders/shape_line.gdshader")
-		_solid.next_pass = line
 		_light = ShaderMaterial.new()
 		_light.shader = preload("res://assets/shaders/shape_light.gdshader")
 		_halo = ShaderMaterial.new()

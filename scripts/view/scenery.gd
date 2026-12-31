@@ -16,6 +16,10 @@ var _fire: ShaderMaterial
 var _flames: Array = []
 var _lamps: Array = []
 static var _quad: QuadMesh
+## Stoff der nächsten Teile (Surfaces), -1 = aus der Farbe.
+var stuff := -1
+## Karten mit Laub: Name -> [Ecken, Normalen, UV, Farben, Zufall, Bruchstück].
+var _cards := {}
 
 
 func _init(l: WorldLook) -> void:
@@ -34,10 +38,13 @@ func put(root: Node3D, make: String, n: int, at: Vector3, yaw := 0.0, k := 1.0) 
 		b = SolidBrush.new()
 		_flames = []
 		_lamps = []
+		_cards = {}
+		stuff = -1
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(key)
 		call(make, n, rng)
 		var node := b.bake(look.solid, look.light, look.glow)
+		_leaves_on(node)
 		for f: Array in _flames:
 			var q := MeshInstance3D.new()
 			q.mesh = _quad
@@ -86,15 +93,59 @@ func c_(c: Color) -> Color:
 	return look._art._void(c) if warped else c
 
 
+func _kind(c: Color) -> int:
+	return stuff if stuff >= 0 else (Surfaces.WOOD if c == RED else Surfaces.guess(c))
+
+
 func box(at: Vector3, size: Vector3, c: Color, rot := Vector3.ZERO) -> void:
+	b.kind = _kind(c)
 	c = c_(c)
 	b.at = Transform3D(Basis.from_euler(rot * (PI / 180.0)), at)
 	b.block(-size * 0.5, size * 0.5, c.lightened(0.06), c)
 	b.at = Transform3D.IDENTITY
+	b.kind = -1
 
 
 func loft(rings: Array, seg: int, c: Color, at := Vector3.ZERO, rot := Vector3.ZERO, size := Vector3.ONE) -> void:
-	b.body(Kit.loft(rings, seg).get_faces(), c_(c), Transform3D(Basis.from_euler(rot * (PI / 180.0)) * Basis.from_scale(size), at), 0.08)
+	_round(rings, seg, c, Transform3D(Basis.from_euler(rot * (PI / 180.0)) * Basis.from_scale(size), at), 0.04)
+
+
+## Runde Körper: auf dem PC feiner unterteilt und mit weichen Kanten.
+func _round(rings: Array, seg: int, c: Color, xf: Transform3D, shade: float) -> void:
+	b.kind = _kind(c)
+	if seg == 7 and WorldLook.fine:
+		seg = 14
+	var m := Kit.loft(rings, seg)
+	var arr := m.surface_get_arrays(0)
+	b.body(m.get_faces(), c_(c), xf, shade, arr[Mesh.ARRAY_NORMAL] if seg >= 7 and arr[Mesh.ARRAY_INDEX] == null else PackedVector3Array())
+	b.kind = -1
+
+
+## Eine Karte mit Laub. `up` ist ihre Länge ab `at`, `wide` ihre halbe Breite.
+func card(kind: String, at: Vector3, up: Vector3, wide: Vector3, n: Vector3, c: Color, sway: float) -> void:
+	if not _cards.has(kind):
+		_cards[kind] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedVector2Array(), PackedFloat32Array()]
+	var t: Array = _cards[kind]
+	c = c_(c)
+	var mid := at + up * 0.5
+	var seed_ := float((t[0] as PackedVector3Array).size() % 997)
+	for q: Array in [[-1, 0], [1, 1], [1, 0], [-1, 0], [-1, 1], [1, 1]]:
+		t[0].append(at + wide * q[0] + up * q[1])
+		t[1].append(n)
+		t[2].append(Vector2(q[0] * 0.5 + 0.5, 1.0 - q[1]))
+		t[3].append(Color(c, sway * (0.4 + 0.6 * q[1])))
+		t[4].append(Vector2(0, seed_))
+		t[5].append_array(PackedFloat32Array([mid.x, mid.y, mid.z, 0.1]))
+
+
+func _leaves_on(node: Node3D) -> void:
+	for k: String in _cards:
+		var t: Array = _cards[k]
+		var mi := MeshInstance3D.new()
+		mi.mesh = SolidBrush.mesh_of(t[0], t[1], t[3], t[2], t[4], t[5])
+		mi.material_override = look.leaf[k]
+		mi.name = "leaf_" + k
+		node.add_child(mi)
 
 
 func post(at: Vector3, h: float, r: float, c: Color, top := -1.0, seg := 8) -> void:
@@ -105,7 +156,7 @@ func bar(p: Vector3, q: Vector3, r: float, c: Color) -> void:
 	var d := q - p
 	var axis := Vector3.UP.cross(d.normalized())
 	var bs := Basis.IDENTITY if axis.length() < 0.001 else Basis(axis.normalized(), Vector3.UP.angle_to(d))
-	b.body(Kit.loft([[Vector3.ZERO, r, r], [Vector3(0, d.length(), 0), r, r]], 7).get_faces(), c_(c), Transform3D(bs, p), 0.05)
+	_round([[Vector3.ZERO, r, r], [Vector3(0, d.length(), 0), r, r]], 7, c, Transform3D(bs, p), 0.04)
 
 
 func halo(at: Vector3, r: float, c: Color) -> void:
@@ -113,7 +164,125 @@ func halo(at: Vector3, r: float, c: Color) -> void:
 
 
 func rock(at: Vector3, r: Vector3, c: Color, turn := 0.0) -> void:
-	loft([[Vector3(0, -0.6, 0), 0.7, 0.7], [Vector3(0.08, -0.1, 0), 1.0, 0.92], [Vector3(-0.1, 0.45, 0.05), 0.78, 0.85], [Vector3(0.05, 0.9, 0), 0.32, 0.35]], 7, c, at, Vector3(0, turn, 0), r)
+	var was := stuff
+	if stuff < 0:
+		stuff = Surfaces.GRASS if c.g > c.r and c.g > c.b else (Surfaces.ROCK if r.x > 0.2 else -1)
+	if r.x < 0.3 or stuff == Surfaces.GRASS:
+		loft([[Vector3(0, -0.6, 0), 0.7, 0.7], [Vector3(0.08, -0.1, 0), 1.0, 0.92], [Vector3(-0.1, 0.45, 0.05), 0.78, 0.85], [Vector3(0.05, 0.9, 0), 0.32, 0.35]], 7, c, at, Vector3(0, turn, 0), r)
+	else:
+		_boulder(at, r, c, turn)
+	stuff = was
+
+
+## Ein Findling: Kugel mit Beulen und abgeschlagenen Flächen.
+func _boulder(at: Vector3, r: Vector3, c: Color, turn: float) -> void:
+	var s := SphereMesh.new()
+	s.radius = 1.0
+	s.height = 2.0
+	s.radial_segments = 26 if WorldLook.fine else 12
+	s.rings = 14 if WorldLook.fine else 7
+	var f := s.get_faces()
+	var no := FastNoiseLite.new()
+	no.seed = int(at.x * 37.0 + turn * 11.0 + r.x * 91.0) & 0xffff
+	no.frequency = 0.9
+	no.fractal_octaves = 4
+	var cuts := []
+	for i in 7:
+		cuts.append([Vector3(no.get_noise_1d(i * 7.7), no.get_noise_1d(i * 3.1 + 50.0) * 0.8 + 0.1, no.get_noise_1d(i * 5.3 + 90.0)).normalized(), 0.68 + 0.16 * absf(no.get_noise_1d(i * 2.0 + 7.0)) * 2.0])
+	for i in f.size():
+		var p := f[i].normalized()
+		var l := 0.96 + no.get_noise_3dv(p * 1.3) * 0.42
+		for q: Array in cuts:
+			var d := p.dot(q[0])
+			if d > 0.05:
+				l = minf(l, q[1] / d)
+		f[i] = p * l
+	b.kind = _kind(c) if stuff >= 0 else Surfaces.ROCK
+	b.body(f, c_(c), Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(r), at), 0.0)
+	b.kind = -1
+
+
+# --- Bäume und Büsche ------------------------------------------------------
+
+## 0 bis 4 Nadelbäume, 5 bis 8 Laubbäume.
+func tree(n: int, rng: RandomNumberGenerator) -> void:
+	stuff = Surfaces.BARK
+	var bark := Color(0.36, 0.29, 0.23)
+	if n < 5:
+		var h := rng.randf_range(9.0, 14.0)
+		var r := h * 0.028
+		loft([[Vector3(0, -0.2, 0), r * 1.9, r * 1.8], [Vector3(0, 0.35, 0), r * 1.25, r * 1.2], [Vector3(0.05, h * 0.4, 0), r * 0.85, r * 0.85], [Vector3(0, h * 0.98, 0), 0.02, 0.02]], 9, bark)
+		_roots(r, bark, rng)
+		var leaf := Color(0.40, 0.50, 0.30).lerp(Color(0.32, 0.46, 0.34), rng.randf())
+		var rows := 15 if WorldLook.fine else 9
+		for i in rows:
+			var q := i / float(rows - 1)
+			var y := h * lerpf(0.17, 0.95, q)
+			var l := h * 0.27 * pow(1.0 - q, 0.72) + 0.5
+			var m := maxi(4, int((8.0 if WorldLook.fine else 6.0) * (1.0 - q * 0.45)))
+			for k in m:
+				var a := (k + rng.randf() * 0.5) * TAU / m + i * 0.7
+				var d := Vector3(cos(a), 0, sin(a))
+				var ln := l * rng.randf_range(0.8, 1.12)
+				var up := (d + Vector3(0, lerpf(-0.42, 0.35, q) + rng.randf_range(-0.12, 0.12), 0)) * ln
+				var wide := Vector3(-d.z, rng.randf_range(-0.25, 0.25), d.x) * ln * 0.40
+				var c := leaf.darkened(rng.randf() * 0.3 + (1.0 - q) * 0.12)
+				card("needles", Vector3(0, y, 0), up, wide, (d * 0.7 + Vector3.UP).normalized(), c, 0.5)
+				if WorldLook.fine:
+					card("needles", Vector3(0, y - 0.1, 0) + up * 0.12, up * 0.86 + Vector3(0, -0.26 * ln, 0), wide.cross(up).normalized() * ln * 0.26, d, c.darkened(0.2), 0.5)
+		for k in 3:
+			var a := k * TAU / 3.0
+			card("needles", Vector3(0, h * 0.86, 0), Vector3(0, h * 0.17, 0), Vector3(cos(a), 0, sin(a)) * h * 0.05, Vector3.UP, leaf, 0.6)
+	else:
+		var h := rng.randf_range(6.5, 9.5)
+		var r := h * 0.038
+		var lean := Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6))
+		loft([[Vector3(0, -0.2, 0), r * 2.0, r * 1.8], [Vector3(0, 0.35, 0), r * 1.2, r * 1.15], [lean * 0.4 + Vector3(0, h * 0.3, 0), r * 0.9, r * 0.9], [lean + Vector3(0, h * 0.62, 0), r * 0.5, r * 0.5]], 9, bark)
+		_roots(r, bark, rng)
+		var leaf := Color(0.46, 0.56, 0.26).lerp(Color(0.60, 0.56, 0.24), rng.randf() * 0.8)
+		var balls := []
+		var arms := 6
+		for i in arms:
+			var a := (i + rng.randf() * 0.6) * TAU / arms
+			var from := lean * rng.randf_range(0.5, 0.95) + Vector3(0, h * rng.randf_range(0.36, 0.6), 0)
+			var to := from + Vector3(cos(a) * h * 0.26, h * rng.randf_range(0.10, 0.26), sin(a) * h * 0.26)
+			var mid := (from + to) * 0.5 + Vector3(0, -0.2, 0)
+			bar(from, mid, r * 0.36, bark)
+			bar(mid, to, r * 0.24, bark)
+			balls.append([to, h * rng.randf_range(0.17, 0.23)])
+		balls.append([lean + Vector3(0, h * 0.82, 0), h * 0.24])
+		balls.append([lean + Vector3(0, h * 0.62, 0), h * 0.22])
+		_crown(balls, leaf, 26 if WorldLook.fine else 11, rng)
+	stuff = -1
+
+
+func _roots(r: float, c: Color, rng: RandomNumberGenerator) -> void:
+	for i in 5:
+		var a := i * TAU / 5.0 + rng.randf() * 0.6
+		var d := Vector3(cos(a), 0, sin(a))
+		bar(d * r * 0.7 + Vector3(0, r * 1.1, 0), d * r * rng.randf_range(3.0, 4.6) + Vector3(0, -0.08, 0), r * 0.34, c)
+
+
+func _crown(balls: Array, leaf: Color, n: int, rng: RandomNumberGenerator) -> void:
+	var mid := Vector3.ZERO
+	for q: Array in balls:
+		mid += q[0] / balls.size()
+	for q: Array in balls:
+		var r: float = q[1]
+		for i in n:
+			var d := Vector3(rng.randfn(), rng.randfn() * 0.8 + 0.15, rng.randfn()).normalized()
+			var p: Vector3 = q[0] + d * r * rng.randf_range(0.45, 0.95)
+			var u := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+			var w := u.cross(d + Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.5).normalized()
+			var s := r * rng.randf_range(0.75, 1.1)
+			var n2 := ((p - mid).normalized() + Vector3(0, 0.45, 0)).normalized()
+			var c := leaf.darkened(rng.randf() * 0.3 + 0.32 * clampf(0.5 - d.y * 0.5, 0.0, 1.0)).lerp(Color(0.66, 0.58, 0.22), rng.randf() * 0.18)
+			card("leaves", p - u * s, u * s * 2.0, w * s, n2, c, 0.7)
+
+
+func shrub(_n: int, rng: RandomNumberGenerator) -> void:
+	var r := rng.randf_range(0.5, 0.9)
+	_crown([[Vector3(0, r * 0.6, 0), r], [Vector3(r * 0.8, r * 0.4, 0.1), r * 0.7]], Color(0.42, 0.50, 0.24), 16 if WorldLook.fine else 7, rng)
 
 
 # --- Dächer (Aschenheim, auch Tempel und Speicher) -------------------------
@@ -121,6 +290,7 @@ func rock(at: Vector3, r: Vector3, c: Color, turn := 0.0) -> void:
 ## Geschwungenes Satteldach, First entlang x.
 func roof(size: Vector3, y: float, c: Color, ribs := true, z0 := 0.0) -> void:
 	c = c_(c)
+	b.kind = Surfaces.TILE
 	var hx := size.x * 0.5 + 0.75
 	var hz := size.z * 0.5 + 0.95
 	var prof: Array[Vector2] = []
@@ -154,9 +324,24 @@ func roof(size: Vector3, y: float, c: Color, ribs := true, z0 := 0.0) -> void:
 					b.block(Vector3(-0.05, -0.05, -l), Vector3(0.05, 0.05, l), c.darkened(0.12), c.darkened(0.2))
 			b.at = Transform3D.IDENTITY
 	b.block(Vector3(-hx - 0.15, y + size.y - 0.2, z0 - 0.17), Vector3(hx + 0.15, y + size.y + 0.12, z0 + 0.17), c.darkened(0.1), c.darkened(0.3))
+	b.kind = -1
 
 
+## Viereck; lange werden quer geteilt, damit sie in Stücken brechen.
 func _quad4(p: Vector3, q: Vector3, r: Vector3, s: Vector3, c: Color, front: bool) -> void:
+	var n := roundi(p.distance_to(q) / SolidBrush.shard)
+	if n > 1:
+		for i in n:
+			var k := i / float(n)
+			var m := (i + 1) / float(n)
+			_quad4(p.lerp(q, k), p.lerp(q, m), s.lerp(r, m), s.lerp(r, k), c, front)
+		return
+	b.begin()
+	_quad5(p, q, r, s, c, front)
+	b.end(0.12)
+
+
+func _quad5(p: Vector3, q: Vector3, r: Vector3, s: Vector3, c: Color, front: bool) -> void:
 	if front:
 		b._t(p, r, q, c, c, c)
 		b._t(p, s, r, c, c, c)
@@ -184,7 +369,7 @@ func _front(size: Vector3, wall: Color, wood: Color, glow: Color, lit: bool, clo
 			box(Vector3(x * size.x * 0.5, 0.45 + size.y * 0.5, z * size.z), Vector3(0.18, size.y, 0.2), wood)
 		box(Vector3(x * size.x * 0.5, 0.45 + size.y * 0.62, 0), Vector3(0.16, 0.16, size.z), wood)
 	box(Vector3(0, 0.5 + size.y * 0.3, f + 0.05), Vector3(size.x * 0.26, size.y * 0.58, 0.1), wood.darkened(0.3))
-	box(Vector3(0, 0.45 + size.y * 0.62 - 0.2, f + 0.13), Vector3(size.x * 0.27, 0.5, 0.04), cloth)
+	box(Vector3(0, 0.45 + size.y * 0.62 - 0.2, f + 0.13), Vector3(size.x * 0.27, 0.5, 0.04), cloth.darkened(0.05))
 	if lit:
 		halo(Vector3(size.x * 0.335, 0.45 + size.y * 0.42, f + 0.25), 1.5, Color(1.0, 0.6, 0.25, 0.22))
 		halo(Vector3(-size.x * 0.335, 0.45 + size.y * 0.42, f + 0.25), 1.5, Color(1.0, 0.6, 0.25, 0.22))
@@ -197,14 +382,18 @@ func house(n: int, rng: RandomNumberGenerator) -> void:
 	var size := Vector3(rng.randf_range(5.4, 7.0), rng.randf_range(2.9, 3.5), rng.randf_range(4.4, 5.2))
 	var wall := Color(0.68, 0.58, 0.51).darkened(0.32 if burning else rng.randf() * 0.18)
 	box(Vector3(0, 0.22, 0), Vector3(size.x + 0.4, 0.45, size.z + 0.4), STONE.darkened(0.25))
+	stuff = Surfaces.PLASTER
 	box(Vector3(0, 0.45 + size.y * 0.5, 0), size, wall)
+	stuff = -1
 	_front(size, wall, TIMBER, Color(1.0, 0.62, 0.24) if burning else Color(1.0, 0.80, 0.46), burning or n % 2 == 0, RED if n % 3 != 2 else Color(0.24, 0.32, 0.52))
 	var top := 0.45 + size.y
 	var tile := Color(0.27, 0.28, 0.42).lightened(rng.randf() * 0.06)
 	if upper:
 		roof(Vector3(size.x, 0.9, size.z), top, tile)
 		var up := Vector3(size.x * 0.66, size.y * 0.62, size.z * 0.62)
+		stuff = Surfaces.PLASTER
 		box(Vector3(0, top + 0.45 + up.y * 0.5, 0), up, wall)
+		stuff = -1
 		box(Vector3(0, top + 0.65 + up.y * 0.5, up.z * 0.5), Vector3(up.x * 0.7, up.y * 0.36, 0.08), Color(1.0, 0.76, 0.42))
 		for q in 6:
 			box(Vector3((q - 2.5) * up.x * 0.14, top + 0.65 + up.y * 0.5, up.z * 0.5 + 0.05), Vector3(0.06, up.y * 0.4, 0.06), TIMBER)
@@ -222,7 +411,9 @@ func house(n: int, rng: RandomNumberGenerator) -> void:
 func house_far(n: int, rng: RandomNumberGenerator) -> void:
 	var size := Vector3(rng.randf_range(6, 9), rng.randf_range(3.5, 6.5), 6)
 	var wall := Color(0.40, 0.32, 0.34)
+	stuff = Surfaces.PLASTER
 	box(Vector3(0, size.y * 0.5, 0), size, wall)
+	stuff = -1
 	for i in 3:
 		if rng.randf() < 0.6:
 			box(Vector3((i - 1) * size.x * 0.3, size.y * rng.randf_range(0.45, 0.75), size.z * 0.5 + 0.03), Vector3(0.8, 0.6, 0.06), Color(1.0, 0.66, 0.32))

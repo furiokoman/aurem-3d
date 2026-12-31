@@ -20,6 +20,15 @@ var _c := PackedColorArray()
 var _lv := PackedVector3Array()
 var _lc := PackedColorArray()
 var glows: Array = []        # [Ort, Radius, Farbe]
+## Stoff (Surfaces), -1 = aus der Farbe geschlossen.
+var kind := -1
+## So groß ist ein Bruchstück höchstens (m).
+static var shard := 1.15
+var _uv := PackedVector2Array()
+var _k := PackedVector2Array()       # Stoff, Zufallszahl des Bruchstücks
+var _part := PackedFloat32Array()    # Mitte und Größe des Bruchstücks
+var _open := -1                      # erste Ecke des Bruchstücks, das gerade entsteht
+var _count := 0
 var _under: Array = []
 
 
@@ -217,9 +226,70 @@ func _t(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> 
 	if n.length_squared() < 1e-12:
 		return
 	n = n.normalized()
+	if _open < 0:
+		# Freie Dreiecke: große in Scherben teilen.
+		var ab := a.distance_squared_to(b)
+		var bc := b.distance_squared_to(c)
+		var ac := c.distance_squared_to(a)
+		var l := maxf(ab, maxf(bc, ac))
+		if l > shard * shard * 3.2 and l < 900.0:
+			if l == ab:
+				_t(a, (a + b) * 0.5, c, ca, ca.lerp(cb, 0.5), cc)
+				_t((a + b) * 0.5, b, c, ca.lerp(cb, 0.5), cb, cc)
+			elif l == bc:
+				_t(a, b, (b + c) * 0.5, ca, cb, cb.lerp(cc, 0.5))
+				_t(a, (b + c) * 0.5, c, ca, cb.lerp(cc, 0.5), cc)
+			else:
+				_t(a, b, (a + c) * 0.5, ca, cb, ca.lerp(cc, 0.5))
+				_t((a + c) * 0.5, b, c, ca.lerp(cc, 0.5), cb, cc)
+			return
+	_tri(a, b, c, n, ca, cb, cc)
+
+
+func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, ca: Color, cb: Color, cc: Color) -> void:
 	_v.append(a); _v.append(b); _v.append(c)
 	_nrm.append(n); _nrm.append(n); _nrm.append(n)
 	_c.append(ca); _c.append(cb); _c.append(cc)
+	# Bild: auf die Ebene gelegt, zu der die Fläche am ehesten gehört.
+	var ax := absf(n.x)
+	var ay := absf(n.y)
+	var az := absf(n.z)
+	if ay >= ax and ay >= az:
+		_uv.append(Vector2(a.x, a.z)); _uv.append(Vector2(b.x, b.z)); _uv.append(Vector2(c.x, c.z))
+	elif ax > az:
+		_uv.append(Vector2(a.z, -a.y)); _uv.append(Vector2(b.z, -b.y)); _uv.append(Vector2(c.z, -c.y))
+	else:
+		_uv.append(Vector2(a.x, -a.y)); _uv.append(Vector2(b.x, -b.y)); _uv.append(Vector2(c.x, -c.y))
+	var q := Vector2(kind if kind >= 0 else Surfaces.guess(ca), _count)
+	_k.append(q); _k.append(q); _k.append(q)
+	if _open < 0:
+		_piece((a + b + c) / 3.0, 0.12, 3)
+
+
+## Ein Bruchstück: alles zwischen begin() und end() bricht zusammen heraus.
+func begin() -> void:
+	_open = _v.size()
+
+
+func end(size := -1.0) -> void:
+	var from := _open
+	_open = -1
+	var n := _v.size() - from
+	if n <= 0:
+		return
+	var lo := _v[from]
+	var hi := lo
+	for i in range(from, _v.size()):
+		lo = lo.min(_v[i])
+		hi = hi.max(_v[i])
+	var d := hi - lo
+	_piece((lo + hi) * 0.5, size if size > 0.0 else maxf(minf(d.x, minf(d.y, d.z)), 0.06), n)
+
+
+func _piece(mid: Vector3, size: float, n: int) -> void:
+	for i in n:
+		_part.append(mid.x); _part.append(mid.y); _part.append(mid.z); _part.append(size)
+	_count = (_count + 7) % 997
 
 
 func _face(b: MeshBrush, base: int, n: int, h: float) -> void:
@@ -312,36 +382,195 @@ func _flat(b: MeshBrush, base: int, n: int, kind: int, _c0: Color, h: float) -> 
 			_lc.append(b._cols[base + i])
 
 
-## Ein freies Dreiecksnetz (Kronen, Felsen) dazu.
-func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12) -> void:
-	for i in range(0, mesh_v.size(), 3):
+## Ein freies Dreiecksnetz (Kronen, Felsen) dazu. Runde Körper: `axis` ist ihre
+## Achse, das Bild läuft dann um sie herum.
+func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12, normals := PackedVector3Array(), round_uv := true) -> void:
+	var nx := xf.basis.inverse().transposed()
+	var i := 0
+	var k := kind if kind >= 0 else Surfaces.guess(c)
+	var sz := Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length())
+	var big := 0.0
+	for p in mesh_v:
+		big = maxf(big, maxf(absf(p.x) * sz.x, absf(p.z) * sz.z))
+	var smooth := normals.size() == mesh_v.size()
+	var flip := xf.basis.determinant() < 0.0
+	while i < mesh_v.size():
 		var a := xf * mesh_v[i]
 		var b := xf * mesh_v[i + 1]
 		var d := xf * mesh_v[i + 2]
-		var col := c.darkened(shade * fposmod(a.x * 7.3 + a.y * 3.1 + a.z * 5.7, 1.0))
-		_t(a, b, d, col, col, col)
+		var n := (d - a).cross(b - a)
+		if n.length_squared() < 1e-12:
+			i += 3
+			continue
+		n = n.normalized()
+		var col := c.darkened(shade * fposmod(a.x * 7.3 + a.y * 3.1 + a.z * 5.7, 1.0)) if not smooth else c
+		_v.append(a); _v.append(b); _v.append(d)
+		for e in 3:
+			_nrm.append((nx * normals[i + e]).normalized() if smooth else n)
+			_c.append(col)
+			_k.append(Vector2(k, _count))
+		if round_uv:
+			var first := 0.0
+			for e in 3:
+				var p := mesh_v[i + e]
+				var w := atan2(p.x * sz.x, p.z * sz.z) / TAU
+				if e == 0:
+					first = w
+				elif w - first > 0.5:
+					w -= 1.0
+				elif w - first < -0.5:
+					w += 1.0
+				if absf(n.dot(xf.basis.y.normalized())) > 0.85:
+					_uv.append(Vector2(p.x * sz.x, p.z * sz.z))
+				else:
+					# Ganze Zahl von Bildern rundherum, sonst gäbe es eine Naht.
+					_uv.append(Vector2(w * maxf(big, 0.05) * TAU, -p.y * sz.y))
+		else:
+			for p: Vector3 in [a, b, d]:
+				_uv.append(Vector2(p.x, -p.y) if absf(n.z) > absf(n.x) else Vector2(p.z, -p.y))
+		_piece((a + b + d) / 3.0, minf(0.16, big * 0.5), 3)
+		i += 3
+	flip = flip
 
 
+## Quader. Große zerfallen in Platten mit Dicke, kleine sind ein Stück.
 func block(lo: Vector3, hi: Vector3, top: Color, side: Color) -> void:
-	var c := [Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]
-	var d := [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z)]
-	_t(at * c[0], at * c[1], at * c[2], top, top, top)
-	_t(at * c[0], at * c[2], at * c[3], top, top, top)
-	var low := side.darkened(0.45)
+	var d := hi - lo
+	var low := side.darkened(0.16)
+	var long := d[d.max_axis_index()]
+	var mid := d.x + d.y + d.z - long - d[d.min_axis_index()]
+	var most := shard * 1.35
+	if long <= most or long > 200.0:
+		begin()
+		_shell(lo, hi, top, side, low, Vector3.ZERO)
+		end()
+		return
+	if mid <= most:
+		# Balken, Bretter: quer in Stücke, die Enden bleiben an ihrem Platz.
+		var a := d.max_axis_index()
+		var n := maxi(2, ceili(long / (most * 1.25)))
+		for i in n:
+			var l2 := lo
+			var h2 := hi
+			l2[a] = lo[a] + long * i / n
+			h2[a] = lo[a] + long * (i + 1) / n
+			begin()
+			_shell(l2, h2, top, side, low, Vector3(a, i > 0, i < n - 1))
+			end()
+		return
+	# Wände: jede Seite ein Gitter aus schiefen Platten.
+	var thick := minf(0.24, d[d.min_axis_index()] * 0.45)
+	for f in 6:
+		var a := f >> 1
+		var u := (a + 1) % 3
+		var v := (a + 2) % 3
+		var out := hi[a] if f % 2 == 0 else lo[a]
+		var inn := out - thick if f % 2 == 0 else out + thick
+		var nu := maxi(1, roundi(d[u] / shard))
+		var nv := maxi(1, roundi(d[v] / shard))
+		if f == 3:      # die Unterseite sieht niemand
+			nu = 1
+			nv = 1
+		var at2 := func(i: int, k: int, w: float, in_: float) -> Vector3:
+			var p := Vector3.ZERO
+			p[a] = w
+			var ju := (fposmod(sin(i * 12.9 + k * 78.2 + f * 3.7 + out) * 43758.5, 1.0) - 0.5) * 0.62 if i > 0 and i < nu else 0.0
+			var jv := (fposmod(sin(i * 39.3 + k * 11.1 + f * 9.1 + out) * 24634.6, 1.0) - 0.5) * 0.62 if k > 0 and k < nv else 0.0
+			p[u] = lerpf(lo[u] + in_, hi[u] - in_, (i + ju) / nu)
+			p[v] = lerpf(lo[v] + in_, hi[v] - in_, (k + jv) / nv)
+			return p
+		var c0 := top if f == 2 else side
+		for i in nu:
+			for k in nv:
+				var q := [at2.call(i, k, out, 0.0), at2.call(i + 1, k, out, 0.0), at2.call(i + 1, k + 1, out, 0.0), at2.call(i, k + 1, out, 0.0)]
+				var r := [at2.call(i, k, inn, thick), at2.call(i + 1, k, inn, thick), at2.call(i + 1, k + 1, inn, thick), at2.call(i, k + 1, inn, thick)]
+				begin()
+				_quad_out(q, r, f % 2 == 0, c0, low if a != 1 else c0, lo.y, hi.y)
+				end(thick)
+
+
+func _quad_out(q: Array, r: Array, front: bool, c: Color, low: Color, y0: float, y1: float) -> void:
+	var cols := []
+	for p: Vector3 in q:
+		cols.append(low.lerp(c, clampf((p.y - y0) / maxf(y1 - y0, 0.01) * 1.6, 0.0, 1.0)))
+	for i in 4:
+		q[i] = at * (q[i] as Vector3)
+		r[i] = at * (r[i] as Vector3)
+	var dark := c.darkened(0.25)
+	if front:
+		_t(q[0], q[2], q[1], cols[0], cols[2], cols[1])
+		_t(q[0], q[3], q[2], cols[0], cols[3], cols[2])
+	else:
+		_t(q[0], q[1], q[2], cols[0], cols[1], cols[2])
+		_t(q[0], q[2], q[3], cols[0], cols[2], cols[3])
+	if not deep_shards:
+		return
 	for i in 4:
 		var j := (i + 1) % 4
-		_t(at * c[i], at * d[j], at * c[j], side, low, side)
-		_t(at * c[i], at * d[i], at * d[j], side, low, low)
+		if front:
+			_t(q[i], q[j], r[j], dark, dark, dark)
+			_t(q[i], r[j], r[i], dark, dark, dark)
+		else:
+			_t(q[i], r[j], q[j], dark, dark, dark)
+			_t(q[i], r[i], r[j], dark, dark, dark)
+	if front:
+		_t(r[0], r[1], r[2], dark, dark, dark)
+		_t(r[0], r[2], r[3], dark, dark, dark)
+	else:
+		_t(r[0], r[2], r[1], dark, dark, dark)
+		_t(r[0], r[3], r[2], dark, dark, dark)
+
+
+## Platten mit Rückseite und Kanten (PC); sonst nur die Vorderseite.
+static var deep_shards := true
+
+
+## Sechs Seiten; Holz läuft längs. cut = (Achse, Schnitt unten, Schnitt oben).
+func _shell(lo: Vector3, hi: Vector3, top: Color, side: Color, low: Color, _cut: Vector3) -> void:
+	var d := hi - lo
+	var a := d.max_axis_index()
+	var i0 := _v.size()
+	var c := [Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]
+	var e := [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z)]
+	var plain: Array[Vector3] = []
+	var put := func(p: Vector3, q: Vector3, r: Vector3, cp: Color, cq: Color, cr: Color) -> void:
+		var was := _v.size()
+		_t(at * p, at * q, at * r, cp, cq, cr)
+		if _v.size() > was:
+			plain.append(p); plain.append(q); plain.append(r)
+	put.call(c[0], c[1], c[2], top, top, top)
+	put.call(c[0], c[2], c[3], top, top, top)
+	put.call(e[0], e[2], e[1], low, low, low)
+	put.call(e[0], e[3], e[2], low, low, low)
+	for i in 4:
+		var j := (i + 1) % 4
+		put.call(c[i], e[j], c[j], side, low, side)
+		put.call(c[i], e[i], e[j], side, low, low)
+	# Bild am Quader ausgerichtet, die lange Seite entlang der Maserung.
+	var shift := fposmod(_count * 0.377, 5.0)
+	for i in range(0, plain.size(), 3):
+		var n := (plain[i + 2] - plain[i]).cross(plain[i + 1] - plain[i]).abs()
+		var f := n.max_axis_index()
+		var u := 3 - f - a if f != a else (a + 1) % 3
+		var w := a if f != a else (a + 2) % 3
+		for k in 3:
+			var p := plain[i + k] - lo
+			_uv[i0 + i + k] = Vector2(p[u] + shift, -p[w] + shift * 1.7)
 
 
 ## Alles bisher als Knoten; danach ist der Pinsel leer.
 func bake(solid: Material, light: Material, glow: Material) -> Node3D:
 	var out := Node3D.new()
 	if not _v.is_empty():
-		out.add_child(_mesh(_v, _nrm, _c, solid))
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh_of(_v, _nrm, _c, _uv, _k, _part)
+		mi.material_override = solid
+		mi.name = "solid"
+		out.add_child(mi)
 	if not _lv.is_empty():
 		var mi := _mesh(_lv, PackedVector3Array(), _lc, light)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.name = "light"
 		out.add_child(mi)
 	if not glows.is_empty() and glow:
 		var mm := MultiMesh.new()
@@ -358,14 +587,35 @@ func bake(solid: Material, light: Material, glow: Material) -> Node3D:
 		inst.multimesh = mm
 		inst.material_override = glow
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.name = "glow"
 		out.add_child(inst)
 	_v = PackedVector3Array()
 	_nrm = PackedVector3Array()
 	_c = PackedColorArray()
+	_uv = PackedVector2Array()
+	_k = PackedVector2Array()
+	_part = PackedFloat32Array()
 	_lv = PackedVector3Array()
 	_lc = PackedColorArray()
 	glows = []
 	return out
+
+
+const PART := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+
+
+static func mesh_of(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, uv: PackedVector2Array, k: PackedVector2Array, part: PackedFloat32Array) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = k
+	arr[Mesh.ARRAY_CUSTOM0] = part
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, PART)
+	return mesh
 
 
 static func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, m: Material) -> MeshInstance3D:

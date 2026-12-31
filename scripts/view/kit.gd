@@ -3,29 +3,15 @@ class_name Kit
 ## Bauten entstehen hier aus Ringen, Kisten und Kegeln.
 
 const TOON := preload("res://assets/shaders/toon.gdshader")
-const OUTLINE := preload("res://assets/shaders/outline.gdshader")
-
-static var _outlines := {}
 
 
-static func toon(color: Color, glow := 0.0, line := 0.014, rim := 0.25) -> ShaderMaterial:
+static func toon(color: Color, glow := 0.0, _line := 0.0, rim := 0.25) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = TOON
 	m.set_shader_parameter("color", color)
 	m.set_shader_parameter("glow", glow)
 	m.set_shader_parameter("rim_strength", rim)
-	if line > 0.0:
-		m.next_pass = outline(line)
 	return m
-
-
-static func outline(width: float) -> ShaderMaterial:
-	if not _outlines.has(width):
-		var m := ShaderMaterial.new()
-		m.shader = OUTLINE
-		m.set_shader_parameter("width", width)
-		_outlines[width] = m
-	return _outlines[width]
 
 
 ## Selbstleuchtend, durchscheinend (Spuren, Flammen, Markierungen).
@@ -62,6 +48,8 @@ static func joint(parent: Node3D, pos := Vector3.ZERO) -> Node3D:
 ## Körper aus Ringen: jeder Ring ist [Mitte: Vector3, Radius x, Radius z].
 ## Von unten nach oben angeben. Weiche Normalen, damit die Tuschelinie hält.
 static func loft(rings: Array, seg := 12) -> ArrayMesh:
+	if seg >= 8 and seg < 20 and WorldLook.fine:
+		seg *= 2
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
@@ -108,8 +96,9 @@ static func limb(length: float, top: float, bottom: float) -> ArrayMesh:
 
 static func ball(r: float, sy := 1.0) -> ArrayMesh:
 	var rings := []
-	for i in 9:
-		var a := -PI * 0.5 + PI * i / 8.0
+	var n := 16 if WorldLook.fine else 8
+	for i in n + 1:
+		var a := -PI * 0.5 + PI * i / n
 		rings.append([Vector3(0, sin(a) * r * sy, 0), maxf(cos(a) * r, 0.0), maxf(cos(a) * r, 0.0)])
 	return loft(rings, 14)
 

@@ -12,15 +12,37 @@ const NEAR := 3000.0
 const Backdrop := preload("res://scripts/world/backdrop_art.gd")
 const RoomArt := preload("res://scripts/world/room_art.gd")
 
-## Licht je Region: [Sonne, Stärke, Richtung (woher), Schattenfarbe, Nebel, Nebeldichte]
+## Licht je Region.
+##   sun: Farbe, power: Stärke, from: woher, sky: Himmel (siehe sky.gdshader),
+##   air: Farbe der Luft, fog: Dichte, far: Berge [unten, oben, Dunst, Höhe in m]
 const LIGHT := {
-	"roofs": [Color(1.0, 0.80, 0.66), 1.35, Vector3(-0.5, 0.75, -0.6), Color(0.62, 0.52, 0.72), Color(0.36, 0.16, 0.20), 0.006],
-	"masts": [Color(0.72, 0.86, 1.0), 1.25, Vector3(-0.4, 0.8, -0.6), Color(0.60, 0.74, 0.86), Color(0.20, 0.36, 0.44), 0.009],
-	"towers": [Color(1.0, 0.88, 0.66), 1.45, Vector3(-0.6, 0.6, -0.55), Color(0.72, 0.56, 0.60), Color(0.80, 0.48, 0.26), 0.005],
-	"pines": [Color(1.0, 0.96, 0.74), 1.4, Vector3(-0.45, 0.85, -0.4), Color(0.62, 0.78, 0.70), Color(0.32, 0.48, 0.36), 0.009],
-	"ruins": [Color(0.86, 0.72, 1.0), 1.3, Vector3(-0.3, 0.8, -0.6), Color(0.66, 0.52, 0.90), Color(0.20, 0.08, 0.32), 0.006],
+	"roofs": {"sun": Color(1.0, 0.74, 0.52), "power": 2.9, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.50, 0.34, 0.30), "fog": 0.0075, "ambient": 1.7,
+		"sky": {"zenith": Color(0.24, 0.27, 0.44), "horizon": Color(0.90, 0.54, 0.36), "below": Color(0.20, 0.11, 0.10), "cloud_lit": Color(1.0, 0.62, 0.42), "cloud_dark": Color(0.30, 0.24, 0.28), "cover": 0.62, "disc": Color(1.0, 0.70, 0.42, 1.0), "disc_size": 0.028, "stars": 0.25},
+		"far": [Color(0.20, 0.16, 0.13), Color(0.32, 0.24, 0.22), Color(0.60, 0.32, 0.25), 58.0], "lamps": Color(1.0, 0.45, 0.15, 1.0)},
+	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.1,
+		"sky": {"zenith": Color(0.28, 0.42, 0.56), "horizon": Color(0.76, 0.80, 0.80), "below": Color(0.22, 0.32, 0.36), "cloud_lit": Color(0.96, 0.93, 0.88), "cloud_dark": Color(0.40, 0.46, 0.52), "cover": 0.66, "disc": Color(1.0, 0.95, 0.85, 0.6), "disc_size": 0.022},
+		"far": [Color(0.24, 0.30, 0.22), Color(0.36, 0.37, 0.38), Color(0.66, 0.72, 0.75), 46.0]},
+	"towers": {"sun": Color(1.0, 0.86, 0.62), "power": 3.3, "from": Vector3(-0.55, 0.52, -0.5), "air": Color(0.80, 0.62, 0.42), "fog": 0.0055, "ambient": 1.0,
+		"sky": {"zenith": Color(0.12, 0.38, 0.78), "horizon": Color(0.86, 0.80, 0.68), "below": Color(0.55, 0.42, 0.28), "cloud_lit": Color(1.0, 0.92, 0.80), "cloud_dark": Color(0.62, 0.52, 0.50), "cover": 0.42, "disc": Color(1.0, 0.93, 0.78, 1.0), "disc_size": 0.026},
+		"far": [Color(0.72, 0.54, 0.34), Color(0.62, 0.42, 0.28), Color(0.88, 0.72, 0.54), 52.0]},
+	"pines": {"sun": Color(1.0, 0.93, 0.74), "power": 2.8, "from": Vector3(-0.5, 0.62, -0.42), "air": Color(0.56, 0.66, 0.58), "fog": 0.011, "ambient": 1.15,
+		"sky": {"zenith": Color(0.30, 0.50, 0.68), "horizon": Color(0.82, 0.87, 0.80), "below": Color(0.22, 0.28, 0.18), "cloud_lit": Color(1.0, 0.97, 0.90), "cloud_dark": Color(0.55, 0.60, 0.62), "cover": 0.52, "disc": Color(1.0, 0.97, 0.86, 1.0), "disc_size": 0.024},
+		"far": [Color(0.13, 0.22, 0.11), Color(0.30, 0.32, 0.29), Color(0.66, 0.75, 0.72), 74.0]},
+	"ruins": {"sun": Color(0.76, 0.66, 1.0), "power": 2.1, "from": Vector3(-0.4, 0.6, -0.55), "air": Color(0.22, 0.12, 0.36), "fog": 0.007, "ambient": 1.7,
+		"sky": {"zenith": Color(0.10, 0.06, 0.22), "horizon": Color(0.32, 0.15, 0.48), "below": Color(0.05, 0.02, 0.11), "cloud_lit": Color(0.62, 0.36, 0.86), "cloud_dark": Color(0.13, 0.07, 0.24), "cover": 0.40, "disc": Color(0.85, 0.80, 1.0, 1.0), "disc_size": 0.055, "stars": 1.0, "rift": 1.0},
+		"far": []},
+}
+## Der Boden je Region: Weg, daneben, Bewuchs (Alpha: wie viel), Pfützen.
+const GROUND := {
+	"roofs": [Surfaces.PAVING, Surfaces.DIRT, Color(0.27, 0.27, 0.13, 0.42), 0.75],
+	"masts": [Surfaces.PAVING, Surfaces.DIRT, Color(0.24, 0.30, 0.16, 0.45), 0.8],
+	"towers": [Surfaces.PAVING, Surfaces.SAND, Color(0.52, 0.45, 0.22, 0.16), 0.0],
+	"pines": [Surfaces.DIRT, Surfaces.DIRT, Color(0.22, 0.31, 0.10, 1.0), 0.35],
+	"ruins": [Surfaces.PAVING, Surfaces.ROCK, Color(0.34, 0.22, 0.52, 0.32), 0.0],
 }
 
+## Volle Pracht (PC), sonst sparsam (Handy).
+static var fine := true
 var solid: ShaderMaterial
 var light: ShaderMaterial
 var glow: ShaderMaterial
@@ -29,6 +51,10 @@ var water: ShaderMaterial
 
 var scenery: Scenery
 
+## Laub: Name der Karte -> Material.
+var leaf := {}
+var _sky_mat: ShaderMaterial
+var _ambient := 1.0
 var _env: Environment
 var _sun: DirectionalLight3D
 var _far: Node3D              # geht mit der Kamera mit
@@ -46,35 +72,81 @@ var _wide := 60.0             # m, wie weit der Boden zu den Seiten reicht
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	fine = not OS.has_feature("mobile")
+	if not fine:
+		SolidBrush.shard = 1.9
+		SolidBrush.deep_shards = false
+	Surfaces.ready()
 	solid = ShaderMaterial.new()
-	solid.shader = preload("res://assets/shaders/shape.gdshader")
+	solid.shader = preload("res://assets/shaders/shape_brush.gdshader")
 	light = ShaderMaterial.new()
 	light.shader = preload("res://assets/shaders/shape_light.gdshader")
 	glow = ShaderMaterial.new()
 	glow.shader = preload("res://assets/shaders/glow.gdshader")
 	water = ShaderMaterial.new()
 	water.shader = preload("res://assets/shaders/water.gdshader")
+	for n: String in ["leaves", "needles", "fern", "blades"]:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://assets/shaders/foliage.gdshader")
+		m.set_shader_parameter("card", load("res://assets/surfaces/%s.webp" % n))
+		leaf[n] = m
 	scenery = Scenery.new(self)
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = preload("res://assets/shaders/sky.gdshader")
+	_sky_mat.set_shader_parameter("grain_tex", load("res://assets/surfaces/grain.png"))
+	var sky := Sky.new()
+	sky.sky_material = _sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128 if fine else Sky.RADIANCE_SIZE_64
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	_env = Environment.new()
-	_env.background_mode = Environment.BG_COLOR
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color(0.4, 0.4, 0.5)
-	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	_env.sky = sky
+	_env.background_mode = Environment.BG_SKY
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	_env.tonemap_exposure = 1.15
+	_env.tonemap_white = 6.0
 	_env.fog_enabled = true
 	_env.fog_sky_affect = 0.0
+	_env.fog_aerial_perspective = 0.35
+	_env.fog_sun_scatter = 0.25
 	_env.glow_enabled = true
-	_env.glow_intensity = 0.45
-	_env.glow_bloom = 0.03
-	_env.glow_hdr_threshold = 1.0
+	_env.glow_intensity = 0.7
+	_env.glow_strength = 1.05
+	_env.glow_bloom = 0.04
+	_env.glow_hdr_threshold = 1.15
+	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN if not fine else Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	_env.adjustment_enabled = true
+	_env.adjustment_contrast = 1.10
+	_env.adjustment_saturation = 1.18
+	if fine:
+		_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+		_env.glow_intensity = 0.45
+		_env.ssao_enabled = true
+		_env.ssao_radius = 1.1
+		_env.ssao_intensity = 2.4
+		_env.ssao_power = 1.6
+		_env.ssil_enabled = true
+		_env.ssil_radius = 4.0
+		_env.ssil_intensity = 0.9
+		_env.volumetric_fog_enabled = true
+		_env.volumetric_fog_length = 70.0
+		_env.volumetric_fog_anisotropy = 0.55
+		_env.volumetric_fog_gi_inject = 0.0
+		_env.volumetric_fog_ambient_inject = 0.35
+		_env.volumetric_fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = _env
 	add_child(we)
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = true
-	_sun.shadow_blur = 0.7
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_sun.directional_shadow_max_distance = 42.0
+	_sun.shadow_blur = 1.2
+	_sun.light_angular_distance = 0.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if fine else DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun.directional_shadow_max_distance = 75.0 if fine else 38.0
+	_sun.directional_shadow_split_1 = 0.2
+	_sun.directional_shadow_blend_splits = fine
+	_sun.light_volumetric_fog_energy = 1.4
 	add_child(_sun)
 
 
@@ -86,16 +158,24 @@ func save(step: int) -> void:
 	_sun.shadow_enabled = step < 2
 
 
+## Uhr der Welt für alles, was zerbricht. Steht mit dem Spiel still.
+var clock := 0.0
+
+
 func _process(delta: float) -> void:
+	if not get_tree().paused:
+		clock = fmod(clock + delta, 100000.0)
+	RenderingServer.global_shader_parameter_set("clock", clock)
 	_dim(delta)
 	_see_through()
 	if _far == null or not is_instance_valid(View.cam):
 		return
 	var eye := View.cam.cam.global_position
-	_far.position = Vector3(eye.x, _far.position.y, eye.z * 0.5)
+	_far.position = Vector3(eye.x, _far.position.y, 0.0)
 	_far.scale.y = -1.0 if MapGen.upside != null else 1.0
 	# Zwei Stücke pro Bild, die nächsten zuerst.
 	var x := eye.x / S
+	_drift(delta, x)
 	for i in 2:
 		if _todo.is_empty():
 			return
@@ -117,6 +197,9 @@ var night := 0.0
 var _night_now := -1.0
 
 
+var hero_at := Vector3(0, -9999, 0)
+
+
 func _dim(delta: float) -> void:
 	var k := move_toward(maxf(_night_now, 0.0), night, delta * 1.2)
 	if k == _night_now:
@@ -125,6 +208,8 @@ func _dim(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("night", k)
 	_sun.light_energy = _sun_full * (1.0 - k * 0.97)
 	_env.fog_light_energy = 1.0 - k * 0.95
+	_env.ambient_light_energy = _ambient * (1.0 - k * 0.94)
+	_env.volumetric_fog_emission_energy = 1.0 - k
 
 
 func _see_through() -> void:
@@ -132,12 +217,14 @@ func _see_through() -> void:
 		return
 	var p := View.player
 	var at := Vector3(p.global_position.x, -p.global_position.y + 50.0, p.depth) * S
+	hero_at = at
 	solid.set_shader_parameter("hero", at)
+	for m: ShaderMaterial in leaf.values():
+		m.set_shader_parameter("hero", at)
 	for m: ShaderMaterial in terrain.values():
 		m.set_shader_parameter("hero", at)
 	var shapes := Sketch._mat(0)
 	shapes.set_shader_parameter("hero", at)
-	shapes.next_pass.set_shader_parameter("hero", at)
 
 
 ## Die Höhe des offenen Landes neben dem Weg: der Boden, der dem Anfang der
@@ -179,6 +266,9 @@ func build(stage: Node2D, art: RegionArt) -> void:
 	_theme = stage._theme
 	_warped = stage._warped
 	_layered = stage._layered
+	_scars.clear()
+	_scar_hot.clear()
+	clock = 0.0
 	_sky = String(_theme.get("skyline", "roofs"))
 	_todo.clear()
 	terrain.clear()
@@ -205,63 +295,197 @@ func build(stage: Node2D, art: RegionArt) -> void:
 
 
 func _weather() -> void:
-	var l: Array = LIGHT[_sky]
-	var day := StageData.prologue
-	_sun.light_color = l[0] if not _warped else Color(0.85, 0.6, 1.0)
-	_sun_full = l[1] * (0.62 if day else 1.0)
-	_sun.light_energy = _sun_full
 	night = 0.0
 	_night_now = -1.0
-	_sun.look_at_from_position(l[2], Vector3.ZERO)
-	var shade: Color = l[3]
+	_place = _sky
+	_mood_t = 1.0
+	_shine(_mood_of(_sky))
+	Sketch._mat(0).set_shader_parameter("lift", 0.10)
+	solid.set_shader_parameter("lift", 0.10)
+
+
+func _mood_of(sky: String) -> Dictionary:
+	var l: Dictionary = LIGHT[sky].duplicate(true)
+	if StageData.prologue:
+		# Das Dorf an seinem letzten guten Tag.
+		l = LIGHT["pines"].duplicate(true)
+		l.power = 3.0
+		l.fog = 0.004
 	if _warped:
-		shade = Color(0.52, 0.34, 0.72)
-	shade = shade.lightened(0.14)
-	solid.set_shader_parameter("shade", shade)
-	solid.set_shader_parameter("lift", 0.12)
-	Sketch._mat(0).set_shader_parameter("shade", shade.lerp(Color(0.6, 0.6, 0.7), 0.4))
-	_env.fog_light_color = l[4] if not _warped else Color(0.13, 0.03, 0.2)
-	if day:
-		_env.fog_light_color = Color(0.62, 0.74, 0.62)
-	_env.fog_density = l[5]
-	_env.background_color = _env.fog_light_color
-	var c: Color = Backdrop.SKY[_sky][3]
-	water.set_shader_parameter("color", Color(Color(0.13, 0.35, 0.43).lerp(c, 0.15), 0.9))
+		l = LIGHT["ruins"].duplicate(true)
+		l.air = Color(0.26, 0.09, 0.36)
+	elif not StageData.prologue:
+		match StoryData.act(GameState.stage):
+			2:
+				l.sky.zenith = (l.sky.zenith as Color).lerp(Color(0.26, 0.14, 0.16), 0.35)
+				l.sun = (l.sun as Color).lerp(Color(1.0, 0.66, 0.55), 0.25)
+				l.power *= 0.92
+			3:
+				l.sky.zenith = (l.sky.zenith as Color).lerp(Color(0.18, 0.26, 0.5), 0.35)
+				l.sun = (l.sun as Color).lerp(Color(0.8, 0.88, 1.0), 0.25)
+	return l
 
 
-## Schattenseite der Figuren: heller als die Landschaft, damit man sie sieht.
+const SKY_KEYS := ["zenith", "horizon", "below", "cloud_lit", "cloud_dark", "cover", "disc", "disc_size", "stars", "rift"]
+
+
+func _shine(l: Dictionary) -> void:
+	mood = l
+	_sun.light_color = l.sun
+	_sun_full = l.power
+	_sun.light_energy = _sun_full * (1.0 - maxf(_night_now, 0.0) * 0.97)
+	_sun.look_at_from_position(l.from, Vector3.ZERO)
+	for k: String in SKY_KEYS:
+		_sky_mat.set_shader_parameter(k, l.sky.get(k, 0.0))
+	_sky_mat.set_shader_parameter("sun_dir", l.from)
+	_ambient = l.ambient
+	_env.ambient_light_energy = _ambient * (1.0 - maxf(_night_now, 0.0) * 0.94)
+	_env.fog_light_color = l.air
+	_env.fog_density = l.fog
+	if fine:
+		_env.volumetric_fog_density = float(l.fog) * 1.5
+		_env.volumetric_fog_albedo = (l.air as Color).lightened(0.35)
+	water.set_shader_parameter("color", Color(0.10, 0.22, 0.26).lerp(l.sky.zenith, 0.3))
+	water.set_shader_parameter("crest", (l.sky.horizon as Color).lightened(0.3))
+
+
+## Karten führen durch mehrere Gegenden: das Licht geht mit.
+var _place := ""
+var _mood_t := 1.0
+var _mood_a := {}
+var _mood_b := {}
+var _look_t := 0.0
+
+
+func _drift(delta: float, x: float) -> void:
+	_look_t -= delta
+	if _look_t <= 0.0 and is_instance_valid(_stage) and _art:
+		_look_t = 0.5
+		var r := _region(x)
+		if r != _place and LIGHT.has(r):
+			_place = r
+			_mood_a = mood
+			_mood_b = _mood_of(r)
+			_mood_t = 0.0
+	if _mood_t >= 1.0:
+		return
+	_mood_t = minf(1.0, _mood_t + delta / 2.5)
+	_shine(_between(_mood_a, _mood_b, smoothstep(0.0, 1.0, _mood_t)))
+	if _mood_t >= 1.0:
+		mood = _mood_b
+		_paint_far()
+
+
+static func _between(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for q: String in b:
+		var v: Variant = b[q]
+		var u: Variant = a.get(q)
+		if v is Dictionary:
+			var w: Dictionary = (u as Dictionary).duplicate()
+			for e: String in w:
+				if not v.has(e):
+					v[e] = Color(w[e], 0.0) if w[e] is Color else 0.0
+			out[q] = _between(w, v, k)
+		elif v is Color or v is float or v is Vector3:
+			out[q] = lerp(u, v, k) if u != null else v
+		else:
+			out[q] = v
+	return out
+
+
+## Das Licht dieser Stage (LIGHT, je nach Akt verändert).
+var mood := {}
+
+
+## Schattenseite der Figuren: ein Hauch Eigenlicht, damit man sie sieht.
 func figure_shade() -> Color:
-	return _shade().lerp(Color(0.62, 0.62, 0.78), 0.45)
-
-
-func _shade() -> Color:
-	return solid.get_shader_parameter("shade")
+	return Color(0.62, 0.62, 0.72)
 
 
 func _ground_mat(theme: Dictionary, boards := false) -> ShaderMaterial:
-	var key := [theme.ground, theme.edge, boards]
+	var sky := String(theme.skyline)
+	var key := [theme.ground, theme.edge, boards, sky]
 	if not terrain.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://assets/shaders/terrain.gdshader")
+		var how: Array = GROUND.get(sky, GROUND.roofs)
 		var g: Color = theme.ground
 		var e: Color = theme.edge
 		if StageData.prologue:
-			g = Color(0.13, 0.22, 0.10)
-			e = Color(0.34, 0.33, 0.22)
-		m.set_shader_parameter("ground", g.lightened(0.10))
-		m.set_shader_parameter("edge", e if not boards else Color(0.50, 0.40, 0.32))
-		m.set_shader_parameter("shade", _shade())
+			how = GROUND.pines
+			g = Color(0.24, 0.19, 0.12)
+			e = Color(0.50, 0.42, 0.30)
+		# Naturtöne: etwas grauer und heller als im gemalten Spiel.
+		var tame := func(c: Color, v: float) -> Color:
+			var k := c.get_luminance()
+			c = c.lerp(Color(k, k * 0.97, k * 0.9), 0.35)
+			return c * (v / maxf(c.v, 0.05)) if c.v < v else c
+		m.set_shader_parameter("ground", tame.call(g, 0.34 if sky != "towers" else 0.70))
+		m.set_shader_parameter("edge", tame.call(e, 0.55 if sky != "towers" else 0.78) if not boards else Color(0.52, 0.41, 0.31))
 		m.set_shader_parameter("path", HALF * S)
-		m.set_shader_parameter("paved", 0.0 if String(theme.skyline) == "pines" else 1.0)
-		m.set_shader_parameter("boards", 1.0 if boards else 0.0)
-		if String(theme.skyline) == "ruins" or _warped:
-			m.set_shader_parameter("spark", Color(0.42, 0.18, 0.75))
+		m.set_shader_parameter("way", Surfaces.PLANKS if boards else how[0])
+		m.set_shader_parameter("side", how[1])
+		m.set_shader_parameter("green", how[2] if not boards else Color(0.2, 0.25, 0.1, 0.08))
+		m.set_shader_parameter("wet", how[3])
+		if sky == "ruins" or _warped:
+			m.set_shader_parameter("spark", Color(0.62, 0.25, 0.95))
+		_scar_up(m)
 		terrain[key] = m
 	return terrain[key]
 
 
 # ---------------------------------------------------------------------------
-# Himmel und Ferne
+# Narben im Boden
+# ---------------------------------------------------------------------------
+
+const SCARS := 24
+var _scars: Array[Vector4] = []
+var _scar_hot: Array[Vector4] = []
+var _scar_i := 0
+
+
+## Ein Krater mit Rissen: Ort in m, Radius, Farbe der Glut.
+func scar(at: Vector3, r: float, c: Color) -> void:
+	# Dicht daneben gibt es schon einen: der wächst.
+	for i in _scars.size():
+		var o := _scars[i]
+		if Vector3(o.x, o.y, o.z).distance_to(at) < maxf(o.w, r) * 0.45:
+			o.w = minf(maxf(o.w, r) * 1.08, 5.0)
+			_scars[i] = o
+			_scar_hot[i] = Vector4(c.r, c.g, c.b, clock)
+			_scars_up()
+			return
+	var v := Vector4(at.x, at.y, at.z, r)
+	var h := Vector4(c.r, c.g, c.b, clock)
+	if _scars.size() < (SCARS if fine else 8):
+		_scars.append(v)
+		_scar_hot.append(h)
+	else:
+		_scar_i = (_scar_i + 1) % _scars.size()
+		_scars[_scar_i] = v
+		_scar_hot[_scar_i] = h
+	_scars_up()
+
+
+func _scars_up() -> void:
+	for m: ShaderMaterial in terrain.values():
+		_scar_up(m)
+
+
+func _scar_up(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("scars", _scars.size())
+	if not _scars.is_empty():
+		var a := PackedVector4Array(_scars)
+		var b := PackedVector4Array(_scar_hot)
+		a.resize(SCARS)
+		b.resize(SCARS)
+		m.set_shader_parameter("scar", a)
+		m.set_shader_parameter("scar_hot", b)
+
+
+# ---------------------------------------------------------------------------
+# Ferne
 # ---------------------------------------------------------------------------
 
 func _paint_far() -> void:
@@ -270,105 +494,79 @@ func _paint_far() -> void:
 	_far = Node3D.new()
 	add_child(_far)
 	_far.position.y = -float(MapGen.current.get("start", Vector2.ZERO).y) * S
-	var b := MeshBrush.new()
-	var size := Vector2(5200, 1100)
-	Backdrop.draw_sky(b, _sky, size, 900.0, _warped, StageData.prologue)
-	b.tone(_tone.bind(true))
-	_dome(b, size)
-	var defs: Array = Backdrop.LAYERS[_sky]
-	for i in defs.size():
-		var m := MeshBrush.new()
-		Backdrop.draw_layer(m, String(defs[i][0]))
-		m.tone(_tone.bind(false))
-		_ring(m, lerpf(170.0, 78.0, i / maxf(1.0, defs.size() - 1.0)), i)
-
-
-func _tone(c: Color, sky: bool) -> Color:
-	if StageData.prologue:
-		return c if sky else Color(c.lerp(Color(0.72, 0.84, 0.7), 0.34).lightened(0.05), c.a)
-	if _warped:
-		var v := c.get_luminance()
-		if sky:
-			return Color(v * 0.42, v * 0.1, v * 0.55, c.a) if v < 0.75 else c
-		return Color(0.1 + v * 0.75, 0.03 + v * 0.34, 0.17 + v * 0.95, c.a)
-	match StoryData.act(GameState.stage):
-		2:
-			return Color(c.lerp(Color(c.get_luminance(), c.get_luminance() * 0.72, c.get_luminance() * 0.72), 0.4).darkened(0.14), c.a)
-		3:
-			return Color(c.lerp(Color(0.62, 0.72, 0.95), 0.14).lightened(0.05), c.a)
-	return c
-
-
-func _far_mat(prio: int) -> ShaderMaterial:
+	if (mood.far as Array).is_empty():
+		return
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://assets/shaders/far.gdshader")
-	m.render_priority = prio
-	return m
-
-
-## Der Himmel einmal rundherum; der Mond steht vorn über dem Weg.
-func _dome(b: MeshBrush, size: Vector2) -> void:
-	var v := PackedVector3Array()
-	var c := PackedColorArray()
-	var put := func(p: Vector2, col: Color) -> void:
-		var a := (p.x / size.x - 0.75) * TAU + PI * 0.5
-		var up := (900.0 - p.y) / 900.0 * 1.35
-		var flat := cos(clampf(up, -1.5, 1.5))
-		v.append(Vector3(sin(a) * flat, sin(up), -cos(a) * flat) * 210.0)
-		c.append(col)
-	_split(b, 130.0, put)
-	_far.add_child(_plain(v, c, _far_mat(-40)))
-
-
-## Eine Schicht der Kulisse als Ring um die Kamera.
-func _ring(b: MeshBrush, r: float, i: int) -> void:
-	var v := PackedVector3Array()
-	var c := PackedColorArray()
-	var turns := 2
-	var k := TAU / (Backdrop.PERIOD * turns)
-	var up := r * k
-	for t in turns:
-		var put := func(p: Vector2, col: Color) -> void:
-			var a := (p.x + t * Backdrop.PERIOD) * k + i * 0.9
-			var y := minf(p.y, Backdrop.GROUND + 420.0)
-			v.append(Vector3(sin(a) * r, (Backdrop.GROUND - y) * up, -cos(a) * r))
-			c.append(col)
-		_split(b, 160.0, put)
-	_far.add_child(_plain(v, c, _far_mat(-30 + i)))
-
-
-## Dreiecke eines Pinsels, breite in Streifen geteilt, damit sie sich biegen.
-func _split(b: MeshBrush, most: float, put: Callable) -> void:
-	for i in range(0, b._idx.size(), 3):
-		var q := [b._idx[i], b._idx[i + 1], b._idx[i + 2]]
-		_cut([b._pts[q[0]], b._pts[q[1]], b._pts[q[2]]], [b._cols[q[0]], b._cols[q[1]], b._cols[q[2]]], most, put, 0)
-
-
-func _cut(p: Array, c: Array, most: float, put: Callable, depth: int) -> void:
-	var lo := minf(p[0].x, minf(p[1].x, p[2].x))
-	var hi := maxf(p[0].x, maxf(p[1].x, p[2].x))
-	if hi - lo <= most or depth > 6:
-		for i in 3:
-			put.call(p[i], c[i])
-		return
-	# Längste Kante (in x) halbieren.
-	var e := 0
-	for i in 3:
-		if absf(p[i].x - p[(i + 1) % 3].x) > absf(p[e].x - p[(e + 1) % 3].x):
-			e = i
-	var f := (e + 1) % 3
-	var g := (e + 2) % 3
-	var m: Vector2 = (p[e] + p[f]) * 0.5
-	var mc: Color = (c[e] as Color).lerp(c[f], 0.5)
-	_cut([p[e], m, p[g]], [c[e], mc, c[g]], most, put, depth + 1)
-	_cut([m, p[f], p[g]], [mc, c[f], c[g]], most, put, depth + 1)
-
-
-func _plain(v: PackedVector3Array, c: PackedColorArray, m: Material) -> MeshInstance3D:
-	var mi := SolidBrush._mesh(v, PackedVector3Array(), c, m)
+	m.set_shader_parameter("low", mood.far[0])
+	m.set_shader_parameter("high", mood.far[1])
+	m.set_shader_parameter("haze", mood.far[2])
+	m.set_shader_parameter("thick", 0.62 if _place != "towers" else 0.5)
+	if mood.has("lamps") and not StageData.prologue:
+		m.set_shader_parameter("lamps", mood.lamps)
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mountains(float(mood.far[3]), _place == "masts" and not StageData.prologue)
+	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 500.0
-	return mi
+	_far.add_child(mi)
+	if _place == "masts":
+		# Das Meer bis zum Horizont.
+		var ring := PlaneMesh.new()
+		ring.size = Vector2(1000, 420)
+		for s: float in [-1.0, 1.0]:
+			var w := MeshInstance3D.new()
+			w.mesh = ring
+			w.material_override = water
+			w.position = Vector3(0, -2.05, s * 272.0)
+			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_far.add_child(w)
+
+
+## Ein Ring aus Bergen von 75 bis 560 m; quer zum Weg stehen sie näher.
+func _mountains(high: float, sea: bool) -> ArrayMesh:
+	var no := FastNoiseLite.new()
+	no.seed = hash(_place) % 1000
+	no.frequency = 0.0085
+	no.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	no.fractal_octaves = 6 if fine else 4
+	var bumps := FastNoiseLite.new()
+	bumps.seed = 7
+	bumps.frequency = 0.03
+	var na := 260 if fine else 130
+	var nr := 26 if fine else 15
+	var v := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for k in nr:
+		var q := k / float(nr - 1)
+		var r := 75.0 * pow(7.4, q)
+		for i in na:
+			var a := TAU * i / na
+			var x := sin(a) * r
+			var z := cos(a) * r
+			var side := absf(cos(a))
+			var rise := smoothstep(lerpf(260.0, 84.0, side), lerpf(470.0, 300.0, side), r)
+			var y := (no.get_noise_2d(x, z) * 0.5 + 0.62) * high * rise * (0.55 + 0.75 * (bumps.get_noise_2d(x * 0.12, z * 0.12) * 0.5 + 0.5))
+			y += bumps.get_noise_2d(x, z) * 2.2 * smoothstep(75.0, 120.0, r) - 1.2
+			if sea:
+				y = y * 1.5 - 14.0
+			if _place == "towers":
+				# Tafelberge
+				y = lerpf(y, floorf(y / 9.0) * 9.0 + smoothstep(0.55, 1.0, fposmod(y / 9.0, 1.0)) * 9.0, 0.85)
+			v.append(Vector3(x, y, z))
+	for k in nr - 1:
+		for i in na:
+			var a := k * na + i
+			var b := k * na + (i + 1) % na
+			idx.append_array(PackedInt32Array([a, b, a + na, b, b + na, a + na]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p in v:
+		st.add_vertex(p)
+	for i in idx:
+		st.add_index(i)
+	st.generate_normals()
+	return st.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -536,64 +734,102 @@ func _sheet(a: float, e: float, y: float, half: float, m: Material) -> void:
 
 
 static var _tuft: ArrayMesh
+static var _pebble: ArrayMesh
 
 
 func _grass_side(a: float, e: float, y: float, s: float, theme: Dictionary) -> void:
 	_grass(a, e, y, 14.0, String(theme.skyline), theme, s)
 
 
-## Halme, Kristalle: viele kleine Büschel, am Weg weniger.
+## Drei gekreuzte Karten mit Halmen.
+static func _make_tuft() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 3:
+		var r := k * PI / 3.0 + 0.3
+		var d := Vector3(cos(r), 0, sin(r)) * 0.36
+		var lean := Vector3(-d.z, 0, d.x) * 0.25
+		for q: Array in [[-1, 0], [1, 1], [1, 0], [-1, 0], [-1, 1], [1, 1]]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(q[0] * 0.5 + 0.5, 1.0 - q[1]))
+			st.set_color(Color(1, 1, 1, q[1]))
+			st.add_vertex(d * q[0] + (Vector3(0, 0.52, 0) + lean) * q[1])
+	_tuft = st.commit()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var b := SolidBrush.new()
+	b.kind = Surfaces.ROCK
+	var rings := []
+	for r: Array in [[-0.5, 0.6], [-0.1, 1.0], [0.4, 0.8], [0.72, 0.36]]:
+		rings.append([Vector3(rng.randf() * 0.2, r[0], 0), r[1], r[1] * 0.85])
+	b.body(Kit.loft(rings, 7).get_faces(), Color.WHITE, Transform3D.IDENTITY, 0.0)
+	var made := b.bake(null, null, null)
+	_pebble = (made.get_child(0) as MeshInstance3D).mesh
+	made.free()
+
+
+## Bewuchs und Steinchen: viele kleine Büschel, am Weg weniger.
 func _grass(a: float, e: float, y: float, half: float, sky: String, theme: Dictionary, only := 0.0) -> void:
-	if sky == "masts":
+	if sky == "masts" and not StageData.prologue:
 		return
 	if _tuft == null:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for k in 5:
-			var r := k * 1.3
-			var d := Vector3(cos(r), 0, sin(r))
-			var side := Vector3(-d.z, 0, d.x) * 0.035
-			for v: Vector3 in [d * 0.06 - side, d * 0.06 + side, d * 0.16 + Vector3(0, 0.28 + 0.05 * (k % 3), 0)]:
-				st.set_normal(Vector3.UP)
-				st.set_color(Color.WHITE)
-				st.add_vertex(v)
-		_tuft = st.commit()
-	var col := Color(0.4, 0.62, 0.28)
-	var per := 9.0
+		_make_tuft()
+	var col := Color(0.42, 0.52, 0.22)
+	var per := 34.0
+	var tall := 1.25 if sky == "pines" or StageData.prologue else 0.85
 	match sky:
 		"ruins":
-			col = Color(0.72, 0.5, 1.0)
-			per = 1.2
+			col = Color(0.52, 0.34, 0.80)
+			per = 3.0
 		"roofs":
-			col = Color(theme.edge).lightened(0.12)
-			per = 2.4
+			col = Color(0.46, 0.44, 0.24)
+			per = 20.0
 		"towers":
-			col = Color(0.78, 0.62, 0.36)
-			per = 1.6
+			col = Color(0.70, 0.60, 0.34)
+			per = 5.0
 	if _warped:
-		col = Color(theme.edge)
+		col = Color(0.42, 0.26, 0.62)
+	if StageData.prologue:
+		col = Color(0.42, 0.54, 0.20)
+		per = 34.0
+	if not fine:
+		per *= 0.35
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(a * 91.0) + int(y * 7.0)
-	var wide := minf(half, 16.0)
-	var n := int((e - a) * per)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = _tuft
-	mm.instance_count = n
-	for i in n:
+	var wide := minf(half, 17.0)
+	var place := func(k: float) -> Vector3:
 		var z := rng.randf_range(-wide, wide)
 		if only != 0.0:
 			z = only * rng.randf_range((HALF + 75.0) * S, wide)
-		elif absf(z) < HALF * S * 0.9 and rng.randf() < 0.65:
+		elif absf(z) < HALF * S * 0.92 and rng.randf() < k:
 			z = signf(z) * rng.randf_range(HALF * S * 0.95, wide)
-		var s := rng.randf_range(0.6, 1.5)
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.2), s)), Vector3(rng.randf_range(a, e), y, z)))
-		mm.set_instance_color(i, col.darkened(rng.randf() * 0.4))
+		return Vector3(rng.randf_range(a, e), y, z)
+	_sprinkle(_tuft, leaf.blades, int((e - a) * per), func() -> Array:
+		var s := rng.randf_range(0.35, 1.0) * tall
+		return [Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.6, 1.25), s)), place.call(0.86)), Color(col.darkened(rng.randf() * 0.35), 1.0)])
+	var stone: Color = Color(theme.edge).lerp(Color(0.42, 0.41, 0.40), 0.5)
+	_sprinkle(_pebble, solid, int((e - a) * (5.0 if fine else 1.5)), func() -> Array:
+		var s := 0.03 + 0.16 * pow(rng.randf(), 5.0)
+		return [Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 0.7, s * rng.randf_range(0.7, 1.3))), place.call(0.5)), Color(stone.darkened(rng.randf() * 0.4), 1.0)])
+
+
+func _sprinkle(mesh: Mesh, m: Material, n: int, one: Callable) -> void:
+	if n <= 0:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = n
+	for i in n:
+		var q: Array = one.call()
+		mm.set_instance_transform(i, q[0])
+		mm.set_instance_color(i, q[1])
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
-	inst.material_override = solid
+	inst.material_override = m
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.visibility_range_end = 46.0 if fine else 26.0
 	_land.add_child(inst)
 
 
@@ -696,13 +932,13 @@ func _sides(b: SolidBrush, idx: int, x0: float, x1: float) -> void:
 				_row("fort", 7, x0, x1, side, HALF + 720.0, 460.0, 170.0, rng)
 				_row("fort", 7, x0, x1, side, HALF + 1200.0, 480.0, 260.0, rng)
 			"pines":
-				_edge(["fern", "boulder", "lantern_moss", "fern", "boulder", "fern"], x0, x1, side, rng, 230.0)
-				for k in 13:
+				_edge(["fern", "boulder", "lantern_moss", "fern", "shrub", "fern"], x0, x1, side, rng, 150.0)
+				for k in (16 if fine else 9):
 					var x := rng.randf_range(x0, x1)
 					var y := _free(x, 20.0)
 					if is_finite(y):
 						var far := rng.randf()
-						tree(b, Vector3(x, y, side * (HALF + 95.0 + far * far * 1500.0)), rng.randf_range(0.8, 1.5), rng)
+						scenery.put(_land, "tree", rng.randi() % 9, Vector3(x, -y, side * (HALF + 105.0 + far * far * 1700.0)) * S, rng.randf() * TAU, rng.randf_range(0.85, 1.5))
 				if (idx + int(side > 0.0) * 2) % 4 == 0:
 					var x := rng.randf_range(x0 + 160.0, x1 - 160.0)
 					var y := _free(x, 180.0)
@@ -829,49 +1065,6 @@ func roof(b: SolidBrush, lo: Vector3, hi: Vector3, c: Color) -> void:
 					b._t(p[0], p[1 + s], p[2 - s], gc, gc, gc)
 					b._t(p[0], p[2 + s], p[3 - s], gc, gc, gc)
 	b.block(Vector3(lo.x - 6.0, hi.y - 5.0, mid - 7.0) * S, Vector3(hi.x + 6.0, hi.y + 7.0, mid + 7.0) * S, c.lightened(0.3), c.lightened(0.2))
-
-
-static var _cone: PackedVector3Array
-static var _blob: PackedVector3Array
-
-
-static func _faces(m: PrimitiveMesh) -> PackedVector3Array:
-	return m.get_faces()
-
-
-## Ein Waldriese: Stamm und mehrere Kronenschichten.
-func tree(b: SolidBrush, at: Vector3, k: float, rng: RandomNumberGenerator) -> void:
-	if _cone.is_empty():
-		var c := CylinderMesh.new()
-		c.top_radius = 0.0
-		c.bottom_radius = 1.0
-		c.height = 1.0
-		c.radial_segments = 9
-		c.rings = 1
-		_cone = c.get_faces()
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 2.0
-		s.radial_segments = 9
-		s.rings = 4
-		_blob = s.get_faces()
-	var foot := Vector3(at.x * S, -at.y * S, at.z * S)
-	var bark := _art._void(Color(0.30, 0.22, 0.16))
-	var h := rng.randf_range(7.0, 11.0) * k
-	b.at = Transform3D.IDENTITY
-	b.body(_cone, bark, Transform3D(Basis.from_scale(Vector3(0.42 * k, h * 1.05, 0.42 * k)), foot + Vector3(0, h * 0.52, 0)))
-	var leaf := _art._void(Color(0.17, 0.36, 0.20).lerp(Color(0.38, 0.52, 0.22), rng.randf() * 0.7))
-	if rng.randf() < 0.6:
-		for i in 4:
-			var r := (2.5 - i * 0.48) * k
-			var y := h * (0.36 + i * 0.17)
-			b.body(_cone, leaf.lightened(i * 0.05), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, 2.7 * k, r)), foot + Vector3(0, y + 1.1 * k, 0)), 0.25)
-	else:
-		for i in 5:
-			var a := rng.randf() * TAU
-			var r := rng.randf_range(1.1, 1.9) * k
-			var off := Vector3(cos(a), 0, sin(a)) * (0.9 * k if i > 0 else 0.0)
-			b.body(_blob, leaf.lightened(rng.randf() * 0.12), Transform3D(Basis.from_scale(Vector3(r, r * 0.75, r)), foot + off + Vector3(0, h * rng.randf_range(0.6, 0.95), 0)), 0.22)
 
 
 ## Ein Schiff vor Anker neben dem Steg.

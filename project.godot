@@ -88,3 +88,15 @@ night={
 "type": "float",
 "value": 0.0
 }
+clock={
+"type": "float",
+"value": 0.0
+}
+surf={
+"type": "sampler2DArray",
+"value": ""
+}
+grain={
+"type": "sampler2D",
+"value": ""
+}

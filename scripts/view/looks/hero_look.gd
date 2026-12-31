@@ -120,6 +120,7 @@ func _clothes() -> void:
 		b.queue_free()
 	_bands.clear()
 	_halo_rings.clear()
+	hair = l.hair
 	if fresh("hero" + k):
 		_sew(l)
 	wear()

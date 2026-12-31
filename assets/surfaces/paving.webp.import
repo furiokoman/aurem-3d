@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bqisg8nj1fpvu"
+path="res://.godot/imported/paving.webp-f5e9476e116e129500fdc11511cc1014.image"
+
+[deps]
+
+source_file="res://assets/surfaces/paving.webp"
+dest_files=["res://.godot/imported/paving.webp-f5e9476e116e129500fdc11511cc1014.image"]
+
+[params]
+

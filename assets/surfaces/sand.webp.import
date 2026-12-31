@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bm07xse2xy01q"
+path="res://.godot/imported/sand.webp-462d69199c3f1610f2211c835c9bdea3.image"
+
+[deps]
+
+source_file="res://assets/surfaces/sand.webp"
+dest_files=["res://.godot/imported/sand.webp-462d69199c3f1610f2211c835c9bdea3.image"]
+
+[params]
+
