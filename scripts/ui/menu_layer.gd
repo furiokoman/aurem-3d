@@ -611,6 +611,10 @@ func _press(id: String) -> void:
 			open(_coop_from)
 		"coop_leave":
 			coop_leave_pressed.emit()
+		_ when id.begins_with("coop_str_"):
+			CoopData.choose(id.trim_prefix("coop_str_"))
+			if is_instance_valid(Net.coop):
+				Net.coop.send_strength()
 		_:
 			if id.begins_with("act_"):
 				_chronicle.act = int(id.trim_prefix("act_"))
@@ -1128,6 +1132,7 @@ func _draw_coop(vp: Vector2) -> void:
 		elif _shared_t > 0.0:
 			_text(Vector2(vp.x * 0.5, 284), Share.done_note(), 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
+		_draw_coop_strength(Vector2(vp.x * 0.5, 328.0))
 		var go_label := "Weiter spielen" if _coop_from == "pause" else "Spiel starten"
 		# In the middle of a run the app can also join the room of a copied
 		# link from here (before it: "Join").
@@ -1147,6 +1152,27 @@ func _draw_coop(vp: Vector2) -> void:
 		if Net.state == Net.State.ERROR:
 			_button("coop_retry", Rect2(x0, by, bw, 54), "Nochmal", Color(0.4, 1.0, 0.6))
 		_button("coop_back", Rect2(x0 + bw + 12.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
+
+
+## How much stronger the enemies get with the number of players: the host
+## chooses, the others see it.
+func _draw_coop_strength(at: Vector2) -> void:
+	var now := CoopData.current()
+	var n := Net.player_count()
+	if Net.is_guest():
+		_text(at + Vector2(0, 22), Lang.t("Gegnerstärke nach Spielerzahl: %s") % Lang.t(CoopData.LEVELS[now].name), 18, CoopData.LEVELS[now].color, 3)
+	else:
+		_fit_text(at + Vector2(-390, 22), "Gegnerstärke nach Spielerzahl:", 18, 280.0, Color.WHITE)
+		var x := at.x - 100.0
+		for id: String in CoopData.LEVELS:
+			var c: Color = CoopData.LEVELS[id].color
+			var r := Rect2(x, at.y, 115, 32)
+			_button("coop_str_" + id, r, CoopData.LEVELS[id].name, c if id == now else Color(0.45, 0.48, 0.58))
+			if id == now:
+				_canvas.draw_rect(r.grow(3.0), c, false, 2.0)
+			x += 123.0
+	_text(at + Vector2(0, 52), Lang.t("Bei %d Spielern: Gegner haben %d %% Leben und machen %d %% Schaden.") % [n,
+		roundi(CoopData.factor("hp", n) * 100.0), roundi(CoopData.factor("damage", n) * 100.0)], 14, Color(0.85, 0.88, 1.0), 3)
 
 
 ## Saved error reports, one at a time, newest first.

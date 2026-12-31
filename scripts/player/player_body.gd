@@ -37,9 +37,10 @@ var puppet_path_lvl := 0
 var puppet_floor := true
 var puppet_name := ""
 var net_owner := 0   # puppet: player number it mirrors
-## Hair per player number (1 = host) so up to 8 players are told apart.
+## Hair per player number (1 = host) so up to 12 players are told apart.
 const PLAYER_HAIR := [Color(0.62, 0.36, 0.22), Color(0.35, 0.75, 1.0), Color(0.5, 0.95, 0.4),
-	Color(0.95, 0.4, 0.8), Color(0.75, 0.55, 1.0), Color(0.95, 0.95, 0.95), Color(1.0, 0.35, 0.3), Color(0.3, 0.95, 0.9)]
+	Color(0.95, 0.4, 0.8), Color(0.75, 0.55, 1.0), Color(0.95, 0.95, 0.95), Color(1.0, 0.35, 0.3), Color(0.3, 0.95, 0.9),
+	Color(1.0, 0.9, 0.25), Color(1.0, 0.6, 0.15), Color(0.25, 0.35, 1.0), Color(0.2, 0.2, 0.24)]
 var _net_target := Vector2.ZERO
 var _net_vel := Vector2.ZERO
 var _net_depth := 0.0

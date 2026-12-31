@@ -187,7 +187,12 @@ func _exit_tree() -> void:
 
 
 func damage() -> int:
-	return int(round(data.damage * level_mult * _dmg_k))
+	return int(round(data.damage * level_mult * _dmg_k * CoopData.val("damage")))
+
+
+func _scale_hp(by: float) -> void:
+	super._scale_hp(by)
+	_total_hp *= by   # the bars that are still to come
 
 
 func _bar_val(key: String, fallback: Variant) -> Variant:

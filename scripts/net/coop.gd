@@ -1,5 +1,5 @@
 extends Node
-## Online co-op sync (up to 8 players), one per stage scene (main.gd adds it).
+## Online co-op sync (up to 12 players), one per stage scene (main.gd adds it).
 ##
 ## Who simulates what:
 ##   * every player simulates their OWN character and sends its state
@@ -14,6 +14,8 @@ extends Node
 ##   * skill visuals of the partner -> "fx" (drawn only, no damage).
 ##   * something on the map was hit -> "obj": everyone runs its effect, only
 ##     the host's hurts enemies (world/objects/map_object.gd).
+##   * how much the number of players counts for the enemies -> "cset"
+##     (CoopData, also in "hello" and "welcome").
 ##   * arena walls / banners / boss warning -> "arena", "wave", "bwarn".
 ## Each player keeps their own progress (level, tree, mastery).
 
@@ -43,6 +45,7 @@ var _send_snap := 0.0
 var _enemies := {}       # guest: net_id -> puppet Enemy
 var _projectiles := {}   # guest: net_id -> puppet projectile
 var _welcomed := false
+var _party_k := -1.0        # HP factor the enemies have got
 var _was_guest := false   # this stage is run by someone else
 
 
@@ -81,7 +84,7 @@ func all_remotes_dead() -> bool:
 
 
 func _hello() -> void:
-	Net.send({"t": "hello", "df": DifficultyData.current(), "stage": GameState.stage, "x": main.player.global_position.x})
+	Net.send({"t": "hello", "df": DifficultyData.current(), "cs": CoopData.current(), "stage": GameState.stage, "x": main.player.global_position.x})
 
 
 func _on_partner_changed(present: bool) -> void:
@@ -121,6 +124,7 @@ func _on_peer_left(id: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_fit_enemies()
 	if not Net.is_coop() or Versus.open:
 		return
 	_was_guest = Net.is_guest()
@@ -205,13 +209,17 @@ func _on_message(m: Dictionary) -> void:
 			remote_clones.erase(key)
 		"hello":
 			if Net.is_host():
-				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage, "df": DifficultyData.current(),
+				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage, "df": DifficultyData.current(), "cs": CoopData.current(),
 					"x": main.player.global_position.x, "y": main.player.global_position.y, "z": main.player.depth,
 					"arena": main.director.net_arena(), "run": main.director.net_run()})
 			else:
 				_host_difficulty(m)
-				if not _welcomed:
+				# Only to the host: twelve who all load at once would keep
+				# answering each other.
+				if not _welcomed and int(m.get("von", 0)) == Net.host_id:
 					_hello()
+		"cset":
+			_host_difficulty(m)
 		"welcome":
 			_welcomed = true
 			if Net.is_guest():
@@ -345,6 +353,30 @@ func _on_message(m: Dictionary) -> void:
 func _host_difficulty(m: Dictionary) -> void:
 	if int(m.get("von", 0)) == Net.host_id:
 		DifficultyData.room = String(m.get("df", DifficultyData.NORMAL))
+		CoopData.room = String(m.get("cs", ""))
+
+
+## The host has chosen how much the number of players counts.
+func send_strength() -> void:
+	host_event({"t": "cset", "df": DifficultyData.current(), "cs": CoopData.current()})
+
+
+## Host (or alone again): the enemies that stand there get as strong as the
+## number of players asks for.
+func _fit_enemies() -> void:
+	if Net.is_guest():
+		return
+	var k := CoopData.val("hp")
+	if is_equal_approx(k, _party_k):
+		return
+	_party_k = k
+	# Whoever is far from every player is in no group (Enemy.doze).
+	var all := get_tree().get_nodes_in_group("enemies")
+	for g: Array in main.director.groups._members:
+		all.append_array(g)
+	for e in all:
+		if e is Enemy:
+			e.fit_party(k)
 
 
 func _on_partner_state(m: Dictionary) -> void:
