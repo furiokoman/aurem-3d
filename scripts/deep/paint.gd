@@ -3,7 +3,7 @@ extends Node2D
 ## Alles, was in der Welt steht oder fliegt und sich selbst zeichnet. Der
 ## übernommene Code zeichnet mit denselben draw_-Aufrufen wie im 2D-Spiel;
 ## hier landen sie als Körper in der 3D-Welt (view/sketch.gd). Gleicher Inhalt
-## wie paint_body.gd, das von CharacterBody2D erbt.
+## wie paint_body.gd, das von Node2D erbt.
 
 ## Quer zum Weg, siehe Deep.
 var depth := 0.0

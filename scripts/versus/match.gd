@@ -575,53 +575,52 @@ func _note_fall(id: int, by: int) -> void:
 
 
 ## Where someone comes back: far from the others, in teams on their own side.
-func spawn_for(id: int) -> Vector2:
+func spawn_for(id: int) -> Vector3:
 	var spots: Array = _lay.spawns.duplicate()
 	if V.teams():
 		var half := spots.size() / 2
 		spots = spots.slice(0, half) if fighters[id].team == 0 else spots.slice(half)
 	var rated := []
-	for s: Vector2 in spots:
+	for s: Vector3 in spots:
 		var near := INF
 		for o: int in figures:
 			if is_instance_valid(figures[o]) and figures[o].is_alive() and not same_side(id, o):
-				near = minf(near, figures[o].global_position.distance_to(s))
+				near = minf(near, figures[o].spot().distance_to(s))
 		rated.append([near, s])
 	rated.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	return rated[randi() % mini(2, rated.size())][1] + Vector2(randf_range(-30.0, 30.0), -4.0)
+	return rated[randi() % mini(2, rated.size())][1] + Vector3(randf_range(-30.0, 30.0), -4.0, 0)
 
 
 ## Player_body asks after a fall into a pit where to go on.
-func after_fall(back: Vector2) -> Vector2:
+func after_fall(back: Vector3) -> Vector3:
 	if mode() == "last":
 		var r := rift(clock + 4.0)
-		if back.x < r.x or back.x > r.y:
+		if Vector2(back.x, back.z).length() > r:
 			var best := back
-			for s: Vector2 in _lay.spawns:
-				if s.x > r.x and s.x < r.y and (best.x < r.x or best.x > r.y or absf(s.x - back.x) < absf(best.x - back.x)):
+			for s: Vector3 in _lay.spawns:
+				if Vector2(s.x, s.z).length() < Vector2(best.x, best.z).length():
 					best = s
-			if best.x < r.x or best.x > r.y:
-				var x := (r.x + r.y) * 0.5
-				best = Vector2(x, MapGen.floor_at(x))
-			back = best
+			back = best if Vector2(best.x, best.z).length() < r else MapGen.rescue(Vector3.ZERO)
 	return back
 
 
-func _stand_up(id: int, at: Vector2) -> void:
+func _stand_up(id: int, at: Vector3) -> void:
 	var p = figures[id]
 	if not is_instance_valid(p) or p.puppet:
 		return
-	p.revive(at, 1.0)
+	p.set_spot(at)
+	p.revive(Vector2(at.x, at.y), 1.0)
+	p._last = at
 	p._iframes = 1.5
 	p.energy = p.stats.max_energy
 	p.shield = 0.0
 	p.invulnerable = false
-	p._safe_pos = at
+	p._safe = at
 	p.guard.fresh()
 	if id == me():
 		wear_mine()
 		main.camera.target = p
-		main.camera.snap()
+		View.cam.start(p)
 
 
 ## The two Wachten can be changed while one is down.
@@ -646,26 +645,26 @@ func _place_all() -> void:
 		var f: Dictionary = fighters[id]
 		if f.gone:
 			continue
-		var at: Vector2
+		var at: Vector3
 		if V.teams():
 			var k: int = seen[f.team] % (spots.size() / 2)
 			seen[f.team] += 1
-			at = spots[k] if f.team == 0 else spots[spots.size() - 1 - k]
+			at = spots[k + (0 if f.team == 0 else spots.size() / 2)]
 		else:
 			var n: int = fighters.size()
 			var spot: int = (int(f.spot) + round_no - 1) % n
-			at = spots[int(round(float(spot) * (spots.size() - 1) / maxf(1.0, n - 1)))]
+			# Opposite each other: half of the places are turned copies of the others.
+			at = spots[(spot / 2 + (spot % 2) * (spots.size() / 2)) % spots.size()]
 			if n > spots.size():
 				at.x += (spot % 3 - 1) * 55.0
 		var p = figures[id]
-		p.depth = 0.0 if fighters.size() <= spots.size() or Deep.flat else (int(f.spot) % 5 - 2) * 50.0
-		p.lane = Vector2.RIGHT
+		p.lane = Vector2.RIGHT if Deep.flat else Deep.lane_of(Vector2(at.x, at.z))
 		if p.puppet:
-			p.global_position = at
+			p.set_spot(at)
 			continue
-		_stand_up(id, at + Vector2(0, -4))
+		_stand_up(id, at + Vector3(0, -4, 0))
 		p.overdrive = 0.0
-		p.facing = 1.0 if at.x < _lay.length * 0.5 else -1.0
+		p.facing = 1.0 if (p.lane as Vector2).dot(Vector2(at.x, at.z)) < 0.0 else -1.0
 		p.skills.cooldowns.clear()
 		p.skills.dismiss_clones()
 
@@ -767,19 +766,16 @@ func time_left() -> float:
 	return maxf(0.0, {"duel": V.DUEL_TIME, "all": V.ALL_TIME, "fires": V.FIRES_TIME, "last": V.LAST_TIME}[mode()] - clock)
 
 
-## Letzte Wacht: what is left of the map at that time, x = left, y = right edge.
-func rift(at: float) -> Vector2:
-	var k := clampf((at - V.LAST_CALM) / (V.LAST_TIME - V.LAST_CALM), 0.0, 1.0)
-	var mid: float = _lay.length * 0.5
-	var half := lerpf(mid + 60.0, 0.0, k)
-	return Vector2(mid - half, mid + half)
+## Letzte Wacht: how far from the middle the rift is at that time.
+func rift(at: float) -> float:
+	return lerpf(_lay.field + 300.0, 0.0, clampf((at - V.LAST_CALM) / (V.LAST_TIME - V.LAST_CALM), 0.0, 1.0))
 
 
 func _rift_hurts(delta: float) -> void:
 	var r := rift(clock)
 	for id: int in figures:
 		var p = figures[id]
-		if is_instance_valid(p) and not p.puppet and p.is_alive() and (p.global_position.x < r.x or p.global_position.x > r.y):
+		if is_instance_valid(p) and not p.puppet and p.is_alive() and Vector2(p.global_position.x, p.depth).length() > r:
 			drain(p, V.RIFT_HURT * delta)
 
 
@@ -857,8 +853,8 @@ func _count_fires(delta: float) -> void:
 		for id: int in figures:
 			var p = figures[id]
 			if is_instance_valid(p) and p.is_alive() and not fighters[id].gone:
-				var d: Vector2 = p.global_position - arena.fire_at(i)
-				if Vector2(d.x, p.depth).length() < V.FIRE_REACH and absf(d.y) < 110.0:
+				var d: Vector3 = p.spot() - arena.fire_at(i)
+				if Vector2(d.x, d.z).length() < V.FIRE_REACH and absf(d.y) < 110.0:
 					n[fighters[id].team] += 1
 		var f: Array = fires[i]
 		if (n[0] == 0) != (n[1] == 0):

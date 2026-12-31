@@ -6805,8 +6805,8 @@ msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
 msgstr "Toque rápido: uma flecha de luz acerta o boneco à sua frente."
 
 #: data/prologue_data.gd
-msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
-msgstr "Segure para carregar, solte para disparar. Acerte o boneco atrás do portão."
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe drüben auf der Felsnadel."
+msgstr "Segure para carregar, solte para disparar. Acerte o boneco ali na agulha de pedra."
 
 #: data/prologue_data.gd
 msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
@@ -6992,14 +6992,6 @@ msgstr "Prólogo"
 msgid "Geheimer Fund"
 msgstr "Achado secreto"
 
-#: scripts/world/places/rift_fall.gd
-msgid "Perfekter Fall!"
-msgstr "Queda perfeita!"
-
-#: scripts/world/places/fork.gd
-msgid "Perfekter Lauf!"
-msgstr "Corrida perfeita!"
-
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "A maestria cresce"
@@ -7033,8 +7025,8 @@ msgid "Gleich geht es weiter"
 msgstr "Já vai continuar"
 
 #: scripts/world/stage_director.gd
-msgid "Weiter durch das Tor"
-msgstr "Siga pelo portal"
+msgid "Weiter durch den Riss"
+msgstr "Siga pela fenda"
 
 #: scripts/world/stage_director.gd
 msgid "Weiter nach oben ↑"
@@ -7705,16 +7697,8 @@ msgid "Weiter den Weg entlang"
 msgstr "Continue pelo caminho"
 
 #: 3D
-msgid "Weiter den Weg zurück"
-msgstr "Volte pelo caminho"
-
-#: 3D
 msgid "Lauf den Weg entlang"
 msgstr "Corra pelo caminho"
-
-#: 3D
-msgid "Lauf den Weg zurück"
-msgstr "Corra de volta pelo caminho"
 
 #: 3D
 msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."

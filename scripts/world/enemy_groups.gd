@@ -11,7 +11,7 @@ extends Node
 
 const START_CLEAR := 700.0   # nobody stands closer to where one starts
 const FIRST_CLEAR := 1000.0  # ... in stage 1, where one learns to walk first
-const SIGHT := Vector2(560.0, 260.0)
+const SIGHT := Vector2(700.0, 330.0)   # am Boden, in der Höhe
 const CALL := 520.0          # so far a woken one alarms the others
 const FAR := 1800.0          # beyond that they cost nothing (Enemy.doze)
 const LATE_EVERY := 0.35
@@ -101,13 +101,13 @@ func _place(i: int, keys: Array) -> void:
 	for k in keys.size():
 		var e: Enemy = director.make(keys[k])
 		var ai: String = e.data.ai
-		var at: Vector2
+		var at: Vector3
 		if k < scouts:
 			at = ahead[k]
 		elif ai in ["ranged", "bomber", "shaman", "turret"] and not perches.is_empty() and randf() < 0.65:
 			at = perches.pop_at(randi() % perches.size())
 		elif ground.is_empty():
-			at = Vector2(a.x, a.y)
+			at = a.at
 		else:
 			# Spread over the whole ground, not in a row.
 			at = ground[clampi(int((k - scouts + randf_range(0.15, 0.85)) * ground.size() / on_floor), 0, ground.size() - 1)]
@@ -115,13 +115,16 @@ func _place(i: int, keys: Array) -> void:
 		# Swarm types (wisps) come as a small group.
 		for j in int(e.data.get("swarm", 1)) - 1:
 			var m: Enemy = director.make(String(keys[k]).trim_suffix("!"))
-			_set_down(m, i, at + Vector2((j + 1) * (44.0 if j % 2 == 0 else -44.0), -26.0 * (j + 1)))
+			_set_down(m, i, at + Vector3((j + 1) * (44.0 if j % 2 == 0 else -44.0), -26.0 * (j + 1), 0))
 
 
-func _set_down(e: Enemy, i: int, at: Vector2) -> void:
+func _set_down(e: Enemy, i: int, at: Vector3) -> void:
 	e.awake = false
-	e.home = at + (Vector2(0, -minf(float(e.data.get("hover", 120.0)), 170.0)) if e._is_flyer() else Vector2.ZERO)
-	e.position = e.home
+	e.home = at + (Vector3(0, -minf(float(e.data.get("hover", 120.0)), 170.0), 0) if e._is_flyer() else Vector3.ZERO)
+	e.position = Vector2(e.home.x, e.home.y)
+	if not Deep.flat:
+		e.depth = e.home.z
+		e.lane = Deep.lane_of(Vector2.from_angle(randf() * TAU))
 	e.way = MapGen.way_index(at)
 	e.facing = -1.0 if randf() < 0.5 else 1.0
 	e._spawn_t = e.SPAWN_TIME
@@ -147,43 +150,53 @@ func join(e: Enemy, i: int) -> void:
 
 
 ## Ground all around `at`, at the same height and with nothing in the way?
-func _level(at: Vector2, w: float) -> bool:
-	for dx: float in [-w, w]:
-		var g := MapGen.built_at(at.x + dx, at.y - 40.0)
-		if g.is_empty() or absf(float(g.get("lid", g.y)) - at.y) > 2.0:
+func _level(at: Vector3, w: float) -> bool:
+	for d: Vector3 in [Vector3(w, 0, 0), Vector3(-w, 0, 0), Vector3(0, 0, w), Vector3(0, 0, -w)]:
+		if Deep.flat and d.z != 0.0:
+			continue
+		if absf(MapGen.ground_of(at + d + Vector3(0, 40, 0)) - at.y) > 26.0 or Solid.between(at + Vector3(0, -50, 0), at + d + Vector3(0, -50, 0)):
 			return false
-	var box := Rect2(at.x - w, at.y - 104.0, w * 2.0, 96.0)
-	return not layout.solids.any(func(r: Rect2) -> bool: return r.intersects(box))
+	return true
 
 
-func _too_near(at: Vector2) -> bool:
-	var s: Vector2 = layout.start
-	return absf(at.x - s.x) < (FIRST_CLEAR if GameState.stage == 1 else START_CLEAR) and absf(at.y - s.y) < 400.0
+func _too_near(at: Vector3) -> bool:
+	return at.distance_to(layout.start) < (FIRST_CLEAR if GameState.stage == 1 else START_CLEAR)
 
 
+## Plätze im Kreis der Arena, von innen nach außen.
 func _floor_spots(a: Dictionary) -> Array:
 	var out := []
-	var x: float = float(a.x) - float(a.half) + 70.0
-	while x < float(a.x) + float(a.half) - 60.0:
-		var g := MapGen.built_at(x, float(a.y) - 40.0)
-		if not g.is_empty():
-			var at := Vector2(x, g.get("lid", g.y))
-			if absf(at.y - float(a.y)) < 140.0 and _level(at, 34.0) and not _too_near(at):
+	var roofed := []
+	var most := float(a.r) - 70.0
+	var turn := randf() * TAU
+	for i in 34:
+		var r := most * sqrt((i + 0.5) / 34.0)
+		var way := Vector2.from_angle(turn + i * 2.4)
+		if Deep.flat:
+			way = Vector2(1.0 if i % 2 == 0 else -1.0, 0)
+			r = most * (i + 0.5) / 34.0
+		var at: Vector3 = a.at + Vector3(way.x * r, 0, way.y * r)
+		at.y = MapGen.ground_of(at)
+		if absf(at.y - a.at.y) < 100.0 and _level(at, 34.0) and not _too_near(at):
+			# Nicht in einem Podest oder einer Mauer; unter einem Dach geht es.
+			if Solid.between(at + Vector3(0, -420, 0), at + Vector3(0, -12, 0)):
+				if absf(MapGen.ground_of(at + Vector3(0, -60, 0)) - at.y) < 12.0:
+					roofed.append(at)
+			else:
 				out.append(at)
-		x += 40.0
-	return out
+	return out if out.size() > 7 else out + roofed
 
 
-## Roofs, masts and galleries of the arena where a shooter can stand.
+## Roofs, rocks and galleries of the arena where a shooter can stand
+## (level.gd `perches`).
 func _perches(a: Dictionary) -> Array:
 	var out := []
-	for i in layout.platforms.size():
-		var r: Rect2 = layout.platforms[i]
-		var c := Vector2(r.get_center().x, r.position.y)
-		var up := float(a.y) - c.y
-		if String(layout.kinds[i]) in ["plat", "plank", "deck"] and not layout.groups.has(i) and r.size.x > 140.0 \
-				and absf(c.x - float(a.x)) < float(a.half) - 70.0 and up > 100.0 and up < 430.0 and not _too_near(c):
-			out.append(c)
+	for s: Dictionary in layout.sections:
+		for w: Dictionary in s.works:
+			if w.has("perch"):
+				var c := MapGen.px(w.at)
+				if Vector2(c.x - a.at.x, c.z - a.at.z).length() < float(a.r) + 60.0 and absf(c.y - a.at.y) < 430.0 and not _too_near(c):
+					out.append(c)
 	return out
 
 
@@ -191,34 +204,35 @@ func _perches(a: Dictionary) -> Array:
 func _way_spots(i: int) -> Array:
 	var out := []
 	var way: Array = layout.path
-	var a := _arena(i)
-	var to := MapGen.way_index(Vector2(a.x, a.y))
-	var from := 0
-	if i > 0:
-		from = MapGen.way_index(Vector2(_arena(i - 1).x, _arena(i - 1).y), to)
-	for k in range(from, to):
-		var p: Vector2 = way[k]
-		var q: Vector2 = way[k + 1]
-		if absf(p.y - q.y) > 3.0 or absf(p.x - q.x) > 1200.0 or MapGen.leads_away(p, q):
+	var from: int = 0 if i == 0 else int(_arena(i - 1).node)
+	var ids := MapGen.route(from, int(_arena(i).node))
+	for k in range(1, ids.size()):
+		var p: Vector3 = way[ids[k - 1]]
+		var q: Vector3 = way[ids[k]]
+		if p.distance_to(q) > 1200.0 or not MapGen.runs(p, q):
 			continue
-		var n := int(absf(q.x - p.x) / 60.0)
-		for j in n:
-			var at := p.lerp(q, (j + 0.5) / n)
-			var g := MapGen.built_at(at.x, at.y - 40.0)
-			if g.is_empty() or g.has("own") or absf(float(g.get("lid", g.y)) - at.y) > 2.0 or not _level(at, 70.0) or _too_near(at) or _taken(at):
-				continue
-			if out.all(func(o: Vector2) -> bool: return o.distance_to(at) > 220.0):
-				out.append(at)
+		var at := p.lerp(q, 0.5)
+		at.y = MapGen.ground_of(at)
+		# Nur auf dem Land: eine Platte oder ein Floß kann gleich fort sein.
+		var land := MapGen.land_at(at.x, at.z)
+		if land == null or land.off_way(at.x / MapGen.M, at.z / MapGen.M) > 0.2 or absf(-at.y / MapGen.M - land.height(at.x / MapGen.M, at.z / MapGen.M)) > 0.5:
+			continue
+		if not is_finite(at.y) or not _level(at, 60.0) or _too_near(at) or _taken(at):
+			continue
+		if absf(MapGen.ground_of(at + Vector3(0, -60, 0)) - at.y) > 12.0:
+			continue   # unter einer Kiste oder einem Vordach ist kein Platz zum Stehen
+		if out.all(func(o: Vector3) -> bool: return o.distance_to(at) > 420.0):
+			out.append(at)
 	out.shuffle()
 	return out
 
 
 ## In an arena, a doorway or a place with a script of its own?
-func _taken(at: Vector2) -> bool:
-	if absf(at.x - float(layout.boss_at)) < MapGen.BOSS_HALF + 100.0 and absf(at.y) < 500.0:
+func _taken(at: Vector3) -> bool:
+	if not layout.boss.is_empty() and at.distance_to(layout.boss.at) < float(layout.boss.r) + 100.0:
 		return true
-	return layout.arenas.any(func(a: Dictionary) -> bool: return absf(at.x - float(a.x)) < float(a.half) + 40.0 and absf(at.y - float(a.y)) < 200.0) \
-		or layout.places.any(func(p: Dictionary) -> bool: return p.kind in ["gate", "portal", "beacon", "giant_tree", "fire_tower", "rift_fall"] and absf(at.y - float(p.y)) < 300.0 and at.x > p.x0 - 140.0 and at.x < p.x1 + 140.0)
+	return layout.arenas.any(func(a: Dictionary) -> bool: return at.distance_to(a.at) < float(a.r) + 40.0) \
+		or layout.places.any(func(p: Dictionary) -> bool: return p.kind in ["gate", "portal", "beacon", "lift", "fire"] and at.distance_to(p.at) < 260.0)
 
 
 # ---------------------------------------------------------------------------
@@ -232,37 +246,30 @@ func _look(i: int, who: Array) -> void:
 	for e: Enemy in _members[i].duplicate():
 		if e.awake:
 			continue
-		var at := e.home
 		var near := Vector2(INF, INF)
 		for p: Node2D in who:
-			var d := (p.global_position - at).abs()
+			var d := Vector2(Vector2(p.global_position.x - e.home.x, p.depth - e.home.z).length(), absf(p.global_position.y - e.home.y))
 			if d.x + d.y < near.x + near.y:
 				near = d
-		if ((near.x > FAR or near.y > 1300.0) and not all) or not _landed(at):
+		if (near.x > FAR or near.y > 1300.0) and not all:
 			e.doze(true)
 			continue
 		e.doze(false)
-		if (near.x < SIGHT.x and near.y < SIGHT.y) or all:
+		if all or (near.x < SIGHT.x and near.y < SIGHT.y and (near.x < 260.0 or who.any(func(p: Node2D) -> bool: return not MapGen.covered(p.spot() + Vector3(0, -70, 0), e.home + Vector3(0, -70, 0))))):
 			e.wake(true)
-
-
-## The ship it stands on may still be on its way.
-func _landed(at: Vector2) -> bool:
-	var g := MapGen.built_at(at.x, at.y - 40.0)
-	return g.is_empty() or not g.has("ship") or not g.has("gone")
 
 
 ## Whoever a player has run past comes after him.
 func _run_past(who: Array) -> void:
 	var there := -1
 	for p: Node2D in who:
-		there = maxi(there, MapGen.way_index(p.global_position))
+		there = maxi(there, MapGen.way_index(p.spot()))
 	for i in _members.size():
 		if _arena(i).get("must", false):
 			continue
 		for e: Enemy in _members[i]:
-			if not e.awake and e.way >= 0 and there > e.way + 1 and not e.rooted_type() and _landed(e.home) \
-					and who.all(func(p: Node2D) -> bool: return absf(p.global_position.x - e.home.x) > SIGHT.x):
+			if not e.awake and e.way >= 0 and there > e.way + 1 and not e.rooted_type() \
+					and who.all(func(p: Node2D) -> bool: return p.spot().distance_to(e.home) > SIGHT.x):
 				e.wake()
 				_note(i)
 
@@ -272,7 +279,7 @@ func _on_woke(e: Enemy) -> void:
 		return
 	_note(e.grp)
 	for o: Enemy in _members[e.grp]:
-		if o != e and not o.awake and o.alarm <= 0.0 and o.home.distance_to(e.global_position) < CALL:
+		if o != e and not o.awake and o.alarm <= 0.0 and o.home.distance_to(e.spot()) < CALL:
 			o.alarm = randf_range(0.2, 0.7)
 
 
@@ -311,7 +318,7 @@ func _tick_late(delta: float, who: Array) -> void:
 ## The closest ones fight, the others hold back until it is their turn.
 func _share_out(who: Array) -> void:
 	var boss: bool = director.in_arena()
-	var pen: Vector2 = director.arena_range() if boss else Vector2.ZERO
+	var pen: Vector4 = director.court() if boss else Vector4.ZERO
 	var all := []
 	for g: Array in _members:
 		for e: Enemy in g:
@@ -319,12 +326,12 @@ func _share_out(who: Array) -> void:
 				continue
 			var d := INF
 			for p: Node2D in who:
-				d = minf(d, p.global_position.distance_to(e.global_position))
+				d = minf(d, Deep.dist(p, e))
 			if e.rooted_type() and d > FAR:
 				e.calm()
 				continue
-			var inside: bool = boss and e.global_position.x > pen.x and e.global_position.x < pen.y and absf(e.global_position.y) < 700.0
-			e.pen = pen if inside else Vector2.ZERO
+			var inside: bool = boss and Vector2(e.global_position.x - pen.x, e.depth - pen.y).length() < pen.z and absf(e.global_position.y - pen.w) < 700.0
+			e.court = pen if inside else Vector4.ZERO
 			e.camp = pen
 			all.append([d - (0.0 if e.waiting else 160.0) - (2000.0 if inside else 0.0), e])
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])

@@ -6805,8 +6805,8 @@ msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
 msgstr "Tap: a bolt of light hits the dummy in front of you."
 
 #: data/prologue_data.gd
-msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
-msgstr "Hold to charge, release to fire. Hit the dummy behind the gate."
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe drüben auf der Felsnadel."
+msgstr "Hold to charge, release to fire. Hit the dummy over there on the rock spire."
 
 #: data/prologue_data.gd
 msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
@@ -6992,14 +6992,6 @@ msgstr "Prologue"
 msgid "Geheimer Fund"
 msgstr "Secret find"
 
-#: scripts/world/places/rift_fall.gd
-msgid "Perfekter Fall!"
-msgstr "Perfect fall!"
-
-#: scripts/world/places/fork.gd
-msgid "Perfekter Lauf!"
-msgstr "Perfect run!"
-
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "Mastery grows"
@@ -7033,8 +7025,8 @@ msgid "Gleich geht es weiter"
 msgstr "More is coming"
 
 #: scripts/world/stage_director.gd
-msgid "Weiter durch das Tor"
-msgstr "Go through the gate"
+msgid "Weiter durch den Riss"
+msgstr "On through the rift"
 
 #: scripts/world/stage_director.gd
 msgid "Weiter nach oben ↑"
@@ -7705,16 +7697,8 @@ msgid "Weiter den Weg entlang"
 msgstr "Keep following the path"
 
 #: 3D
-msgid "Weiter den Weg zurück"
-msgstr "Go back along the path"
-
-#: 3D
 msgid "Lauf den Weg entlang"
 msgstr "Run along the path"
-
-#: 3D
-msgid "Lauf den Weg zurück"
-msgstr "Run back along the path"
 
 #: 3D
 msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."

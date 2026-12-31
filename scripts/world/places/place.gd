@@ -1,41 +1,47 @@
 extends Paint
-## Base of the big places of a map (MapGen `places`): one per map, with its
-## own art and its own rule. Collision comes from the map data, so every
-## player of a co-op game stands on the same ground.
+## Grundlage der Orte mit eigener Regel (level.gd `place`): ein Tor, ein Lift,
+## steigendes Wasser. Der Knoten steht am Ort `place.at` und schaut nach
+## `place.yaw`. Gemalt wird darum herum: Pixel, x voraus, y nach unten, z nach
+## rechts. Was fest ist, sind Körper in Metern unter `base`.
 
 const MapObject := preload("res://scripts/world/objects/map_object.gd")
 
 var place := {}
 var ground := Color(0.3, 0.3, 0.3)
 var edge := Color(0.6, 0.6, 0.6)
-var x0 := 0.0
-var x1 := 0.0
-var y := 0.0
+## Ort (px) und Richtung (rad).
+var at := Vector3.ZERO
+var yaw := 0.0
+var base: Node3D
 var _t := 0.0
+var _mason: Mason
+
+
+func _enter_tree() -> void:
+	at = place.at
+	yaw = 0.0 if Deep.flat else float(place.get("yaw", 0.0))
+	position = Vector2(at.x, at.y)
+	super()
+	depth = 0.0 if Deep.flat else at.z
+	lane = Vector2.from_angle(yaw)
 
 
 func _ready() -> void:
-	x0 = place.x0
-	x1 = place.x1
-	y = place.y
+	base = Node3D.new()
+	base.transform = Works.xf(MapGen.to_m(at), yaw)
+	add_child(base)
 	_build()
 
 
-## Fills the place: _layer() calls.
+## Fills the place: _layer() and _solid() calls.
 func _build() -> void:
 	pass
 
 
-## One layer of the picture, one mesh. Still layers are painted once; keep the
-## returned node and call redraw() on those that move.
-## how: see WorldLook.relief (body in the middle, "walls", "left", "wide").
-func _layer(z: int, painter: Callable, how := "", half := 0.0) -> Node2D:
+## One layer of the picture, painted around the place. Keep the returned node
+## and call redraw() on those that move.
+func _layer(painter: Callable) -> Paint:
 	var n := Paint.new()
-	n.z_index = z
-	if how != "":
-		n.set_meta("relief", how)
-	if half > 0.0:
-		n.set_meta("half", half)
 	n.draw.connect(func() -> void:
 		var b := MeshBrush.new()
 		painter.call(b)
@@ -44,21 +50,67 @@ func _layer(z: int, painter: Callable, how := "", half := 0.0) -> Node2D:
 	return n
 
 
+## Ein festes Bild in Metern unter `to`, gebaut mit den Werkzeugen des Fundus.
+func _solid(to: Node3D, paint: Callable) -> Node3D:
+	if not View.on:
+		return null
+	var m := mason()
+	m._begin()
+	paint.call(m)
+	if m.b.empty():
+		return null
+	var n := m.b.bake(View.place.solid, View.place.light, View.place.glow)
+	to.add_child(n)
+	return n
+
+
+func mason() -> Mason:
+	if _mason == null:
+		_mason = Mason.new(View.place)
+		var i := maxi(WorldLook.section_at(MapGen.to_m(at)), 0)
+		_mason.region = MapGen.lands[i].region
+		_mason.rock_mat = View.place.terrain[i]
+	return _mason
+
+
+## Ein Körper unter `base` (Meter): eine Kiste, `c` ihre Mitte.
+func _box(size: Vector3, c: Vector3, layer := Solid.SOLID) -> CollisionShape3D:
+	var b := Solid.body(layer)
+	base.add_child(b)
+	return Solid.shape(b, Solid.block(size), Transform3D(Basis.IDENTITY, c))
+
+
 ## Is the camera close?
-func _awake() -> bool:
-	var cam := get_viewport().get_camera_2d()
-	if cam == null:
-		return true
-	var x := cam.get_screen_center_position().x
-	return x > x0 - 1000.0 and x < x1 + 1000.0
+func _awake(reach := 2600.0) -> bool:
+	return View.away(at) < reach
 
 
-## The player here, null while dead or elsewhere.
-func _me(margin := 0.0) -> Node2D:
+## Abstand am Boden, in px.
+func _off(n: Node2D, to := Vector3.INF) -> float:
+	var q := at if to == Vector3.INF else to
+	return Vector2(n.global_position.x - q.x, 0.0 if Deep.flat else Deep.z(n) - q.z).length()
+
+
+## Ein Ort (px), vom Tor aus gesehen: x voraus, y nach unten, z nach rechts.
+func _local(p: Vector3) -> Vector3:
+	var d := p - at
+	return Vector3(d.x * cos(yaw) + d.z * sin(yaw), d.y, -d.x * sin(yaw) + d.z * cos(yaw))
+
+
+func _world(p: Vector3) -> Vector3:
+	return at + Vector3(p.x * cos(yaw) - p.z * sin(yaw), p.y, p.x * sin(yaw) + p.z * cos(yaw))
+
+
+## The player within r (px), null while dead or elsewhere.
+func _me(r: float, tall := 700.0) -> Node2D:
 	var p := get_tree().get_first_node_in_group("player") as Node2D
-	if p and p.is_alive() and p.global_position.x > x0 - margin and p.global_position.x < x1 + margin:
-		return p
-	return null
+	return p if p and p.is_alive() and _off(p) < r and absf(p.global_position.y - at.y) < tall else null
+
+
+## Is any player of the game here?
+func _anyone(r: float, tall := 700.0) -> bool:
+	return (get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_player")).any(func(p: Node2D) -> bool:
+		return p.is_alive() and _off(p) < r and absf(p.global_position.y - at.y) < tall)
 
 
 ## Is a fight going on around the player here (or the boss)?
@@ -67,10 +119,8 @@ func _fight() -> bool:
 	return d != null and d.fighting()
 
 
-## Is any player of the game here?
-func _anyone(margin := 0.0) -> bool:
-	return (get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_player")).any(func(p: Node2D) -> bool:
-		return p.is_alive() and p.global_position.x > x0 - margin and p.global_position.x < x1 + margin and absf(p.global_position.y - y) < 700.0)
+func _foes() -> Array:
+	return get_tree().get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD)
 
 
 ## The same number for every player of a co-op game: 0 to 1.
@@ -78,38 +128,32 @@ static func _dice(n: float) -> float:
 	return fposmod(sin(n) * 43758.5, 1.0)
 
 
-## How far someone stands beside a line across the way.
-static func _off(n: Node, z: float) -> float:
-	return 0.0 if Deep.flat else absf(Deep.z(n) - z)
-
-
-## Takes a share of the player's full life, never the last bit.
-func _sting(p: Node, share: float) -> void:
+## Takes a share of the player's full life, never the last bit, and throws
+## him: way (x, depth) with its strength, up.
+func _bite(p: Node, share: float, way := Vector2.ZERO, up := 0.0) -> void:
+	if p.invulnerable:
+		return
 	p.hp = maxf(1.0, p.hp - p.stats.max_hp * share)
+	if up > 0.0:
+		p.throw_way(Vector2(way.x, -up), way.y)
+		Sfx.play("hurt")
+		GameFeel.shake(5.0)
 
 
-## Fire, water or light that belongs to nothing solid.
-static func _flame(b: MeshBrush, at: Vector2, w: float, h: float, c: Color, lean: float, z := 0.0) -> void:
-	b.flame(Vector3(at.x, at.y, z), w, h, c, lean)
+## Dasselbe für einen Gegner.
+func _hit_foe(e: Node, share: float, way := Vector2.ZERO, up := 0.0) -> void:
+	var dir := Deep.lane_of(way)
+	var was := Deep.enter_at(e.global_position.x, Deep.z(e), dir)
+	MapObject.hurt(e, share, Vector2(way.dot(dir), -up))
+	Deep.leave(was)
 
 
-## Ein Mast mit zwei Segeln, die quer zum Schiff im Wind stehen.
-func _mast(b: MeshBrush, m: float, h: float, wood: Color, cloth: Color) -> void:
-	b.pole(Vector3(m, y, 0), Vector3(m, y - h, 0), 12.0, wood.lightened(0.1))
-	for k in 2:
-		var top := y - h + 26.0 + k * 200.0
-		var hw := 180.0 + k * 45.0
-		b.pole(Vector3(m, top, -hw - 14.0), Vector3(m, top, hw + 14.0), 7.0, wood)
-		const N := 6
-		var on := func(i: int, j: int) -> Vector3:
-			var u := i / float(N) * 2.0 - 1.0
-			var v := j / 4.0
-			var belly := (1.0 - u * u) * sin(v * PI * 0.9) * 62.0
-			return Vector3(m + 8.0 + belly + v * 26.0, top + v * 172.0 * (1.0 - 0.08 * absf(sin(i * 2.4)) * v), u * hw)
-		for i in N:
-			for j in 4:
-				var c := cloth.darkened(0.06 * ((i + j) % 2) + 0.05 * j)
-				b.quad(on.call(i, j), on.call(i + 1, j), on.call(i + 1, j + 1), on.call(i, j + 1), c)
-	for s: float in [-1.0, 1.0]:
-		b.pole(Vector3(m, y - h + 60.0, 0), Vector3(m - 150.0, y - 20.0, s * Deep.HALF), 1.8, wood.darkened(0.5))
-		b.pole(Vector3(m, y - h + 60.0, 0), Vector3(m + 150.0, y - 20.0, s * Deep.HALF), 1.8, wood.darkened(0.5))
+## Von hier zu jemandem (x, Tiefe), Länge 1.
+func _toward(n: Node2D, from := Vector3.INF) -> Vector2:
+	var q := at if from == Vector3.INF else from
+	var d := Vector2(n.global_position.x - q.x, 0.0 if Deep.flat else Deep.z(n) - q.z)
+	return d.normalized() if d.length() > 1.0 else Vector2.RIGHT
+
+
+static func _flame(b: MeshBrush, p: Vector3, w: float, h: float, c: Color, lean := 0.0) -> void:
+	b.flame(p, w, h, c, lean)

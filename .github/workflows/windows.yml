@@ -53,6 +53,12 @@ jobs:
       - name: Übersetzungen vollständig
         run: python3 tests/check_translations.py
 
+      - name: Alle Karten zu schaffen
+        run: |
+          ~/godot/godot --headless --import > /dev/null 2>&1
+          STAGES=$(seq -s, 1 40) ~/godot/godot --headless --script res://tools/map_check.gd | tee /tmp/karten.txt
+          grep -q "^FEHLER: 0$" /tmp/karten.txt
+
       - name: Alle Regeln, auf einer Linie wie im 2D-Spiel
         run: tests/run_smoke.sh ~/godot/godot
 

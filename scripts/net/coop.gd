@@ -224,8 +224,9 @@ func _on_message(m: Dictionary) -> void:
 				var hy := float(m.get("y", main.player.global_position.y))
 				main.director.net_set_run(m.get("run", []))
 				if absf(hx - main.player.global_position.x) > 900.0 or absf(hy - main.player.global_position.y) > 500.0:
-					main.player.global_position = Vector2(hx, MapGen.floor_at(hx, hy - 40.0) - 40.0)
-					main.player.depth = clampf(float(m.get("z", 0.0)) + 60.0, -Deep.HALF, Deep.HALF)
+					var to := MapGen.rescue(Vector3(hx, hy, float(m.get("z", 0.0))))
+					main.player.set_spot(to + Vector3(0, -10, 0))
+					View.cam.start(main.player)
 				main.director.net_set_arena(m.get("arena", []))
 		"snap":
 			if Net.is_guest():

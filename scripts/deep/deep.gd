@@ -1,8 +1,7 @@
 class_name Deep
 ## Die dritte Richtung. Das Spiel rechnet weiter in den Pixeln des 2D-Spiels
 ## (50 px = 1 m): x läuft den Weg entlang, y nach unten. Dazu kommt `depth`,
-## quer zum Weg. Karten sind in diese Richtung ausgezogen, HALF breit nach
-## beiden Seiten.
+## quer dazu. Boden und Wände sind echte 3D-Körper (solid.gd).
 ##
 ## Wer gerade handelt (Figur, Gegner, Geschoss), hat eine Bahn (`lane`): die
 ## senkrechte Ebene durch ihn in seine Blickrichtung. Ihr Vektor zeigt nie nach
@@ -12,11 +11,9 @@ class_name Deep
 ## gesetzt wird (Paint._enter_tree), landet von dort am richtigen Platz.
 ## Außerhalb gilt die Bahn der Karte: x bleibt x, Tiefe 0.
 
-const HALF := 250.0
-## Plattformen reichen nur so weit nach beiden Seiten.
-const PLANK := 150.0
-## Kollisionsebene für alles, was über die ganze Breite geht (Boden, Wände).
-const SOLID := 1 | 32
+## Halbe Breite einer Flutwelle: ihr weicht man nur nach oben aus.
+const SURGE := 250.0
+
 const FAR := Vector2(0, 1.0e6)
 
 ## Alles auf einer Linie wie im 2D-Spiel (Tests der übernommenen Regeln).
@@ -231,46 +228,17 @@ static func fly(n: Node2D, v: Vector2, delta: float) -> void:
 	n.depth += v.x * n.lane.y * delta
 
 
-## Physikschritt für Figuren: x und y wie in 2D, die Tiefe dazu.
-static func slide(n: CharacterBody2D) -> void:
-	if not flat:
-		_mind_planks(n)
+## Physikschritt für Figuren (solid.gd).
+static func slide(n: PaintBody) -> void:
 	var at := n.global_position
-	var v := n.velocity
-	_slide(n)
+	var z_was := n.depth
+	Solid.step(n)
 	# The physics server can answer with NaN (wedged between moving bodies);
 	# a figure would be gone for good, so it stays where it was.
-	if not n.global_position.is_finite() or not n.velocity.is_finite():
+	if not n.global_position.is_finite() or not is_finite(n.depth) or not n.velocity.is_finite():
 		n.global_position = at
+		n.depth = z_was
 		n.velocity = Vector2.ZERO
-
-
-## Neben einer Plattform fällt der Spieler vorbei; alle anderen rücken auf sie.
-static func _mind_planks(n: CharacterBody2D) -> void:
-	if n.has_method("steers_free") and n.steers_free():
-		n.collision_mask = 8 | (32 if absf(n.depth) > PLANK + 8.0 else 1)
-	elif absf(n.depth) > PLANK - 15.0 and (Engine.get_physics_frames() + n.get_instance_id()) % 4 == 0 and n.is_on_floor():
-		var y := MapGen.ground_at(n.global_position.x, n.global_position.y - 40.0)
-		if not is_finite(y) or absf(y - n.global_position.y) > 14.0:
-			n.depth = move_toward(n.depth, 0.0, 14.0)
-
-
-static func _slide(n: CharacterBody2D) -> void:
-	if flat or n.lane == Vector2.RIGHT:
-		n.move_and_slide()
-		return
-	var v: float = n.velocity.x
-	var k: Vector2 = n.lane
-	n.velocity.x = v * k.x
-	n.move_and_slide()
-	var step := n.get_physics_process_delta_time()
-	n.depth = clampf(n.depth + v * k.y * step, -limit(n), limit(n))
-	# An einer Wand bleibt nur, was an ihr entlang geht.
-	n.velocity.x = v * k.y * k.y + n.velocity.x * k.x
-
-
-static func limit(n: Node2D) -> float:
-	return HALF - 20.0
 
 
 ## Was in die Welt gesetzt wurde: aus der laufenden Bahn an seinen Platz.
@@ -285,7 +253,7 @@ static func place(n: Node2D, snaps := false) -> void:
 		return
 	var p := out(n.position.x)
 	n.position.x = p.x
-	n.depth = clampf(p.y, -HALF, HALF)
+	n.depth = p.y
 
 
 ## Dreht die Flugrichtung in der Fläche auf jemanden zu, höchstens um `most`.

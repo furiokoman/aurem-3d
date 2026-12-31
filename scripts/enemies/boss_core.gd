@@ -30,7 +30,7 @@ extends Enemy
 signal bar_changed(index: int)
 
 const BossArt := preload("res://scripts/enemies/boss_art.gd")
-const MapZone := preload("res://scripts/world/map_zone.gd")
+const Dark := preload("res://scripts/world/places/dark.gd")
 
 ## What the attack picker knows about a move: min / max distance it makes
 ## sense at, air = reaches a target high above, gap = closes the distance,
@@ -110,7 +110,6 @@ var _bar_speed := 1.0
 var _fly := false
 var _hover := 0.0
 var _gy := 0.0                 # ground height of the arena
-var _shape: CollisionShape2D
 ## Bosses shake off stuns and flinches: after one they stand firm for a while
 ## (EnemyData.BOSS_*_REST). `_stun_ok` = how long the running stun may last.
 var _stun_ok := 0.0
@@ -166,10 +165,8 @@ func _ready() -> void:
 	_wits = clampf(0.7 + 0.03 * float(GameState.power_stage()), 0.7, 1.3) * DifficultyData.val("wits")
 	super._ready()
 	_total_hp = max_hp
-	for c in get_children():
-		if c is CollisionShape2D:
-			_shape = c
-	_gy = MapGen.floor_at((arena.x + arena.y) * 0.5) if is_finite(arena.x) and is_finite(arena.y) else MapGen.floor_at(global_position.x)
+	_gy = court.w if court.z > 0.0 else MapGen.floor_at(global_position.x)
+	_chord()
 	if decoy:
 		_dmg_k = 0.5
 		_apply_bar(bar_i)
@@ -232,22 +229,17 @@ func _apply_bar(i: int) -> void:
 
 func _resize(sz: Vector2) -> void:
 	data.size = sz
-	if _shape:
-		var rect := RectangleShape2D.new()
-		rect.size = sz
-		_shape.shape = rect
-		_shape.position = Vector2(0, -sz.y * 0.5)
+	girth = Vector2(minf(sz.x, 90.0), sz.y)
+	reshape()
 
 
 ## Darkness over the arena while a bar has the "dark" rule.
 func _sync_dark() -> void:
 	var want := "dark" in mods and ai != AI.DEAD
 	if want and not is_instance_valid(_dark) and is_inside_tree():
-		_dark = MapZone.new()
-		_dark.kind = "dark"
-		_dark.x0 = (arena.x if is_finite(arena.x) else global_position.x - 800.0) - 300.0
-		_dark.x1 = (arena.y if is_finite(arena.y) else global_position.x + 800.0) + 300.0
-		_dark.ground_y = _gy
+		_dark = Dark.new()
+		var mid := Vector3(court.x, _gy, court.y) if court.z > 0.0 else spot()
+		_dark.place = {"kind": "dark", "at": mid, "yaw": 0.0, "r": (maxf(court.z, 800.0) + 300.0) / MapGen.M}
 		get_parent().add_child(_dark)
 	elif not want and is_instance_valid(_dark):
 		_dark.queue_free()
@@ -455,8 +447,8 @@ func _stun_self(seconds: float) -> void:
 
 
 func _mark(x: float, delay: float, k := 1.0) -> void:
-	var at := Deep.out(clampf(x, arena.x + 40.0, arena.y - 40.0))
-	_markers.append([at.x, delay, false, k, clampf(at.y, -Deep.HALF, Deep.HALF)])
+	var at := in_court(Deep.out(clampf(x, arena.x + 40.0, arena.y - 40.0)))
+	_markers.append([at.x, delay, false, k, at.y])
 
 
 func damage_profile() -> Array:
@@ -774,7 +766,11 @@ func _split() -> void:
 	for i in all.size():
 		var e: Enemy = all[i]
 		GameFeel.hit_spark(Deep.at(e) + Vector2(0, -60), 1.0, Color(0.3, 0.2, 0.4), 2.0)
-		e.global_position.x = spots[i]
+		if e == self:
+			global_position.x = spots[i]
+		else:
+			var q := in_court(Deep.out(spots[i]), 60.0)
+			e.set_spot(Vector3(q.x, e.global_position.y, q.y))
 		e.velocity = Vector2.ZERO
 		GameFeel.hit_spark(Deep.at(e) + Vector2(0, -60), 1.0, Color(0.3, 0.2, 0.4), 2.0)
 
@@ -881,9 +877,6 @@ func _after_shift() -> void:
 ## through roofs when the target is below, and never stays cornered.
 func _reposition(delta: float, dx: float, dist: float) -> void:
 	facing = signf(dx) if dx != 0.0 else facing
-	if is_on_floor() and global_position.y < MapGen.floor_at(global_position.x) - 10.0 \
-			and Deep.at(player).y > global_position.y + 60.0:
-		global_position.y += 6.0
 	var r: Array = _brain.range
 	var want := 0.0
 	if dist > float(r[1]):

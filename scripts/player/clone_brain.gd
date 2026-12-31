@@ -54,7 +54,13 @@ var _holds := {}             # action -> seconds left to hold it
 var _charge_left := -1.0     # charged skill: hold the key this much longer
 var _charge_action := ""
 var _stuck_t := 0.0
-var _last_x := 0.0
+var _last := Vector3.ZERO
+var _stuck_at := Vector3.INF
+var _tries := 0              # how often it got stuck around here
+var _wanted := Vector2.RIGHT # where it wants to go (x, depth)
+var _detour := Vector2.RIGHT # where it goes instead for _detour_t seconds
+var _detour_t := 0.0
+var _hand := 1.0 if randf() < 0.5 else -1.0   # the side it tries first
 var _dodged := {}            # enemy instance id -> time it was dodged
 var _t := 0.0
 var _refresh := 0.0
@@ -98,6 +104,9 @@ func _turn_to(o: Variant) -> void:
 func _turn_at(spot: Vector2) -> void:
 	var to: Vector2 = spot - Vector2(clone.global_position.x, clone.depth)
 	if to.length_squared() > 200.0:
+		_wanted = to
+		if _detour_t > 0.0:
+			to = _detour
 		Deep.turn(clone, Deep.lane_of(to))
 		Deep.refresh(clone)
 
@@ -140,6 +149,10 @@ func _act(delta: float) -> void:
 ## Builds this frame's buttons from the held plan and one-frame taps.
 func _feed(delta: float) -> void:
 	var now := {}
+	if _detour_t > 0.0 and clone.state == clone.State.NORMAL and not _holds.has("guard"):
+		Deep.turn(clone, Deep.lane_of(_detour))
+		Deep.refresh(clone)
+		_move = signf(_detour.dot(clone.lane))
 	if _move < 0.0:
 		now["move_left"] = true
 	elif _move > 0.0:
@@ -263,7 +276,6 @@ func _follow(owner_p) -> void:
 	var dx: float = goal - clone.global_position.x
 	if not Deep.flat and clone.state == clone.State.NORMAL:
 		var spot := Vector2(owner_p.global_position.x, owner_p.depth) + Deep.heading(owner_p).orthogonal() * side * off
-		spot.y = clampf(spot.y, -Deep.limit(clone), Deep.limit(clone))
 		_turn_at(spot)
 		dx = (spot - Vector2(clone.global_position.x, clone.depth)).dot(clone.lane)
 	_move = signf(dx) if absf(dx) > 24.0 else 0.0
@@ -337,17 +349,27 @@ func _vertical(dy: float, adx: float, want_fly: bool) -> void:
 		_hold("jump", 0.25)   # air jump at the top of the arc
 
 
-## A moving clone that doesn't get anywhere jumps (walls, steps).
+## A moving clone that doesn't get anywhere jumps (walls, steps). If that
+## doesn't help, it walks around whatever stands there: first one side, then
+## the other, a bit further each time.
 func _track_stuck(delta: float) -> void:
-	var x: float = clone.global_position.x + clone.depth
-	if _move != 0.0 and absf(x - _last_x) < 0.5 and clone.is_on_floor() and clone.state == clone.State.NORMAL:
+	_detour_t = maxf(0.0, _detour_t - delta)
+	var here: Vector3 = clone.spot()
+	if here.distance_to(_stuck_at) > 90.0 and _detour_t <= 0.0:
+		_tries = 0
+	if _move != 0.0 and here.distance_to(_last) < 0.5 and clone.is_on_floor() and clone.state == clone.State.NORMAL:
 		_stuck_t += delta
 		if _stuck_t > 0.35 and _can("jump"):
 			_hold("jump", 0.32)
 			_stuck_t = 0.0
+			_tries += 1
+			_stuck_at = here
+			if _tries >= 2 and not Deep.flat:
+				_detour = _wanted.rotated((1.35 if _tries % 2 == 0 else -1.35) * _hand).normalized()
+				_detour_t = minf(0.35 + 0.25 * _tries, 1.8)
 	else:
 		_stuck_t = 0.0
-	_last_x = x
+	_last = here
 
 
 ## Dash away from an enemy winding up at it, jump or dash over projectiles.

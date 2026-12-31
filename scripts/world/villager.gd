@@ -12,7 +12,7 @@ var def: Dictionary
 var portrait := false      # big, on the screen of the conversation
 var _t := randf() * 10.0
 var _facing := -1.0
-var _home := 0.0
+var _home := Vector3.ZERO
 var _step := 0.0           # > 0 while walking
 
 
@@ -20,10 +20,6 @@ var watching := false      # sieht den Spieler an
 var rig: FolkLook
 var facing: float:
 	get: return _facing
-## Wo sie quer zum Weg stehen: die Handwerker bei ihren Maschinen am Rand.
-const ACROSS := {"mira": 130.0, "oda": -60.0, "tilo": 60.0, "ilka": -140.0, "jorun": -140.0, "pim": -120.0, "brann": -120.0, "sefa": -130.0,
-	"korrag": 120.0, "sarukh": 130.0, "ren": 140.0, "lihin": 80.0}
-
 
 func look(delta: float) -> void:
 	if portrait:
@@ -34,10 +30,19 @@ func look(delta: float) -> void:
 
 
 func _ready() -> void:
-	if not portrait and not Deep.flat:
-		depth = ACROSS.get(def.get("id", ""), 0.0)
 	z_index = 4
-	_home = position.x
+	if not portrait:
+		_home = VillageData.at(def.id)
+		_home.y = MapGen.floor_of(_home + Vector3(0, -20, 0)) if def.id != "mira" else _home.y
+		position = Vector2(_home.x, _home.y)
+		depth = _home.z
+		_face(Vector2(-_home.x, -_home.z))
+
+
+## Looks that way (x, depth).
+func _face(way: Vector2) -> void:
+	lane = Vector2.RIGHT if Deep.flat else Deep.lane_of(way)
+	_facing = 1.0 if lane.dot(way) >= 0.0 else -1.0
 
 
 func _process(delta: float) -> void:
@@ -51,12 +56,12 @@ func _process(delta: float) -> void:
 	_step = 0.0
 	watching = player != null and Deep.dist(player, self) < 190.0
 	if watching:
-		_facing = -1.0 if player.global_position.x < global_position.x else 1.0
+		_face(Vector2(player.global_position.x - global_position.x, player.depth - depth))
 	elif way > 0.0:
-		var goal := _home + sin(_t * 0.5) * way
+		var goal := _home.x + sin(_t * 0.5) * way
 		_step = absf(goal - position.x)
 		if _step > 0.05:
-			_facing = signf(goal - position.x)
+			_face(Vector2(goal - position.x, 0))
 		position.x = move_toward(position.x, goal, 90.0 * delta)
 	if GameFeel.on_screen(global_position, 200.0):
 		redraw()

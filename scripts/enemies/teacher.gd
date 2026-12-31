@@ -13,7 +13,9 @@ const HIT_MAX := 0.05
 const HIT_MIN := 0.022
 
 var fighting := false
-var goal_x := NAN
+var goal_s := NAN
+## How far up the hill he is (PrologueData.at).
+var s := 0.0
 var bowing := false
 
 var _swing_t := 0.0
@@ -26,8 +28,7 @@ func _ready() -> void:
 	display_name = def.name
 	super._ready()
 	remove_from_group("enemies")
-	collision_layer = 0
-	facing = 1.0
+	_take_place()
 
 
 func level() -> int:
@@ -35,11 +36,11 @@ func level() -> int:
 
 
 func walk_to(x: float) -> void:
-	goal_x = x
+	goal_s = x
 
 
 func walking() -> bool:
-	return not is_nan(goal_x)
+	return not is_nan(goal_s)
 
 
 ## Pose for showing a skill.
@@ -51,14 +52,13 @@ func show_clones() -> void:
 	_ghost_t = 1.8
 
 
-func start_fight(bounds: Vector2) -> void:
-	goal_x = NAN
+func start_fight(bounds: Vector4) -> void:
+	goal_s = NAN
 	fighting = true
-	arena = bounds
-	_gy = MapGen.floor_at(global_position.x)
+	court = bounds
+	_gy = bounds.w
 	hp = max_hp
 	add_to_group("enemies")
-	collision_layer = 1 << 2
 	_set_ai(AI.IDLE)
 
 
@@ -72,7 +72,6 @@ func _die(_knockback: Vector2) -> void:
 		return
 	fighting = false
 	remove_from_group("enemies")
-	collision_layer = 0
 	velocity = Vector2.ZERO
 	stunned = 0.0
 	slowed = 0.0
@@ -99,23 +98,42 @@ func _physics_process(delta: float) -> void:
 		ai = AI.ATTACK if _swing_t > 0.0 else AI.IDLE
 	velocity = Vector2.ZERO
 	if walking():
-		var way := goal_x - global_position.x
-		facing = signf(way) if absf(way) > 1.0 else facing
+		var way := signf(goal_s - s)
+		# The numbers along the way are not all equally far apart.
+		var tight := maxf(PrologueData.at(s + 4.0).distance_to(PrologueData.at(s - 4.0)) / 8.0, 0.2)
+		s = move_toward(s, goal_s, WALK_SPEED / tight * delta)
+		_face(PrologueData.ahead(s) * way)
 		velocity.x = facing * WALK_SPEED
-		global_position.x = move_toward(global_position.x, goal_x, WALK_SPEED * delta)
-		if absf(way) < 2.0:
-			goal_x = NAN
+		if is_equal_approx(s, goal_s):
+			goal_s = NAN
 	elif _swing_t > 0.0:
-		facing = 1.0   # shows it to the puppets, not to the player
+		_face(PrologueData.ahead(s))   # shows it to the puppets, not to the player
 	elif is_instance_valid(player):
-		facing = signf(player.global_position.x - global_position.x + 0.01)
+		_face(Vector2(player.global_position.x - global_position.x, player.depth - depth))
 	# Up a step before he reaches it, down after it; over a pit in one bound.
-	var x := global_position.x
-	var goal_y := minf(MapGen.floor_at(x), MapGen.floor_at(x + facing * 45.0)) if walking() else MapGen.floor_at(x)
-	if not is_finite(MapGen.ground_at(x)):
-		goal_y -= 70.0
-	global_position.y = move_toward(global_position.y, goal_y, 900.0 * delta)
+	var here := PrologueData.at(s)
+	var y := MapGen.floor_of(here + Vector3(0, -120, 0))
+	if walking():
+		y = minf(y, MapGen.floor_of(PrologueData.at(goal_s if absf(goal_s - s) < 14.0 else s + 14.0 * signf(goal_s - s)) + Vector3(0, -200, 0)))
+	if not is_finite(MapGen.ground_of(here + Vector3(0, -120, 0))):
+		y -= 70.0
+	global_position = Vector2(here.x, move_toward(global_position.y, y, 900.0 * delta))
+	depth = 0.0 if Deep.flat else here.z
 	redraw()
+
+
+func _take_place() -> void:
+	var here := PrologueData.at(s)
+	here.y = MapGen.floor_of(here + Vector3(0, -120, 0))
+	set_spot(here)
+	_face(PrologueData.ahead(s))
+
+
+func _face(way: Vector2) -> void:
+	if way.length() < 0.01:
+		return
+	lane = Vector2.RIGHT if Deep.flat else Deep.lane_of(way)
+	facing = 1.0 if lane.dot(way) >= 0.0 else -1.0
 
 
 ## In 3D: zwei Abbilder neben ihm, solange er die Trugbilder zeigt.

@@ -19,7 +19,6 @@ const Afterimage := preload("res://scripts/fx/afterimage.gd")
 const SkillRunner := preload("res://scripts/player/skills.gd")
 const MapObject := preload("res://scripts/world/objects/map_object.gd")
 const Block := preload("res://scripts/player/block.gd")
-const ENEMY_LAYER := 1 << 2  # physics layer 3 "enemies"
 
 const M := PlayerData.MOVEMENT
 const D := PlayerData.DASH
@@ -115,7 +114,6 @@ var _squash := Vector2.ONE
 var cast_t := 0.0
 var _run_cycle := 0.0
 var _anim := 0.0
-var _hitbox_shape := RectangleShape2D.new()
 
 
 func _ready() -> void:
@@ -134,8 +132,6 @@ func _ready() -> void:
 	add_child(skills)
 	if puppet:
 		skills.set_physics_process(false)
-		collision_layer = 0
-		collision_mask = 0
 	refresh_stats()
 	hp = stats.max_hp
 	energy = stats.max_energy
@@ -454,7 +450,7 @@ func _tick_self(delta: float) -> void:
 		set_meta("still", float(get_meta("still", 0.0)) + delta if absf(velocity.x) < 20.0 and is_on_floor() and state != State.ATTACK else maxf(0.0, float(get_meta("still", 0.0)) - delta * 2.0))
 
 	if state != State.NORMAL:
-		_let_go()
+		_climb_t = -1.0
 	match state:
 		State.NORMAL:
 			_state_normal(delta)
@@ -471,6 +467,8 @@ func _tick_self(delta: float) -> void:
 	if guard:
 		guard.shape_velocity()
 	Deep.slide(self)
+	if not is_clone and is_instance_valid(View.main) and View.main.get("director"):
+		View.main.director.hold(self)
 	Deep.refresh(self)
 	_after_move()
 	_redraw()
@@ -554,7 +552,7 @@ func face_aim() -> void:
 # ---------------------------------------------------------------------------
 
 func _state_normal(delta: float) -> void:
-	if hang and _state_hang():
+	if _climbing(delta):
 		return
 	var dir: float = walk_axis()
 	if dir != 0.0 and not (charging and steers_free()):
@@ -564,7 +562,6 @@ func _state_normal(delta: float) -> void:
 
 	_apply_horizontal(dir, delta)
 	_apply_gravity(delta, 0.3 if charging else 1.0)
-	_handle_drop(delta)
 	if guard and guard.helpless():
 		return
 	if not charging:
@@ -586,53 +583,58 @@ func _state_normal(delta: float) -> void:
 		_start_attack(0 if _since_attack > C.combo_reset or _combo_index >= _combo().size() else _combo_index)
 
 
-## Rope the player holds on to (world/objects/vine.gd), or null.
-var hang: Node2D
+# --- Hochziehen an Kanten -----------------------------------------------------
+
+## So hoch über den Füßen darf die Kante liegen (px), so lange dauert es.
+const LEDGE := Vector2(20.0, 112.0)
+const PULL := 0.26
+var _climb_t := -1.0
+var _climb_from := Vector3.ZERO
+var _climb_to := Vector3.ZERO
 
 
-func can_hang() -> bool:
-	return hang == null and state == State.NORMAL and not is_on_floor() and not flying and not charging and not is_clone
-
-
-func grab_rope(rope: Node2D) -> void:
-	hang = rope
-	_air_dashes = 0
-	_jump_buffer = 0.0
-	Sfx.play("swing", 0.7)
-
-
-func _let_go() -> void:
-	if hang:
-		hang.let_go()
-		hang = null
-
-
-## Swinging. false = let go, the normal state goes on this frame.
-func _state_hang() -> bool:
-	if not is_instance_valid(hang):
-		hang = null
-		return false
-	var dir: float = walk_axis()
-	if dir != 0.0:
+## Gegen eine Kante gesprungen: hinauf. true: diesen Schritt macht es allein.
+func _climbing(delta: float) -> bool:
+	if _climb_t < 0.0:
+		if is_on_floor() or flying or charging or Deep.flat or velocity.y < -330.0 or env_water_t > 0.0 and velocity.y > 60.0:
+			return false
+		var dir := walk_axis()
+		if absf(dir) < 0.3:
+			return false
+		var way := lane * signf(dir)
+		var ahead := Vector3(global_position.x + way.x * 34.0, global_position.y, depth + way.y * 34.0)
+		var hit := Solid.ray(Solid.m(ahead.x, ahead.y - LEDGE.y, ahead.z), Solid.m(ahead.x, ahead.y - LEDGE.x, ahead.z))
+		if hit.is_empty() or hit.normal.y < 0.75:
+			return false
+		var top := Solid.px(hit.position)
+		# Nur wo man wirklich hängen bleibt, und wo oben Platz ist.
+		if not Solid.between(Vector3(global_position.x, top.y + 14.0, depth), Vector3(ahead.x + way.x * 12.0, top.y + 14.0, ahead.z + way.y * 12.0)) or not Solid.fits(self, top):
+			return false
+		_climb_t = 0.0
+		_climb_from = spot()
+		_climb_to = top + Vector3(way.x, 0, way.y) * 10.0
 		facing = signf(dir)
-	hang.pump(dir)
-	var swing: Vector2 = hang.swing()
+		_air_dashes = 0
+		Sfx.play("swing", 0.7)
+	_climb_t += delta / PULL
+	var k := clampf(_climb_t, 0.0, 1.0)
+	var at := _climb_from.lerp(_climb_to, smoothstep(0.55, 1.0, k))
+	at.y = lerpf(_climb_from.y, _climb_to.y - 2.0, smoothstep(0.0, 0.75, k))
+	set_spot(at)
 	velocity = Vector2.ZERO
-	if _jump_buffer > 0.0:
-		_let_go()
+	_apex_y = at.y
+	_coyote = M.coyote_time
+	if k >= 1.0:
+		_climb_t = -1.0
+		_air_jumps_left = maxi(_air_jumps_left, M.air_jumps)
+	elif _jump_buffer > 0.0 and k > 0.5:
+		_climb_t = -1.0
 		_do_jump(1.0)
-		skills.on_jump(false)
-		velocity.x = clampf(swing.x * 1.15, -720.0, 720.0)
-		_air_jumps_left = maxi(_air_jumps_left, 1)
-		return false
-	if inp.is_action_just_pressed(MapGen.down_key(inp)) or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
-		_let_go()
-		velocity = swing
-		return false
-	global_position = global_position.lerp(hang.grip() + Vector2(0, 84), 0.6)
-	depth = lerpf(depth, hang.depth, 0.6)
-	_apex_y = global_position.y
 	return true
+
+
+func is_climbing() -> bool:
+	return _climb_t >= 0.0
 
 
 func _state_hurt(delta: float) -> void:
@@ -762,10 +764,6 @@ func _tick_timers(delta: float) -> void:
 		add_energy(regen * delta)
 	if inp.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
-	if not _dropping.is_empty():
-		_drop_t -= delta
-		if _drop_t <= 0.0:
-			_end_drop()
 	if is_on_floor():
 		_coyote = M.coyote_time
 		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0) \
@@ -787,9 +785,7 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 			target += env_push * k
 			# Was quer zur Laufrichtung schiebt.
 			var side := (env_way - lane * k) * env_push * 0.8 * delta
-			depth += side.y
-			if absf(side.x) > 0.01:
-				move_and_collide(Vector2(side.x, 0.0))
+			Solid.nudge(self, side.x, side.y)
 	var rate: float
 	if is_on_floor():
 		rate = M.ground_accel if dir != 0.0 else M.ground_friction
@@ -831,88 +827,18 @@ func _handle_jump() -> void:
 		velocity.y *= M.jump_cut
 
 
-## One-way platforms the player stands on; empty on solid ground.
-func _platforms_below() -> Array[Node]:
-	var found: Array[Node] = []
-	if not is_on_floor():
-		return found
-	for i in 4:   # may stand on the seam of several
-		var hit := move_and_collide(Vector2(0, 4), true)
-		if hit == null:
-			break
-		var shape := hit.get_collider_shape() as CollisionShape2D
-		var body := hit.get_collider() as PhysicsBody2D
-		if shape == null or body == null or not shape.one_way_collision:
-			for b in found:
-				remove_collision_exception_with(b)
-			return []
-		add_collision_exception_with(body)   # look past it for the next one
-		found.append(body)
-	for b in found:
-		remove_collision_exception_with(b)
-	return found
-
-
-## For the touch ↓ button, which shows up on platforms.
-func can_drop() -> bool:
-	return state == State.NORMAL and not _platforms_below().is_empty()
-
-
-## S / ↓ on a one-way platform: fall through it.
-const DROP_TIME := 0.25
-## S also aims skills down, so a held S waits this long: a skill pressed in
-## that time is aimed down and the player stays on the platform. Letting go
-## drops at once.
-const DROP_DELAY := 0.15
-var _drop_wait := -1.0
-var _dropping: Array[Node] = []
-var _drop_t := 0.0
-
-
-func _handle_drop(delta: float) -> void:
-	if is_clone:
-		return
-	if inp.is_action_just_pressed(MapGen.down_key(inp)) and not charging and not _platforms_below().is_empty():
-		_drop_wait = DROP_DELAY
-	if _drop_wait < 0.0:
-		return
-	if charging or SkillData.AIMED_SKILLS.any(func(a: String) -> bool: return inp.is_action_just_pressed(a)):
-		_drop_wait = -1.0
-		return
-	_drop_wait -= delta
-	if _drop_wait <= 0.0 or not inp.is_action_pressed(MapGen.down_key(inp)):
-		_drop_wait = -1.0
-		_drop_through()
-
-
-func _drop_through() -> void:
-	var below := _platforms_below()
-	if below.is_empty():
-		return
-	_end_drop()
-	_dropping = below
-	_drop_t = DROP_TIME
-	for b in _dropping:
-		add_collision_exception_with(b)
-	_coyote = 0.0
-	velocity.y = maxf(velocity.y, 120.0)
-
-
-func _end_drop() -> void:
-	for b in _dropping:
-		if is_instance_valid(b):
-			remove_collision_exception_with(b)
-	_dropping.clear()
-
-
 ## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): up / down (fly_up,
 ## fly_down) fly freely at flight speed, up to FLIGHT_CEILING; without
 ## input you hover until you land.
 const FLIGHT_CEILING := -1150.0
 
-## Counted from the floor below, maps have several.
+## Counted from the floor below, maps have several. Over an abyss (the floor
+## there may lie far down) it counts from where one last stood.
 func _ceiling() -> float:
-	return float(MapGen.current.get("ceiling", FLIGHT_CEILING)) + (MapGen.floor_at(global_position.x, global_position.y - 40.0) if MapGen.current.has("layered") else 0.0)
+	var ground := MapGen.floor_of(spot() - Vector3(0, 40, 0))
+	if _safe.is_finite() and not Deep.flat:
+		ground = minf(ground, _safe.y)
+	return ground + float(MapGen.current.get("ceiling", FLIGHT_CEILING))
 
 
 var flying := false
@@ -924,7 +850,7 @@ func _handle_flight(delta: float) -> void:
 	if lvl < MasteryData.FLIGHT_LEVEL:
 		flying = false
 		return
-	var v_axis: float = inp.get_axis(MapGen.up_key(inp), MapGen.down_key(inp))
+	var v_axis: float = inp.get_axis("fly_up", "fly_down")
 	# Gehaltene Sprungtaste: am höchsten Punkt geht der Sprung in Flug über.
 	if v_axis == 0.0 and steers_free() and inp.is_action_pressed("jump") and (flying or (not is_on_floor() and velocity.y > -60.0)):
 		v_axis = -1.0
@@ -954,7 +880,7 @@ func _handle_flight(delta: float) -> void:
 var _thrown := false
 
 func throw_up(v: Vector2) -> void:
-	_let_go()
+	_climb_t = -1.0
 	flying = false
 	velocity = v
 	_thrown = true
@@ -1018,36 +944,65 @@ func _try_dash(dir: float) -> void:
 ## Fell into a pit: back to the last solid ground, for a bit of HP. Never
 ## deadly, a fall is a slip, not a defeat.
 const FALL_DAMAGE := 0.08
-var _safe_pos := Vector2.ZERO
-var _safe_depth := 0.0
-var _has_safe := false
+## Weiter als so (px) kommt niemand vom Weg ab.
+const STRAY := 1300.0
+var _safe := Vector3.INF
+var _last := Vector3.INF
+
+
+## Hier steht man sicher: hierher kommt man nach einem Sturz zurück.
+func rest_at(at: Vector3) -> void:
+	_safe = at
 
 
 func _check_fall() -> void:
-	if is_on_floor() and state != State.DEAD:
-		# Only real ground counts (not a plank over the pit), a step back
-		# from the edge.
-		var gy := MapGen.ground_at(global_position.x, global_position.y - 40.0)
-		if is_finite(gy) and absf(gy - global_position.y) < 6.0 \
-				and absf(MapGen.ground_at(global_position.x - 50.0, gy - 40.0) - gy) < 130.0 and absf(MapGen.ground_at(global_position.x + 50.0, gy - 40.0) - gy) < 130.0:
-			_safe_pos = global_position
-			_safe_depth = depth
-			_has_safe = true
-	if not MapGen.fallen(global_position) or (not is_clone and MapGen.shaft_at(global_position.x)):
+	var here := spot()
+	if not Deep.flat and _last.is_finite() and MapGen.astray(here) > STRAY and MapGen.astray(here) > MapGen.astray(_last):
+		here = Vector3(_last.x, here.y, _last.z)
+		set_spot(here)
+	_last = here
+	if is_on_floor() and state != State.DEAD and Engine.get_physics_frames() % 6 == 0 and _stands_well(here):
+		_safe = here
+	if not MapGen.fallen(here) and not _over_nothing(here):
 		return
-	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
-	if MapGen.current.has("layered") and (not _has_safe or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0):
+	var back := _safe if _safe.is_finite() else MapGen.rescue(here)
+	if absf(MapGen.ground_of(back) - back.y) > 8.0:
 		back = MapGen.rescue(back)   # the ground one stood on is gone
 	if VersusData.on():
 		back = Versus.match_node.after_fall(back)
-	global_position = back + Vector2(0, -4)
-	depth = _safe_depth
+	set_spot(back + Vector3(0, -4, 0))
+	_last = spot()
 	velocity = Vector2.ZERO
 	if state != State.DEAD:
 		hp = maxf(1.0, hp - stats.max_hp * FALL_DAMAGE)
 		_iframes = 1.2
 		GameFeel.text_popup(global_position + Vector2(0, -110), "Abgestürzt", Color(1.0, 0.6, 0.5))
 		Sfx.play("hurt")
+	if not is_clone and not puppet and self == View.player and is_instance_valid(View.cam):
+		View.cam.snap()
+
+
+## Im freien Fall unter dem Weg, und darunter kommt nichts mehr: nicht erst
+## warten, bis man unten aus der Welt fällt.
+func _over_nothing(at: Vector3) -> bool:
+	if flying or velocity.y < 900.0 or is_finite(MapGen.ground_of(at)):
+		return false
+	var i := MapGen.way_index(at)
+	return i >= 0 and at.y > float(MapGen.current.path[i].y) + 700.0
+
+
+## Fester Boden, der bleibt, auch einen Schritt weiter in jede Richtung?
+func _stands_well(at: Vector3) -> bool:
+	var p := Solid.m(at.x, at.y - 20.0, at.z)
+	var hit := Solid.ray(p, p - Vector3(0, 0.8, 0))
+	if hit.is_empty() or hit.collider.has_meta("shaky") or hit.collider.get_parent().has_meta("shaky"):
+		return false
+	for d: Vector3 in [Vector3(45, 0, 0), Vector3(-45, 0, 0), Vector3(0, 0, 45), Vector3(0, 0, -45)]:
+		if Deep.flat and d.z != 0.0:
+			continue
+		if absf(MapGen.ground_of(at + d) - at.y) > 60.0:
+			return false
+	return true
 
 
 ## Meteorlandung (Sprung & Flug mastery): a landing after falling this far
@@ -1114,14 +1069,6 @@ func _check_hits(move: Dictionary) -> void:
 	if finisher and (not is_fist() or GameState.linked("duel_master")) and GameState.has_perk("sword", "spin"):
 		size.x *= 2.0   # Rundumschlag: behind the player too
 		center.x = 0.0
-	_hitbox_shape.size = size
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = _hitbox_shape
-	query.transform = Transform2D(0.0, global_position + center)
-	query.collision_mask = ENEMY_LAYER
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-
 	if not _scenery_hit:
 		_scenery_hit = true
 		var push: float = facing if center.x != 0.0 else walk_axis()
@@ -1130,11 +1077,8 @@ func _check_hits(move: Dictionary) -> void:
 	Deep.breadth = SWING_BREADTH + (size.x * 0.5 if center.x == 0.0 else 0.0)
 	if center.x == 0.0:
 		Deep.around += 1
-	if VersusData.on() or not Deep.flat:
-		var box := Rect2(global_position + center - size * 0.5, size)
-		touched = foes().filter(func(e: Node) -> bool: return e.has_method("hurtbox_rect") and box.intersects(e.hurtbox_rect()))
-	else:
-		touched = get_world_2d().direct_space_state.intersect_shape(query, 16).map(func(r: Dictionary) -> Node: return r.collider)
+	var box := Rect2(global_position + center - size * 0.5, size)
+	touched = foes().filter(func(e: Node) -> bool: return e.has_method("hurtbox_rect") and box.intersects(e.hurtbox_rect()))
 	if center.x == 0.0:
 		Deep.around -= 1
 	Deep.breadth = 22.0
@@ -1446,7 +1390,7 @@ func _puppet_tick(delta: float) -> void:
 	# Dead reckoning: move with the last known velocity, then ease toward
 	# where the partner should be by now (their data is ~150 ms old).
 	_net_target += Vector2(_net_vel.x * lane.x, _net_vel.y) * delta
-	_net_depth = clampf(_net_depth + _net_vel.x * lane.y * delta, -Deep.HALF, Deep.HALF)
+	_net_depth = _net_depth + _net_vel.x * lane.y * delta
 	depth = lerpf(depth, _net_depth, 1.0 - exp(-12.0 * delta))
 	global_position = global_position.lerp(_net_target, 1.0 - exp(-12.0 * delta))
 	if puppet_floor and absf(velocity.x) > 30.0:

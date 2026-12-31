@@ -233,7 +233,7 @@ func _draw_arrows() -> void:
 		Ink.poly(_arrows, PackedVector2Array([q + d * 14.0, q + d.orthogonal() * 8.0 - d * 6.0, q - d.orthogonal() * 8.0 - d * 6.0]), c)
 	if m.mode() == "fires":
 		for i in m.fires.size():
-			var at: Vector2 = View.screen(m.arena.fire_at(i) + Vector2(0, -100))
+			var at: Vector2 = View.screen(Vector2(m.arena.fire_at(i).x, m.arena.fire_at(i).y - 100.0), m.arena.fire_at(i).z)
 			if at.x > 0.0 and at.x < vp.x:
 				continue
 			var q := Vector2(22.0 if at.x < 0.0 else vp.x - 22.0, clampf(at.y, 150.0, vp.y - 130.0) + (i - 2) * 6.0)

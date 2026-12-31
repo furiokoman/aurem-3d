@@ -10,19 +10,25 @@ class_name VillageData
 ## A person:
 ##   from  : appears once this stage has been reached (1 = from the start)
 ##   until : ... and is gone again from this stage on
-##   x     : place, walk = strolls that far to both sides
+##   walk  : strolls that far to both sides of its place (SPOTS)
 ##   shop  : what the conversation offers: healer, mill, forge, smith, echo
 ##   look  : see scripts/world/villager.gd
 ##   hello : first line, another one each time
 ##   ask   : [question, [answer per act 1..5]]; fewer answers = the last one stays
 
-const START := 240.0
-const GATE := 2700.0
-const LENGTH := 2900.0
-const FIRE := 460.0
+## Where everybody and everything is, in m: [x, height, z] and, for what has a
+## front, the point it looks at [x, z].
+const SPOTS := {
+	"fire": [0.0, 0.0, 0.0, 0.0, 9.0], "gate": [33.0, 0.0, 5.7, 20.0, 4.0],
+	"mill": [13.5, -2.5, 31.5, 7.0, 25.0], "forge": [17.0, 0.0, -13.0, 14.0, -4.0], "echo": [3.0, 3.5, -32.5, 1.0, -22.0],
+	"anvil": [23.5, 0.0, -5.0, 16.0, -2.0], "herbs": [-9.5, 0.0, -12.5, 0.0, 0.0],
+	"mira": [-4.4, 0.95, 3.4], "oda": [2.6, 0.0, -2.2], "tilo": [5.0, 0.0, 6.0], "ilka": [-7.6, 0.0, -10.2], "jorun": [9.0, -2.5, 28.0],
+	"pim": [14.2, 0.0, -10.0], "brann": [20.6, 0.0, -2.4], "sefa": [-0.6, 3.5, -29.5], "korrag": [-9.5, 0.0, 9.0], "sarukh": [-13.2, 0.0, 4.5],
+	"ren": [8.0, 3.5, -28.5], "lihin": [-6.5, 3.5, -27.0],
+}
 
 const PEOPLE := [
-	{"id": "mira", "name": "Mira", "role": "Die große Eule", "from": 1, "x": 330.0, "look": {"kind": "owl"},
+	{"id": "mira", "name": "Mira", "role": "Die große Eule", "from": 1, "look": {"kind": "owl"},
 		"hello": ["Mira plustert sich auf und schuhut leise.", "Mira legt den Kopf schief. Fast ganz herum.", "Mira schließt die Augen und lässt sich kraulen."],
 		"ask": [["Danke fürs Retten.", ["Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."]],
 			["Woher kommt Mira?", ["Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg.", "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens.", "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L.", "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."]]]},
@@ -32,32 +38,32 @@ const PEOPLE := [
 		"ask": [["Wie geht es dem Dorf?", ["Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte.", "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer.", "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt.", "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben.", "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."]],
 			["Was gibt es Neues?", ["Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier.", "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter.", "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor.", "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt.", "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."]],
 			["Wer war Vael für das Dorf?", ["Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen.", "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte.", "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr.", "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht.", "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."]]]},
-	{"id": "tilo", "name": "Tilo", "role": "Will später Wächter werden", "from": 1, "x": 690.0, "walk": 90.0,
+	{"id": "tilo", "name": "Tilo", "role": "Will später Wächter werden", "from": 1, "walk": 90.0,
 		"look": {"coat": Color(0.3, 0.5, 0.55), "hair": Color(0.72, 0.42, 0.2), "size": 0.66, "item": "wood"},
 		"hello": ["Die Wacht! Die echte Wacht!", "Ich habe heute schon dreimal gegen den Brunnen gewonnen!", "Pssst. Ich bin gerade ein Schatten."],
 		"ask": [["Was übst du da?", ["Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine.", "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut.", "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin.", "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion.", "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."]],
 			["Hast du keine Angst?", ["Doch. Aber Mira passt auf, und die sieht im Dunkeln.", "Nur nachts. Und ein bisschen morgens.", "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem.", "Nein! Na ja. Der schwarze Himmel ist schon gemein.", "Jetzt nicht mehr. Jetzt gibt es ja Sterne."]]]},
-	{"id": "ilka", "name": "Ilka", "role": "Heilerin", "from": 1, "x": 930.0, "shop": "healer",
+	{"id": "ilka", "name": "Ilka", "role": "Heilerin", "from": 1, "shop": "healer",
 		"look": {"coat": Color(0.42, 0.62, 0.45), "hair": Color(0.3, 0.18, 0.14), "style": "braid", "apron": true, "item": "bottle"},
 		"hello": ["Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch.", "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt.", "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."],
 		"ask": [["Was ist in den Tränken?", ["Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner.", "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden.", "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen.", "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht.", "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."]],
 			["Wie geht es den Verletzten?", ["Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund.", "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht.", "Die Betten sind leer. Ich habe vor Schreck durchgezählt.", "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja.", "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."]]]},
-	{"id": "jorun", "name": "Jorun", "role": "Müllerin und Tüftlerin", "from": 1, "x": 1330.0, "shop": "mill",
+	{"id": "jorun", "name": "Jorun", "role": "Müllerin und Tüftlerin", "from": 1, "shop": "mill",
 		"look": {"coat": Color(0.62, 0.5, 0.34), "hair": Color(0.85, 0.66, 0.35), "style": "short", "apron": true, "item": "wrench"},
 		"hello": ["Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg.", "Hört sich das gesund an? Für mich hört sich das gesund an.", "Früher habe ich Mehl gemahlen. Splitter stauben weniger."],
 		"ask": [["Wie funktioniert die Mühle?", ["Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig.", "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad.", "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen.", "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen.", "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."]],
 			["Was wird als Nächstes gebaut?", ["Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt.", "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an.", "Größere Räder. Es gibt immer größere Räder.", "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet.", "Einen Backofen. Nur einen Backofen. Herrlich."]]]},
-	{"id": "pim", "name": "Pim", "role": "Lehrling am Schmelzofen", "from": 2, "x": 1590.0, "shop": "forge",
+	{"id": "pim", "name": "Pim", "role": "Lehrling am Schmelzofen", "from": 2, "shop": "forge",
 		"look": {"coat": Color(0.55, 0.38, 0.3), "hair": Color(0.9, 0.72, 0.42), "size": 0.88, "apron": true, "item": "hammer"},
 		"hello": ["Vorsicht, heiß! Das hier auch. Und das da auch.", "Heute ist noch nichts explodiert. Fast nichts.", "Eisen rein, Klinge raus. Dazwischen bete ich."],
 		"ask": [["Kann Pim das schon?", ["Schwerter ja. Handschuhe ja. Suppe nein.", "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg.", "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!", "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an.", "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."]],
 			["Was braucht der Ofen?", ["Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht.", "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt.", "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt.", "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."]]]},
-	{"id": "brann", "name": "Brann", "role": "Schmied", "from": 4, "x": 2030.0, "shop": "smith",
+	{"id": "brann", "name": "Brann", "role": "Schmied", "from": 4, "shop": "smith",
 		"look": {"coat": Color(0.36, 0.28, 0.26), "hair": Color(0.2, 0.15, 0.14), "style": "bald", "beard": true, "apron": true, "size": 1.12, "item": "hammer"},
 		"hello": ["Hm. Zeig die Klinge. Hm. Das geht besser.", "Gutes Eisen lügt nicht. Leute schon.", "Leise. Der Stahl hört zu."],
 		"ask": [["Woher kommt Brann?", ["Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus.", "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht.", "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel.", "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es.", "Von hier. Das habe ich gestern beschlossen."]],
 			["Was macht eine gute Waffe aus?", ["Die Hand, die sie hält. Die Hälfte vom Rest bin ich.", "Dass man sie weglegen kann.", "Geduld. Jeder Schlag zu viel ist einer zu viel.", "Dass sie am Ende noch ganz ist. Und der Mensch auch."]]]},
-	{"id": "sefa", "name": "Sefa", "role": "Schülerin aus dem Waldtempel", "from": 6, "x": 2400.0, "shop": "echo",
+	{"id": "sefa", "name": "Sefa", "role": "Schülerin aus dem Waldtempel", "from": 6, "shop": "echo",
 		"look": {"coat": Color(0.52, 0.25, 0.28), "hair": Color(0.1, 0.1, 0.14), "style": "tail", "item": "scroll"},
 		"hello": ["Hört die Wacht das auch? Der Stein summt.", "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen.", "Bitte leise. Er ist gerade beim Zählen."],
 		"ask": [["Was speichert der Stein?", ["Übung.", "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper.", "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel.", "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig.", "Alles, was die nächsten Schüler einmal brauchen."]],
@@ -102,19 +108,25 @@ static func answer(q: Array) -> String:
 	return q[1][mini(Economy.act(), q[1].size()) - 1]
 
 
-## Always the same place, only more houses with time. Format of MapGen.
+## Always the same place, only more houses with time (stages/home.gd).
+static var _map := {}
 static func layout() -> Dictionary:
-	var roofs: Array = [Rect2(760, -158, 260, 18)]
-	if GameState.best_stage >= 4:
-		roofs.append(Rect2(1890, -164, 280, 18))
-	if GameState.best_stage >= 6:
-		roofs.append(Rect2(1440, -140, 170, 18))
-	return {
-		"length": LENGTH, "bottom": 700.0, "start": Vector2(START, 0.0),
-		"ground": [{"x0": 0.0, "x1": LENGTH, "y": 0.0}],
-		"platforms": roofs, "kinds": roofs.map(func(_r: Rect2) -> String: return "plat"),
-		"pieces": [], "arenas": [], "waves": [], "boss_at": INF, "shards": [], "movers": [], "zones": [], "mechanic": "",
-	}
+	if _map.get("best", -1) != GameState.best_stage:
+		_map = MapGen.single(preload("res://data/world/stages/home.gd").new(), 1, 3)
+		_map["best"] = GameState.best_stage
+	return _map
+
+
+## In the world (px).
+static func at(id: String) -> Vector3:
+	var s: Array = SPOTS[id]
+	return MapGen.px(Vector3(s[0], s[1], s[2]))
+
+
+## ... and in the picture (m), its front to where it looks.
+static func stand(id: String) -> Transform3D:
+	var s: Array = SPOTS[id]
+	return Transform3D(Basis(Vector3.UP, atan2(s[3] - s[0], s[4] - s[2])), Vector3(s[0], s[1], s[2]))
 
 
 ## What the banner says on arrival.

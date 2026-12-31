@@ -133,7 +133,7 @@ static func theme(stage: int) -> Dictionary:
 	return THEMES[(stage - 1) % THEMES.size()]
 
 
-## Layout of a stage: the map (MapGen: ground, platforms, arenas, boss
+## Layout of a stage: the map (MapGen: land, buildings, arenas, boss
 ## arena) plus the waves that are fought in its arenas. Same stage = same
 ## layout.
 static func layout(stage: int) -> Dictionary:
@@ -163,6 +163,6 @@ static func story_layout(stage: int) -> Dictionary:
 	else:
 		waves = EnemyData.waves(stage, m.arenas.size(), rng)
 	for i in waves.size():
-		waves[i].at = float(m.arenas[i].x)
+		waves[i].at = m.arenas[i].at
 	m.waves = waves
 	return m

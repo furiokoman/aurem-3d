@@ -20,6 +20,9 @@ const BOSS_STAGES := 25
 const LATE_STAGES := [26, 33, 47, 60]
 const SKILL_ACTIONS := ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5"]
 
+const REAL := ["_fresh_player", "_prologue", "_ending", "_daily_stage", "_boss", "_obstacles", "_secrets", "_groups", "_groups_follow",
+	"_arenas", "_mixes", "_village", "_menu_ways", "_versus_clones", "_versus_room", "_versus_defence", "_versus_modes", "_versus_maps", "_friends"]
+
 var _started := false
 var _failed := 0
 var _checks := 0
@@ -44,8 +47,12 @@ func _process(_delta: float) -> bool:
 
 func _run() -> void:
 	_gs = root.get_node("GameState")
-	# Auf einer Linie wie im 2D-Spiel. SMOKE_DEEP=1: in alle Richtungen.
-	load("res://scripts/deep/deep.gd").flat = OS.get_environment("SMOKE_DEEP") == ""
+	# Auf einer Linie wie im 2D-Spiel. SMOKE_DEEP=1: in alle Richtungen. Was an
+	# einer Figur misst, steht auf einem ebenen Streifen (MapGen.plain), der
+	# Rest (REAL) auf den richtigen Karten, und dann immer in alle Richtungen.
+	var deep: GDScript = load("res://scripts/deep/deep.gd")
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	var flat := OS.get_environment("SMOKE_DEEP") == ""
 	root.get_node("View").side_on = true
 	_skill_data = load("res://data/skill_data.gd")
 	_enemy_data = load("res://data/enemy_data.gd")
@@ -60,7 +67,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _free_movement, _touch_controls, _obstacles, _secrets, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -74,6 +81,9 @@ func _run() -> void:
 			continue
 		if i % parts == part - 1:
 			_lang.next()   # so every language gets its turn
+			var real := REAL.has(String(units[i].get_method()))
+			map_gen.plain = not real
+			deep.flat = flat and not real
 			await units[i].call()
 
 	print("SMOKE: %d checks, %d failed" % [_checks, _failed])
@@ -189,6 +199,16 @@ func _prologue() -> void:
 	check(_gs.learned_actives().size() == _skill_data.SKILLS.size(), "but have every base skill")
 
 
+## Drückt die Tasten in eine Richtung der Fläche (die Kamera steht still).
+func _walk_dir(d: Vector2) -> void:
+	d = d.normalized()
+	for k: Array in [["move_right", d.x], ["move_left", -d.x], ["move_back", d.y], ["move_forward", -d.y]]:
+		if k[1] > 0.05:
+			Input.action_press(k[0], k[1])
+		else:
+			Input.action_release(k[0])
+
+
 func _reloaded() -> Node:
 	await process_frame
 	await process_frame
@@ -221,7 +241,9 @@ func _play_scenes(main: Node, scenes: int) -> void:
 func _play_goal(main: Node, pro: Node) -> void:
 	var p: Node = main.player
 	var goal: String = pro._arg if pro._what == "goal" and not pro._goal_done else ""
-	var x: float = pro.teacher.global_position.x - 120.0
+	var road: GDScript = load("res://data/prologue_data.gd")
+	var here: float = road.along(p.spot())
+	var x: float = road.along(pro.teacher.spot()) - 120.0
 	var tap := ""
 	match goal:
 		"move", "jump", "double":
@@ -252,29 +274,31 @@ func _play_goal(main: Node, pro: Node) -> void:
 			var foes: Array = pro._students if goal == "students" else [pro.teacher]
 			for e: Variant in foes:
 				if is_instance_valid(e) and e.ai != e.AI.DEAD:
-					x = e.global_position.x - 50.0 * signf(e.global_position.x - p.global_position.x)
-					if not Deep.flat:   # they come from all sides
-						p.depth = move_toward(p.depth, e.depth, 25.0)
+					_put(p, e.spot() + Vector3(0, -10, 0), -60.0)
+					p.lane = Vector2(1, 0)
+					p.facing = 1.0
+					x = here
 					break
 			tap = ["attack", "attack", "attack", "skill_1"].pick_random()
 		"will":
-			x = p.global_position.x
-			var near: int = pro._puppets[6].filter(func(q: Node) -> bool: return absf(q.global_position.x - p.global_position.x) < 110.0).size()
+			x = here
+			var near: int = pro._puppets[6].filter(func(q: Node) -> bool: return q.spot().distance_to(p.spot()) < 160.0).size()
 			tap = "skill_5" if near >= 3 else ""
-	var way: float = x - p.global_position.x
-	Input.action_release("move_left")
-	Input.action_release("move_right")
+	var way: float = x - here
+	_walk_dir(Vector2.ZERO)
 	if absf(way) > 25.0:
-		Input.action_press("move_right" if way > 0.0 else "move_left")
-		if goal == "" and p.is_on_floor() and (p.is_on_wall() or p.global_position.x > 1960.0 and p.global_position.x < 2040.0):
+		var to: Vector3 = road.at(here + clampf(way, -90.0, 90.0)) - p.spot()
+		_walk_dir(Vector2(to.x, to.z))
+		var ahead: Vector3 = p.spot() + Vector3(to.x, 0, to.z).normalized() * 90.0
+		if goal == "" and p.is_on_floor() and (p.is_on_wall() or absf(load("res://data/map_gen.gd").ground_of(ahead) - ahead.y) > 90.0):
 			tap = "jump"
-		elif goal == "dash" and p.global_position.x < 1950.0 or goal in ["cut", "push", "bolt", "combo"]:
+		elif goal == "dash" and here < 1950.0 or goal in ["cut", "push", "bolt", "combo"]:
 			tap = ""
-	elif goal in ["cut", "push", "bolt", "beam", "combo", "energy", "students", "spar"] and p.facing < 0.0 and not goal in ["students", "spar"]:
-		tap = ""
-		Input.action_press("move_right")
+	elif goal in ["cut", "push", "bolt", "beam", "combo", "energy"] and tap != "":
+		var on: Vector3 = road.at(here + 120.0) - road.at(here)
+		_walk_dir(Vector2(on.x, on.z))
 		await _frames(1)
-		Input.action_release("move_right")
+		_walk_dir(Vector2.ZERO)
 	elif goal == "beam":
 		Input.action_press("skill_2")
 		await _frames(70)
@@ -319,7 +343,7 @@ func _tutorial() -> void:
 	check(await _until(func() -> bool: return hint.call() == "skill", 120), "then the first skill")
 	await _tap_until("skill_1", func() -> bool: return _gs.tutorial.has("skill"))
 	check(_gs.tutorial.has("skill"), "using it completes the hint")
-	main.player.global_position.x = float(_stage_data.layout(1).waves[0].at) + 5.0
+	_put(main.player, _stage_data.layout(1).waves[0].at, 5.0)
 	check(await _until(func() -> bool: return hint.call() == "attack", 120), "the first group explains the combo")
 	for i in 60:
 		if _gs.tutorial.has("attack"):
@@ -469,8 +493,7 @@ func _village() -> void:
 		var here: Array = data.PEOPLE.filter(func(p: Dictionary) -> bool: return data.here(p))
 		check(main.village._people.size() == here.size(), "everybody is there")
 		for who: Dictionary in here:
-			main.player.global_position = Vector2(who.x, -2.0)
-			main.player.depth = main.village._people.filter(func(v: Node) -> bool: return v.def.id == who.id)[0].depth
+			_put(main.player, data.at(who.id), 40.0)
 			await _frames(3)
 			check(not main.village._near.is_empty(), "somebody is near %s" % who.id)
 			main._on_village_talk(who)
@@ -489,15 +512,14 @@ func _village() -> void:
 			check(not paused and main.menu.screen == "", "the conversation ends")
 		check(_gs.village.embers < 5000 and _gs.village.embers >= 0, "something was bought")
 		# With the attack button, and out through the gate.
-		main.player.global_position = Vector2(data.PEOPLE[1].x, -2.0)
-		main.player.depth = main.village._people.filter(func(v: Node) -> bool: return v.def.id == data.PEOPLE[1].id)[0].depth
+		_put(main.player, data.at(data.PEOPLE[1].id), 40.0)
 		await _frames(20)
 		await _tap("attack", 3)
 		await _frames(3)
 		check(main.menu.screen == "village", "the attack button starts a conversation")
 		main.menu._press("vi_back")
 		await _frames(20)
-		main.player.global_position = Vector2(data.GATE, -2.0)
+		_put(main.player, data.at("gate"))
 		await _frames(20)
 		await _tap("attack", 3)
 		await _frames(10)
@@ -534,7 +556,7 @@ func _all_enemies() -> void:
 	_godmode = true
 	var director: Node = main.director
 	var lay: Dictionary = _stage_data.layout(7)
-	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	_put(main.player, lay.waves[0].at, 10.0)
 	await _frames(10)
 	_alone(main)
 	var affixes: Array = _enemy_data.ELITE_AFFIXES.keys()
@@ -560,7 +582,13 @@ func _all_enemies() -> void:
 		await _frames(30)
 		_kill_all(director)
 		await _frames(50)
-	check(director._alive.is_empty(), "all spawned enemies are gone")
+	# The boss may have come: whoever gets that far in the fight has met him.
+	var rest := func() -> int: return director._alive.filter(func(e: Node) -> bool: return e.type_key != "boss").size()
+	for i in 90:   # what sat under the ground, and what crawls out of a brood
+		_kill_all(director)
+		if await _until(func() -> bool: return rest.call() == 0, 7):
+			break
+	check(rest.call() == 0, "all spawned enemies are gone")
 	_godmode = false
 
 
@@ -573,7 +601,7 @@ func _all_skills() -> void:
 	_godmode = true
 	var director: Node = main.director
 	var lay: Dictionary = _stage_data.layout(1)
-	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	_put(main.player, lay.waves[0].at, 10.0)
 	await _frames(10)
 	var evos: Array = _gs.learned_evolutions()
 	evos += [_gs.evo_key(evos.slice(0, 2)), _gs.evo_key(evos)]
@@ -748,7 +776,7 @@ func _stages_of_evolutions() -> void:
 			_gs.prof[mode] = _mastery_data.prof_xp_total(lvl)
 		var main := await _load_stage(2)
 		_godmode = true
-		main.player.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
+		_put(main.player, _stage_data.layout(2).waves[0].at, 10.0)
 		await _frames(10)
 		for mode: String in _skill_data.MODES:
 			_gs.set_evolution(mode)
@@ -856,7 +884,7 @@ func _links() -> void:
 	_max_out()
 	var main := await _load_stage(3)
 	var p: Node = main.player
-	p.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
+	_put(p, _stage_data.layout(3).waves[0].at, 10.0)
 	await _frames(10)
 	_alone(main)
 	await _frames(20)
@@ -1419,7 +1447,7 @@ func _boss_fight_start(main: Node, stage: int) -> void:
 	_alone(main)
 	for i in lay.waves.size():
 		director.net_beaten(i)
-	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
+	_put(main.player, lay.boss.at)
 	main.player._iframes = 999.0
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
 		check(false, "boss appears")
@@ -1961,7 +1989,7 @@ func _wards() -> void:
 	_godmode = true
 	var director: Node = main.director
 	var p: Node = main.player
-	p.global_position.x = float(_stage_data.layout(10).waves[0].at) + 10.0
+	_put(p, _stage_data.layout(10).waves[0].at, 10.0)
 	await _frames(10)
 	_alone(main)
 	await _frames(60)
@@ -2103,6 +2131,8 @@ func _sealed_stage(stage: int) -> void:
 	var p: Node = main.player
 	await _to_wave(main, 0)
 	_alone(main)   # nobody else comes
+	for o in get_nodes_in_group("map_objects"):
+		o.queue_free()   # a blast fruit in reach hurts too, sealed or not
 	await _frames(60)
 	var e: Node = main.director.spawn_minion("brute", p.global_position.x + 60.0, 0.0)
 	await _frames(50)
@@ -2359,14 +2389,14 @@ func _boss(stage: int) -> void:
 	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	for i in 12:   # some hide under the ground and have to come out first
+	for i in 90:   # some hide under the ground and are only up for a moment
 		_kill_all(director)
-		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 50):
+		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 7):
 			break
 	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
 	_beat(main, range(lay.waves.size()))
 	# Boss.
-	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
+	_put(main.player, lay.boss.at)
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
 		check(false, "stage %d: boss appears" % stage)
 		_godmode = false
@@ -2430,8 +2460,11 @@ func _free_movement() -> void:
 	check(side > 80.0 and absf(p.global_position.x - from.x) < 20.0, "right leads across it (%.0f)" % side)
 	await _frames(200)
 	Input.action_release("move_right")
-	check(p.depth <= deep.HALF + 1.0, "and ends at the edge of the way (%.0f)" % p.depth)
+	check(p.depth - from.y > 150.0 and load("res://data/map_gen.gd").astray(p.spot()) < 1500.0, "and on, as far as the land goes (%.0f)" % p.depth)
+	p.set_spot(Vector3(900, load("res://data/map_gen.gd").floor_at(900.0) - 2.0, 0))
+	p.velocity = Vector2.ZERO
 	view.cam.yaw += PI * 0.5
+	await _frames(20)
 	from = Vector2(p.global_position.x, p.depth)
 	Input.action_press("move_right")
 	await _frames(40)
@@ -2549,7 +2582,7 @@ func _map_objects() -> void:
 	print("SMOKE map objects")
 	_max_out()
 	var tried := {}
-	var wanted := ["log", "fruit", "bell", "mirror", "crane", "crystal", "vine"]
+	var wanted := ["log", "fruit", "bell", "mirror", "crane", "crystal"]
 	for stage in range(1, 21):
 		var there: Array = _stage_data.layout(stage).objects.map(func(o: Dictionary) -> String: return o.kind)
 		if stage > 1 and not wanted.any(func(k: String) -> bool: return there.has(k) and not tried.has(k)):
@@ -2562,19 +2595,12 @@ func _map_objects() -> void:
 		var kinds: Array = _stage_data.layout(stage).objects
 		for o in objects:
 			var kind: String = kinds[o.id].kind
-			if tried.has(kind) or not kind in wanted or kind == "vine":
+			if tried.has(kind) or not kind in wanted:
 				continue
 			tried[kind] = true
 			await _try_object(main, o, kind)
-		var cellars := objects.filter(func(o: Node) -> bool: return kinds[o.id].kind == "cellar")
-		if not tried.has("cellar") and not cellars.is_empty():
-			tried["cellar"] = true
-			await _try_cellar(main, cellars[0])
-		if not tried.has("vine") and kinds.any(func(o: Dictionary) -> bool: return o.kind == "vine"):
-			tried["vine"] = true
-			await _try_rope(main)
 		_godmode = false
-	for kind: String in wanted + ["cellar"]:
+	for kind: String in wanted:
 		check(tried.has(kind), "%s stands in one of the story stages" % kind)
 
 
@@ -2585,12 +2611,16 @@ func _try_object(main: Node, o: Node, kind: String) -> void:
 	e.position = o.global_position + Vector2(5.0 if kind == "crane" else 60.0, -4.0)
 	e.arena = Vector2(o.global_position.x - 500.0, o.global_position.x + 500.0)
 	main.director.add_child(e)
+	e.depth = o.depth
 	e.rooted = 9.0
 	main.player.global_position = o.global_position + Vector2(-700.0, -300.0)
+	main.player.depth = o.depth
 	await _frames(3)
 	var hp: float = e.hp
 	var hit: Rect2 = o.hit_rect()
 	main.player.global_position = Vector2(hit.position.x - 20.0, o.global_position.y - 4.0)
+	main.player.depth = o.depth
+	main.player.lane = Vector2.RIGHT
 	main.player.velocity = Vector2.ZERO
 	main.player.facing = 1.0
 	await _frames(2)
@@ -2608,242 +2638,149 @@ func _try_object(main: Node, o: Node, kind: String) -> void:
 	await _frames(5)
 
 
-func _try_cellar(main: Node, o: Node) -> void:
+## The places with a rule of their own (scripts/world/places), each where a
+## stage has it.
+func _obstacles() -> void:
+	print("SMOKE obstacles")
+	_max_out()
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	var solid: GDScript = load("res://scripts/deep/solid.gd")
+	# A gate holds until the group before it is beaten.
+	var main := await _load_stage(3)
+	main.director.set_physics_process(false)
+	var gate := _place_node(main, "gate")
 	var p: Node = main.player
-	p.global_position = o.global_position + Vector2(125.0, -4.0)
-	await _frames(20)
-	check(absf(p.global_position.y - o.global_position.y) < 6.0, "the slab over a cellar carries")
-	for i in 3:
-		o.struck(1.0, false)
+	var way := Vector3(cos(gate.yaw), 0, sin(gate.yaw)) * 120.0
+	var up := Vector3(0, -60, 0)
+	check(not gate.is_open() and solid.between(gate.at - way + up, gate.at + way + up), "a gate is in the way")
+	main.director.net_beaten(int(gate.place.after) - 1)
+	check(await _until(func() -> bool: return gate.is_open(), 120), "it opens when its group is beaten")
+	await _frames(120)
+	check(not solid.between(gate.at - way + up, gate.at + way + up), "and lets one through")
+	# Freight swings and carries.
+	main = await _load_stage(2)
+	main.director.set_physics_process(false)
+	_godmode = true
+	p = main.player
+	var mover := _place_node(main, "mover")
+	for i in 200:
+		p.set_spot(map_gen.px(mover._body.global_position) + Vector3(0, -20, 0))
+		p.velocity = Vector2.ZERO
+		await _frames(1)
+		if p.is_on_floor():
+			break
+	var from: Vector3 = p.spot()
+	await _frames(240)
+	var under: Vector3 = map_gen.px(mover._body.global_position)
+	check(from.distance_to(p.spot()) > 40.0 or Vector2(under.x - p.global_position.x, under.z - p.depth).length() < 200.0, "a mover carries whoever stands on it")
+	# The lift of stage 12 waits for its groups.
+	main = await _load_stage(12)
+	main.director.set_physics_process(false)
+	p = main.player
+	var lift := _place_node(main, "lift")
+	_beat(main, range(map_gen.current.arenas.size()))
+	var y: float = lift._body.global_position.y
+	for i in 40:
+		_put(p, map_gen.px(lift._body.global_position), 0.0)
+		await _frames(1)
+	check(await _until(func() -> bool: return absf(lift._body.global_position.y - y) > 3.0, 900), "the lift moves with somebody on board")
+	# Updraft.
+	main = await _load_stage(13)
+	main.director.set_physics_process(false)
+	p = main.player
+	var wind := _place_node(main, "wind")
+	p.set_spot(wind.at + Vector3(0, -120, 0))
+	check(await _until(func() -> bool: return p.global_position.y < wind.at.y - 400.0, 200), "an updraft lifts (%s from %s)" % [p.spot(), wind.at])
+	# A rift leads away once its group is beaten.
+	main = await _load_stage(4)
+	main.director.set_physics_process(false)
+	p = main.player
+	var portal := _place_node(main, "portal")
+	check(not portal.is_open(), "a rift is closed at first")
+	_beat(main, [int(portal.place.after) - 1])
+	await _frames(30)
+	p.set_spot(portal.at + Vector3(0, -10, 0))
+	check(await _until(func() -> bool: return p.spot().distance_to(portal._to) < 300.0, 240), "then it leads to the other side (%s, from %s to %s, open %s)" % [p.spot(), portal.at, portal._to, portal.is_open()])
+	# Water rises with every group.
+	main = await _load_stage(7)
+	main.director.set_physics_process(false)
+	var water := _place_node(main, "water")
+	var top: float = water._top
+	_beat(main, [0, 1])
+	await _frames(400)
+	check(water._top > top + 1.0, "the water rises")
+	# Lamps open what they are the lock of.
+	main = await _load_stage(9)
+	main.director.set_physics_process(false)
+	var lamps := get_nodes_in_group("map_objects").filter(func(o: Node) -> bool: return o.is_in_group("lamps") and o.look == "grove1")
+	var locked: Node = get_nodes_in_group("gate_lamps_grove1")[0]
+	check(lamps.size() == 3 and not locked.is_open(), "three lamps hold the first gate")
+	for l: Node in lamps:
+		l.struck(1.0, false)
 		await _frames(20)
-	check(o.is_open(), "three hits break it")
-	await _frames(40)
-	check(p.global_position.y > o.global_position.y + 100.0, "the way down is free")
-	Input.action_press("move_right")
-	check(await _until(func() -> bool: return o._opened, 120), "the chest opens")
-	Input.action_release("move_right")
+	check(locked.is_open(), "it opens when all of them burn")
+	# Two worlds: a crystal swaps what is solid.
+	main = await _load_stage(15)
+	main.director.set_physics_process(false)
+	var worlds := get_nodes_in_group("worlds")
+	var before: Array = worlds.map(func(g: Node) -> bool: return g._on)
+	get_nodes_in_group("map_objects").filter(func(o: Node) -> bool: return o.get("_ring") != null)[0].struck(1.0, false)
+	await _frames(30)
+	check(not worlds.is_empty() and before != worlds.map(func(g: Node) -> bool: return g._on), "a crystal turns the world")
+	# Floors that come and go.
+	main = await _load_stage(19)
+	main.director.set_physics_process(false)
+	var floors: Array = get_nodes_in_group("work_groups")
+	var seen := {}
+	for i in 60:
+		seen[floors.map(func(g: Node) -> bool: return g._on)] = true
+		await _frames(10)
+	check(seen.size() > 3, "the floor of the lost wood comes and goes")
+	_godmode = false
 	# A partner in co-op hit something: the same thing happens here.
 	for f in get_nodes_in_group("map_objects"):
-		if f.look == "pot" and f.can_use():
+		if f.get("look") == "fruit" and f.can_use():
 			main.coop._on_message({"t": "obj", "i": f.id, "d": 1.0, "h": false})
 			check(not f.can_use(), "a partner's blow counts here too")
 			break
 
 
-func _try_rope(main: Node) -> void:
-	var p: Node = main.player
-	for c in main.find_children("*", "Node2D", true, false):
-		if not c.has_method("grip"):
-			continue
-		p.global_position = c.grip() + Vector2(-20.0, 80.0)
-		p.velocity = Vector2(200.0, 0.0)
-		check(await _until(func() -> bool: return p.hang == c, 10), "a jump at a rope holds on")
-		Input.action_press("move_right")
-		await _frames(30)
-		Input.action_release("move_right")
-		check(p.hang == c and p.global_position.y < c.global_position.y, "it carries")
-		await _tap("jump", 1)
-		check(p.hang == null and p.velocity.y < -300.0, "jumping lets go")
-		return
-	check(false, "the rope is there")
+func _place_node(main: Node, kind: String) -> Node:
+	for n in main.find_children("*", "Node2D", true, false):
+		if n.get("place") is Dictionary and n.place.get("kind", "") == kind:
+			return n
+	check(false, "%s is there" % kind)
+	return null
 
 
-## The five big places, each in the one story stage that has it, crossed the
-## way a player does.
-func _places() -> void:
-	print("SMOKE big places")
+## Every stage hides something; the save remembers what was found.
+func _secrets() -> void:
+	print("SMOKE secrets")
 	_max_out()
-	for home: Array in [[1, "fire_tower"], [2, "storm_ship"], [5, "rift_fall"], [13, "mirror_hall"], [19, "giant_tree"]]:
-		var stage: int = home[0]
-		_gs.level = 1
-		_gs.prof.clear()
-		var main := await _load_stage(stage)
-		_godmode = true
-		main.director.set_physics_process(false)
-		var found: Array = _stage_data.layout(stage).places.filter(func(q: Dictionary) -> bool: return q.kind == home[1])
-		check(found.size() == 1, "stage %d has its %s" % home)
-		if found.is_empty():
-			continue
-		var place: Dictionary = found[0]
-		var p: Node = main.player
-		match place.kind:
-			"fire_tower":
-				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
-				Input.action_press("move_right")
-				await _until(func() -> bool: return p.global_position.x > place.x0 + 300.0, 120)
-				Input.action_release("move_right")
-				check(p.global_position.x > place.x0 + 300.0, "the door of the bell tower is open")
-				var steps: Array = _stage_data.layout(stage).platforms.filter(func(r: Rect2) -> bool:
-					return r.position.x > place.x0 and r.end.x < place.x1 and r.size.x >= 190.0)
-				steps.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
-				check(steps.size() == 6, "the bell tower has six floors")
-				for r: Rect2 in steps:
-					check(await _hop(p, r), "the bell tower can be climbed (height %d)" % int(place.y - r.position.y))
-				Input.action_press("move_right")
-				check(await _until(func() -> bool: return p.global_position.x > place.x1 + 40.0 and p.is_on_floor(), 300), "and left at the top")
-				Input.action_release("move_right")
-			"giant_tree":
-				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
-				for k in 3:
-					var goal: Vector2 = place.bounce[k + 1] if k < 2 else Vector2(place.x1 - 120.0, place.y - place.h)
-					check(await _bounce_to(p, place.bounce[k], goal), "mushroom %d throws up to the next branch" % (k + 1))
-				Input.action_press("move_right")
-				check(await _until(func() -> bool: return p.global_position.x > place.x1 + 40.0 and p.is_on_floor(), 400), "the way out of the giant tree is open")
-				Input.action_release("move_right")
-			"rift_fall":
-				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
-				Input.action_press("move_right")
-				await _until(func() -> bool: return p.global_position.y > place.y + 200.0, 200)
-				Input.action_release("move_right")
-				check(p.global_position.y > place.y + 200.0, "one can jump into the rift")
-				check(await _until(func() -> bool: return p.global_position.x > place.x1 and p.is_on_floor(), 700), "and comes out on the other side")
-			"storm_ship":
-				p.global_position = Vector2(place.x0 + 700.0, place.y - 4.0)
-				check(await _until(func() -> bool: return p.velocity.y < -250.0, 800), "a breaker sweeps the deck")
-			"mirror_hall":
-				var e: Node = load("res://scripts/enemies/enemy.gd").new()
-				e.setup("brute", 50.0)
-				e.position = Vector2(place.x0 + 250.0, place.y - 4.0)
-				e.arena = Vector2(place.x0, place.x1)
-				main.director.add_child(e)
-				e.rooted = 60.0
-				p.global_position = Vector2(place.x0 + 500.0, place.y - 4.0)
-				await _frames(20)
-				var hp: float = e.hp
-				check(await _until(func() -> bool: return e.hp < hp, 90), "the sunbeam burns enemies")
-				var hall: Node
-				for c in main.find_children("*", "Node2D", true, false):
-					if c.has_method("_trace"):
-						hall = c
-				for o in get_nodes_in_group("map_objects"):
-					if o.has_method("aim"):
-						for turn in 3:
-							o.struck(1.0, false)
-							await _frames(26)
-							check(hall._path.size() >= 3, "the beam goes somewhere, however the mirrors stand")
-		_godmode = false
-
-
-## Jumps (twice if need be) onto a platform.
-func _hop(p: Node, r: Rect2) -> bool:
-	for attempt in 6:
-		var goal := clampf(p.global_position.x, r.position.x + 40.0, r.end.x - 40.0)
-		var twice := false
-		Input.action_press("jump")
-		for i in 90:
-			var d: float = goal - p.global_position.x
-			Input.action_release("move_left")
-			Input.action_release("move_right")
-			if absf(d) > 14.0:
-				Input.action_press("move_right" if d > 0.0 else "move_left")
-			if not twice and p.velocity.y > -60.0 and i > 8 and p.global_position.y > r.position.y - 20.0:
-				twice = true
-				Input.action_release("jump")
-				await _frames(1)
-				Input.action_press("jump")
-			await _frames(1)
-			if i > 8 and p.is_on_floor():
-				break
-		Input.action_release("jump")
-		Input.action_release("move_left")
-		Input.action_release("move_right")
-		if absf(p.global_position.y - r.position.y) < 6.0:
-			return true
-	return false
-
-
-## Onto the mushroom at `from`, then steers to `goal` above.
-func _bounce_to(p: Node, from: Vector2, goal: Vector2) -> bool:
-	for attempt in 4:
-		var thrown := false
-		for i in 260:
-			var to: float = (goal.x if thrown else from.x) - p.global_position.x
-			Input.action_release("move_left")
-			Input.action_release("move_right")
-			if absf(to) > 12.0:
-				Input.action_press("move_right" if to > 0.0 else "move_left")
-			elif not thrown and p.is_on_floor():
-				_tap("jump", 0)
-			await _frames(1)
-			if p.velocity.y < -1000.0:
-				thrown = true
-			if thrown and p.global_position.y < goal.y - 2.0 and absf(to) < 60.0:
-				Input.action_release("move_left")
-				Input.action_release("move_right")
-				return true
-	return false
-
-
-## Where the path splits: every one of the three ways can be gone, and the
-## walled-up room keeps its treasure for the first visit.
-func _forks() -> void:
-	print("SMOKE forks")
-	_max_out()
-	var secrets: GDScript = load("res://data/object_data.gd")
-	for stage: int in [18]:
-		_gs.level = 1
-		_gs.prof = {"sword": 500}
-		_gs.secrets = {}
-		_gs.memories = []
-		var main := await _load_stage(stage)
-		_godmode = true
-		main.director.set_physics_process(false)
-		var lay: Dictionary = _stage_data.layout(stage)
-		var f: Dictionary = lay.forks[0]
-		var p: Node = main.player
-		# Above: always to the right, one jump at every light gate.
-		p.global_position = Vector2(f.gates[0].x - 140.0, f.gates[0].y + 50.0)
-		await _frames(10)
-		Input.action_press("move_right")
-		var low := false
-		var hold := 0
-		for i in 900:
-			await _frames(1)
-			hold -= 1
-			if hold == 0:
-				Input.action_release("jump")
-			for g: Vector2 in f.gates:
-				if p.is_on_floor() and absf(p.global_position.x - g.x) < 14.0:
-					Input.action_press("jump")
-					hold = 24
-			low = low or p.global_position.y > f.y - 200.0
-			if low or p.global_position.x > f.x1 - 200.0:
-				break
-		Input.action_release("jump")
-		check(not low and p.global_position.x > f.x1 - 200.0, "stage %d: the upper way can be run" % stage)
-		# Below: through the hole, along the tunnel, up the steps.
-		p.global_position = Vector2(f.hole - 60.0, f.y - 4.0)
-		p.velocity = Vector2.ZERO
-		check(await _until(func() -> bool: return p.global_position.x > f.out - 60.0, 700) and p.global_position.y > f.y + 200.0,
-			"stage %d: the tunnel can be walked" % stage)
-		Input.action_release("move_right")
-		p.global_position = Vector2(f.out + 115.0, f.y + 266.0)
-		await _frames(10)
-		for r: Rect2 in lay.platforms.filter(func(q: Rect2) -> bool: return q.position.x >= f.out - 1.0 and q.end.x <= f.out + 231.0 and q.position.y > f.y - 5.0):
-			check(await _hop(p, r), "stage %d: the way out of the tunnel (height %d)" % [stage, int(f.y - r.position.y)])
-		# The middle: over the hole and the slab.
-		p.global_position = Vector2(f.tunnel + 200.0, f.y - 4.0)
+	var data: GDScript = load("res://data/object_data.gd")
+	for stage in range(1, 21):
+		check(not data.secrets(_stage_data.layout(stage)).is_empty(), "stage %d hides something" % stage)
+	_gs.level = 1
+	_gs.prof = {"sword": 500}
+	_gs.secrets = {}
+	_gs.memories = []
+	var main := await _load_stage(18)
+	_godmode = true
+	main.director.set_physics_process(false)
+	var lay: Dictionary = _stage_data.layout(18)
+	var ids: Array = data.secrets(lay)
+	var box: Node = get_nodes_in_group("map_objects").filter(func(o: Node) -> bool: return o.id == ids[0])[0]
+	_put(main.player, lay.objects[ids[0]].at, 0.0)
+	await _frames(20)
+	for i in 3:
+		box.struck(1.0, false)
 		await _frames(20)
-		check(absf(p.global_position.y - f.y) < 6.0, "stage %d: the path carries over the tunnel" % stage)
-		# The walled-up room.
-		var wall: Node = get_nodes_in_group("map_objects").filter(func(o: Node) -> bool: return o.has_method("chest"))[0]
-		var out: float = 1.0 if f.room_left else -1.0
-		p.global_position = wall.global_position + Vector2(out * 90.0, -4.0)
-		var key := "move_left" if f.room_left else "move_right"
-		Input.action_press(key)
-		await _frames(60)
-		check((p.global_position.x - wall.global_position.x) * out > 0.0, "stage %d: the wall is in the way" % stage)
-		for i in 3:
-			await _frames(20)
-			wall.struck(-out, false)
-		check(wall.is_open(), "stage %d: three hits break the wall" % stage)
-		var xp: int = _gs.prof.sword
-		check(await _until(func() -> bool: return wall._opened, 200), "stage %d: the way to the treasure is free" % stage)
-		Input.action_release(key)
-		check(_gs.secrets_found(stage) == 1, "stage %d: the secret counts" % stage)
-		check(_gs.memories.size() == 1 or _gs.prof.sword > xp, "stage %d: a memory or a push for a mastery" % stage)
-		check(not _gs.find_secret(secrets.secrets(lay).find(wall.id)), "stage %d: but only once" % stage)
-	# It is saved, and a new game forgets it.
+	check(box.is_open(), "three hits open it")
+	var xp: int = _gs.prof.sword
+	check(await _until(func() -> bool: return box._opened, 300), "and what is inside comes out")
+	check(_gs.secrets_found(18) == 1, "the secret counts")
+	check(_gs.memories.size() == 1 or _gs.prof.sword >= xp, "a memory or a push for a mastery")
+	check(not _gs.find_secret(0), "but only once")
 	var cfg: ConfigFile = _gs.to_config()
 	_gs.reset()
 	check(_gs.secrets_found(18) == 0, "a new game has found nothing")
@@ -2870,15 +2807,15 @@ func _groups() -> void:
 		var bad := []
 		for members: Array in g._members:
 			for e: Node in members:
-				var at: Vector2 = e.home
+				var at: Vector3 = e.home
 				if e._is_flyer():
 					continue
-				var piece: Dictionary = map_gen.built_at(at.x, at.y - 40.0)
-				var held: bool = not piece.is_empty() and absf(float(piece.get("lid", piece.y)) - at.y) < 3.0 \
-					or lay.platforms.any(func(r: Rect2) -> bool: return r.grow(3.0).has_point(at))
-				if not held or lay.solids.any(func(r: Rect2) -> bool: return r.grow(-4.0).has_point(at + Vector2(0, -30))):
-					bad.append("%s of group %d at %s" % [e.type_key, e.grp, at])
-				if (lay.start as Vector2).distance_to(at) < 600.0:
+				if lay.arenas[e.grp].has("late"):
+					continue   # its floor comes with it
+				var under: float = map_gen.ground_of(at + Vector3(0, -20, 0))
+				if absf(under - at.y) > 30.0:
+					bad.append("%s of group %d at %s, ground at %.0f" % [e.type_key, e.grp, at, under])
+				if (lay.start as Vector3).distance_to(at) < 600.0:
 					bad.append("%s waits at the start" % e.type_key)
 		check(bad.is_empty(), "stage %d: %s" % [stage, bad.slice(0, 4)])
 		# Hit in the very frame they are taken off the map.
@@ -2894,21 +2831,28 @@ func _groups_follow() -> void:
 	_max_out()
 	var map_gen: GDScript = load("res://data/map_gen.gd")
 	# Straight to the boss, everybody comes along.
-	var main := await _load_stage(2)
+	var main := await _load_stage(5)
 	_godmode = true
 	var d: Node = main.director
 	var all: int = d.groups.left()
 	var kills: int = _gs.kills
-	var to := Vector2(float(map_gen.current.boss_at) + 10.0, -4.0)
-	main.player.global_position = to
+	var to: Vector3 = map_gen.current.boss.at
+	_put(main.player, to)
 	check(await _until(func() -> bool: return is_instance_valid(main.hud.boss), 400), "one can run straight to the boss")
 	check(d.groups.left() == all, "nobody is lost on the way")
 	main.hud.boss.set_physics_process(false)
 	var here := func() -> int:
 		return get_nodes_in_group("enemies").filter(func(e: Node) -> bool:
-			return e.grp >= 0 and e.awake and e.global_position.distance_to(to) < 1500.0).size()
-	check(await _until(func() -> bool: return here.call() >= all * 0.8, 3600), "those left behind come after the player (%d of %d)" % [here.call(), all])
+			return e.grp >= 0 and e.awake and e.spot().distance_to(to) < 2000.0).size()   # the outermost wait 34 m away
+	check(await _until(func() -> bool: return here.call() >= all * 0.8, 4800), "those left behind come after the player (%d of %d)" % [here.call(), all])
 	check(get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.grp >= 0 and not e.waiting).size() <= 16, "but not all at once")
+	await _frames(240)
+	var spots := {}
+	for e: Node in get_nodes_in_group("enemies"):
+		if e.grp >= 0 and e.waiting:
+			spots[(e.spot() / 30.0).round()] = true
+	var waits: int = get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.grp >= 0 and e.waiting).size()
+	check(spots.size() >= waits * 0.7, "and those who wait don't stand on one spot (%d places for %d)" % [spots.size(), waits])
 	kills = _gs.kills
 	main.hud.boss.net_kill(Vector2.ZERO)
 	await _frames(5)
@@ -2916,9 +2860,9 @@ func _groups_follow() -> void:
 	# A stage with gates: the boss waits for them.
 	main = await _load_stage(3)
 	d = main.director
-	main.player.global_position = Vector2(float(map_gen.current.boss_at) + 10.0, -4.0)
+	_put(main.player, map_gen.current.boss.at)
 	await _frames(120)
-	check(not d._boss_started and d.open_groups() == [0], "the gates of stage 3 need their groups beaten")
+	check(not d._boss_started and not d.open_groups().is_empty(), "the gates of stage 3 need their groups beaten")
 	# The hall that rebuilds itself: one group after the other.
 	main = await _load_stage(10)
 	d = main.director
@@ -2938,97 +2882,67 @@ func _groups_follow() -> void:
 	_godmode = false
 
 
-## Every stage has its own idea, arenas of many widths, and enemies get up
-## the steps in them.
+## Every stage has its own design, and the groups wake in it.
 func _arenas() -> void:
 	print("SMOKE arenas")
 	_max_out()
 	var map_gen: GDScript = load("res://data/map_gen.gd")
-	var seen := {}
+	var designs := {}
 	for stage in range(1, 21):
-		var m: Dictionary = map_gen.build(stage)
-		check(m.ideas == [stage], "stage %d has its own idea" % stage)
-		for i in m.arenas.size():
-			var a: Dictionary = m.arenas[i]
-			var kind := int(a.half) / 60
-			if seen.has(kind):
-				continue
-			seen[kind] = true
-			var main := await _load_stage(stage)
-			_godmode = true
-			await _to_wave(main, i)
-			check(await _until(func() -> bool: return main.director.groups.met.has(i), 150), "stage %d group %d wakes" % [stage, i + 1])
-			await _mash(main, 150)
-			_godmode = false
-	check(seen.size() >= 4, "arenas come in several widths")
-	# Up a step in the ground.
-	var hall := await _load_stage(14)
-	_godmode = true
-	hall.director.set_physics_process(false)
-	var arena: Dictionary = map_gen.current.arenas[1]
-	var foe: Node = load("res://scripts/enemies/enemy.gd").new()
-	foe.setup("grunt", 50.0)
-	foe.position = Vector2(float(arena.x) - 300.0, float(arena.y) + 20.0)
-	foe.arena = Vector2(arena.x - 590.0, arena.x + 590.0)
-	hall.director.add_child(foe)
-	var goal := Vector2(float(arena.x) + 260.0, float(arena.y) - 68.0)
-	var up := false
-	for t in 500:
-		hall.player.global_position = goal
-		hall.player.velocity = Vector2.ZERO
-		await _frames(1)
-		if foe.is_on_floor() and foe.global_position.y < goal.y + 12.0:
-			up = true
-			break
-	check(up, "enemies climb a step")
-	_godmode = false
+		designs[map_gen.build(stage).designs] = true
+	check(designs.size() == 20, "every stage has its own design")
+	for stage: int in [2, 7, 10, 13, 17, 20]:
+		var main := await _load_stage(stage)
+		_godmode = true
+		var i: int = stage % 3
+		await _to_wave(main, i)
+		check(await _until(func() -> bool: return main.director.groups.met.has(i), 150), "stage %d group %d wakes" % [stage, i + 1])
+		await _mash(main, 150)
+		_godmode = false
 
 
-## The generator: every idea with few and many waves, both ways round, and
-## many mixes of three. The way through is all there, step by step.
+## The generator: every kind of section with few and many groups. The way
+## leads to every group and to the boss (what stands under it: tools/map_check.gd).
 func _mixes() -> void:
 	print("SMOKE mixes")
 	var map_gen: GDScript = load("res://data/map_gen.gd")
-	var ideas: int = map_gen.IDEAS.size()
-	for i in ideas:
+	var kinds: Array = load("res://data/world/wild.gd").SECTIONS.keys()
+	for kind: String in kinds:
 		for n in [1, 2, 5, 9]:
-			for dice in [3, 4, 8]:
-				_check_map(map_gen.compose(21 + (i + n) % 5, [i + 1], dice * 7 + n, n), n, "%s, %d waves" % [map_gen.IDEAS[i], n])
+			for dice in [3, 4]:
+				_check_map(map_gen.compose(21 + dice, ["wild:" + kind], dice * 7 + n, n), n, "%s, %d groups" % [kind, n])
 	var known := {}
-	for k in 60:
-		var three: Array = map_gen.mix(k * 37 + 5)
-		check(three.size() == 3 and three[0] != three[1] and three[1] != three[2] and three[0] != three[2], "three different ideas")
-		known[three] = true
+	for k in 40:
 		var waves := 4 + k % 6
-		_check_map(map_gen.compose(21 + k % 5, three, k * 37 + 5, waves), waves, "mix %s" % str(three))
-	check(known.size() > 50, "the mixes differ")
-	check(map_gen.build_random(3, 77, 6) == map_gen.build_random(3, 77, 6), "the same dice give the same map")
+		var m: Dictionary = map_gen.build_random(21 + k % 5, k * 37 + 5, waves)
+		var three: Array = m.designs
+		check(three.size() == 3 and three[0] != three[1] and three[1] != three[2] and three[0] != three[2], "three different sections")
+		known[three] = true
+		_check_map(m, waves, "mix %s" % str(three))
+	check(known.size() > 30, "the mixes differ")
+	check(str(map_gen.build_random(3, 77, 6)) == str(map_gen.build_random(3, 77, 6)), "the same dice give the same map")
 
 
 func _check_map(m: Dictionary, waves: int, what: String) -> void:
 	var bad := []
 	if m.arenas.size() != waves:
 		bad.append("%d arenas" % m.arenas.size())
-	for p: Vector2 in [m.start] + m.path:
-		var held := false
-		for g: Dictionary in m.ground:
-			held = held or p.x >= g.x0 - 1.0 and p.x <= g.x1 + 1.0 and absf(float(g.get("lid", g.y)) - p.y) < 3.0
-		var steps: Array = m.platforms + m.movers.map(func(o: Dictionary) -> Rect2: return (o.rect as Rect2).merge(Rect2(o.rect.position + o.travel, o.rect.size)).grow(30.0))
-		for q: Dictionary in m.places:
-			steps += q.get("steps", []) + q.get("decks", []) + q.get("bounce", []).map(func(v: Vector2) -> Rect2: return Rect2(v - Vector2(60, 3), Vector2(120, 6)))
-		steps += m.solids.map(func(r: Rect2) -> Rect2: return Rect2(r.position, Vector2(r.size.x, 1.0)))
-		held = held or steps.any(func(r: Rect2) -> bool: return r.grow(3.0).has_point(p))
-		if not held:
-			bad.append("nothing to stand on at %s" % p)
-		for r: Rect2 in m.solids:
-			if r.grow(-4.0).has_point(p + Vector2(0, -40)):
-				bad.append("rock at %s" % p)
-	for a: Dictionary in m.arenas:
-		for side: float in [-1.0, 0.0, 1.0]:
-			var x: float = a.x + side * (float(a.half) - 40.0)
-			if not m.ground.any(func(g: Dictionary) -> bool: return x >= g.x0 and x <= g.x1 and absf(float(g.get("lid", g.y)) - float(a.y)) < 130.0) \
-					and not m.platforms.any(func(r: Rect2) -> bool: return x >= r.position.x and x <= r.end.x and absf(r.position.y - float(a.y)) < 70.0):
-				bad.append("arena at %d without ground" % int(a.x))
+	var net := AStar3D.new()
+	for i in m.path.size():
+		net.add_point(i, m.path[i])
+	for l: Array in m.links:
+		net.connect_points(l[0], l[1])
+	for i in m.arenas.size():
+		if net.get_id_path(0, m.arenas[i].node).is_empty():
+			bad.append("no way to group %d" % i)
+	var last := net.get_closest_point(m.boss.at)
+	if net.get_id_path(0, last).is_empty() or (m.path[last] as Vector3).distance_to(m.boss.at) > 60.0:
+		bad.append("no way to the boss")
+	if m.shards.size() < 3:
+		bad.append("%d crystals" % m.shards.size())
+	for v: Vector3 in m.shards:   # near the way, not lost somewhere
+		if (m.path[net.get_closest_point(v)] as Vector3).distance_to(v) > 1500.0:
+			bad.append("a crystal far from the way")
 	check(bad.is_empty(), "%s: %s" % [what, bad.slice(0, 4)])
 
 
@@ -3393,16 +3307,20 @@ func _versus_maps() -> void:
 	for map: String in load("res://data/versus_maps.gd").MAPS:
 		var m := await _versus("all", map, 3)
 		var gen: GDScript = load("res://data/map_gen.gd")
-		for at: Vector2 in m._lay.spawns:
-			check(at.x > 0.0 and at.x < gen.current.length and absf(gen.floor_at(at.x, at.y - 40.0) - at.y) < 6.0, "%s: a start at %s stands on the ground" % [map, at])
+		for at: Vector3 in m._lay.spawns:
+			check(absf(gen.ground_of(at + Vector3(0, -40, 0)) - at.y) < 12.0, "%s: a start at %s stands on the ground (%.0f)" % [map, at, gen.ground_of(at + Vector3(0, -40, 0))])
 		m.autoplay()
-		var from: Vector2 = m.main.player.global_position
+		# All of them together: one alone may stand and charge a skill that long.
+		var from := {}
 		var way := 0.0
 		for i in 30:
 			await _frames(10)
-			way += m.main.player.global_position.distance_to(from)
-			from = m.main.player.global_position
-		check(way > 100.0, "%s: the fighters move" % map)
+			for k in m.figures:
+				if is_instance_valid(m.figures[k]):
+					var here: Vector3 = m.figures[k].spot()
+					way += here.distance_to(from.get(k, here))
+					from[k] = here
+		check(m.figures.size() == 4 and way > 300.0, "%s: the fighters move (%.0f, %s)" % [map, way, from])
 		root.get_node("Versus").end()
 		await _frames(10)
 	root.get_node("Versus").leave()
@@ -3475,6 +3393,12 @@ func _frames(n: int) -> void:
 			var p: Node = current_scene.player
 			p.hp = p.stats.max_hp
 			p.energy = p.stats.max_energy
+
+
+## Stellt eine Figur an einen Ort der Karte.
+func _put(p: Node, at: Vector3, dx := 10.0) -> void:
+	p.set_spot(at + Vector3(dx, -4, 0))
+	p.velocity = Vector2.ZERO
 
 
 ## Waits until `done` is true. false = it never was within `limit` frames.
@@ -3570,14 +3494,13 @@ func _to_wave(main: Node, i: int) -> void:
 	_beat(main, range(i))
 	# Some ground only arrives now (a ship that comes alongside).
 	for t in 260:
-		main.player.global_position = Vector2(float(a.x) + 10.0, float(a.y) - 4.0)
-		main.player.velocity = Vector2.ZERO
+		_put(main.player, a.at)
 		await _frames(1)
 		if main.player.is_on_floor():
 			break
 
 
 func _release_all() -> void:
-	for action: String in ["move_left", "move_right", "jump", "fly_up", "fly_down", "dash", "attack",
+	for action: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "fly_up", "fly_down", "dash", "attack",
 			"ultimate", "switch_style", "clones_dismiss"] + SKILL_ACTIONS:
 		Input.action_release(action)

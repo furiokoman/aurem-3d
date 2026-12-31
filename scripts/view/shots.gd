@@ -271,7 +271,7 @@ static func foe(sk: Sketch, p: Node2D) -> bool:
 			Comet.ball(p, 0.52, Color(1.0, 0.42, 0.1) * tint, 1.4, true)
 			return true
 		"tide":
-			Comet.surge(p, 1.5 * k, Deep.HALF * S + 0.8 if not Deep.flat else 1.2, Color(0.12, 0.42, 0.85) * tint)
+			Comet.surge(p, 1.5 * k, Deep.SURGE * S + 0.8 if not Deep.flat else 1.2, Color(0.12, 0.42, 0.85) * tint)
 			return true
 		"fire":
 			Comet.blaze(p, Vector2(40, 34) * S, 1.1)

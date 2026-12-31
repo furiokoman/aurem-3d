@@ -144,7 +144,7 @@ func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var tag: String = Versus.match_node.name_of(fighter) if VersusData.on() else Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		pen_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, MapGen.text_y()))
+		pen_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, 1.0))
 		pen_string_outline(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
 		pen_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _own_color().lightened(0.3))
 		pen_set_transform(Vector2.ZERO)

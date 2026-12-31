@@ -1,7 +1,18 @@
 class_name PaintBody
-extends CharacterBody2D
-## Wie Paint, für Figuren mit Physik (Spieler, Gegner). Gleicher Inhalt wie
-## paint.gd.
+extends Node2D
+## Wie Paint, für Figuren mit Physik (Spieler, Gegner). Zeichnen wie in
+## paint.gd, dazu ein Körper im Raum (deep/solid.gd), der an Boden und Wände
+## stößt.
+
+## px je Sekunde: x in der Bahn (`lane`), y nach unten.
+var velocity := Vector2.ZERO
+## So groß ist der Körper (px).
+var girth := Vector2(32, 84)
+var on_floor := false
+var wedged := 0
+var on_wall := false
+var on_ceiling := false
+var _hull: CharacterBody3D
 
 ## Quer zum Weg, siehe Deep.
 var depth := 0.0
@@ -19,6 +30,49 @@ func _enter_tree() -> void:
 	var p := get_parent()
 	if p and p.has_meta("layer"):
 		Deep.place(self, snaps)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_hull):
+		_hull.queue_free()
+	_hull = null
+
+
+func hull() -> CharacterBody3D:
+	if not is_instance_valid(_hull):
+		_hull = Solid.figure(girth.x, girth.y)
+		View.add_child(_hull)
+	return _hull
+
+
+## Der Körper hat eine andere Größe bekommen (`girth`).
+func reshape() -> void:
+	if is_instance_valid(_hull):
+		_hull.queue_free()
+	_hull = null
+
+
+func is_on_floor() -> bool:
+	return on_floor
+
+
+func is_on_wall() -> bool:
+	return on_wall
+
+
+func is_on_ceiling() -> bool:
+	return on_ceiling
+
+
+## Der Ort im Raum (px): x, y nach unten, Tiefe.
+func spot() -> Vector3:
+	return Vector3(global_position.x, global_position.y, depth)
+
+
+## An einen Ort im Raum setzen (px).
+func set_spot(at: Vector3) -> void:
+	global_position = Vector2(at.x, at.y)
+	depth = 0.0 if Deep.flat else at.z
 
 
 func redraw() -> void:
