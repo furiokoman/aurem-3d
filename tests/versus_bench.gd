@@ -68,7 +68,7 @@ func _match(mode: String, map: String) -> void:
 			if still[id] > 6.0:
 				print("  still for 6 s: bot %d at %s, hp %d, state %d, flying %s" % [id, at, p.hp, p.state, p.flying])
 				still[id] = 0.0
-			if not is_finite(at.x) or at.y > 900.0 or at.x < -50.0 or at.x > MapGen.current.length + 50.0:
+			if not is_finite(at.x) or at.y > 900.0 or at.x < -50.0 or at.x > load("res://data/map_gen.gd").current.length + 50.0:
 				print("  LOST: bot %d at %s" % [id, at])
 			last[id] = at
 	if is_instance_valid(m):

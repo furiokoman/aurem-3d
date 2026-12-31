@@ -701,13 +701,33 @@ func sprinkle(root: Node3D, mesh: Mesh, m: Material, spots: Array) -> MultiMeshI
 
 ## Was ein Knoten mit MeshBrush.commit() abgibt, wird ein Körper mit etwas
 ## Tiefe. `half`: feste halbe Dicke, `most`: höchstens so dick.
+## Viele zeichnen sich jedes Bild neu, obwohl sich nur ein paar Funken darin
+## bewegen: Gebaut wird nur, was sich geändert hat, der Rest bleibt stehen.
 func relief(n: Node2D, brush: MeshBrush) -> void:
 	if n.get_meta("relief", "") == "none":
 		return
+	var sk: Sketch = n.sketch
+	var parts := brush.split(sk.memo)
+	if sk.kept_key != sk.memo.key or not is_instance_valid(sk.kept):
+		var out := _body_of(n, parts[0])
+		sk.keep(out, sk.memo.key)
+		ruins.hold(n, out, "", {})
+	sk.keep_on = true
+	var moving := parts[1]
+	# Stäbe und Kugeln, die sich bewegen, sind Vielfache eines Grundkörpers.
+	for q: Array in moving.poles:
+		sk.rod3(q[0], q[1], maxf(q[2], q[3]), q[4])
+	for q: Array in moving.balls:
+		sk.ball3(q[0], q[1], q[2])
+	moving.poles.clear()
+	moving.balls.clear()
+	if not moving.empty():
+		sk.hold(_body_of(n, moving))
+
+
+func _body_of(n: Node2D, brush: MeshBrush) -> Node3D:
 	var b := SolidBrush.new()
 	b.half = float(n.get_meta("half", 0.0))
 	b.most = float(n.get_meta("most", 60.0))
 	b.add(brush)
-	var out := b.bake(solid, light, glow)
-	n.sketch.hold(out)
-	ruins.hold(n, out, "", {})
+	return b.bake(solid, light, glow)

@@ -313,15 +313,47 @@ func _draw() -> void:
 ## A wall of torn light around the middle, r away.
 func _ring(b: MeshBrush, r: float, a: float) -> void:
 	const N := 48
+	if View.on:
+		_curtain(r, a)
 	for i in N:
 		var p := Vector3(cos(TAU * i / N), 0, sin(TAU * i / N)) * r
 		var q := Vector3(cos(TAU * (i + 1) / N), 0, sin(TAU * (i + 1) / N)) * r
-		for k in 3:
+		for k in 0 if View.on else 3:
 			var lo := 500.0 - k * 500.0
 			var c := Color(0.55, 0.3, 1.0, a * (1.0 - k * 0.28) * (0.75 + 0.25 * sin(_t * 3.0 + i * 1.7 + k)))
 			b.quad(p + Vector3(0, lo, 0), q + Vector3(0, lo, 0), q + Vector3(0, lo - 500.0, 0), p + Vector3(0, lo - 500.0, 0), c)
 		var up := fposmod(i * 97.0 + _t * 140.0, 900.0)
 		b.pole(p + Vector3(0, -up, 0), p + Vector3(sin(i + _t * 3.0) * 20.0, -up - 60.0, 0), 2.4, Color(0.9, 0.75, 1.0, 0.8))
+
+
+## In 3D steht die Wand schon fertig da: Sie wird nur enger und flackert.
+const CURTAINS := 6
+var _walls := {}
+
+
+func _curtain(r: float, a: float) -> void:
+	var full: float = MapGen.current.field + 300.0
+	if not _walls.has(a):
+		const N := 48
+		_walls[a] = []
+		for g in CURTAINS:
+			var b := MeshBrush.new()
+			for i in range(g, N, CURTAINS):
+				var p := Vector3(cos(TAU * i / N), 0, sin(TAU * i / N)) * full
+				var q := Vector3(cos(TAU * (i + 1) / N), 0, sin(TAU * (i + 1) / N)) * full
+				for k in 3:
+					var up := Vector3(0, 500.0 - k * 500.0, 0)
+					var over := up - Vector3(0, 500, 0)
+					b.quad(p + up, q + up, q + over, p + over, Color(0.55, 0.3, 1.0, a * (1.0 - k * 0.28)))
+			var s := SolidBrush.new()
+			s.add(b)
+			var n := s.bake(View.place.solid, View.place.light, View.place.glow)
+			add_child(n)
+			_walls[a].append(n)
+	for g in CURTAINS:
+		var n: Node3D = _walls[a][g]
+		n.scale = Vector3(r / full, 1.0, r / full)
+		n.get_child(0).set_instance_shader_parameter("fade", 0.75 + 0.25 * sin(_t * 3.0 + g * 1.7))
 
 
 func _draw_throne(b: MeshBrush, e: Dictionary) -> void:

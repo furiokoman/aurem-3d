@@ -35,6 +35,11 @@ var _labels_used := 0
 var _pics: Array[Sprite3D] = []
 var _pics_used := 0
 var _statics: Array[Node] = []
+## Was beim nächsten Bild stehen bleibt (WorldLook.relief).
+var memo := {}
+var kept: Node3D
+var kept_key := 0
+var keep_on := false
 ## Zweites Bild in der Bahn, siehe View.paint.
 var aim: Sketch
 ## Größere Formen von diesem Bild: [Mitte, halbe Breite, halbe Höhe, Dicke, rund].
@@ -111,9 +116,12 @@ func begin() -> void:
 	for s in _statics:
 		s.queue_free()
 	_statics.clear()
+	keep_on = false
 
 
 func finish() -> void:
+	if kept:
+		kept.visible = keep_on
 	for k in 9:
 		var n := _n[k]
 		var inst: MultiMeshInstance3D = _mm[k]
@@ -369,6 +377,14 @@ func picture(tex: Texture2D, r: Rect2, c: Color) -> void:
 func hold(n: Node3D) -> void:
 	add_child(n)
 	_statics.append(n)
+
+
+func keep(n: Node3D, key: int) -> void:
+	if kept:
+		kept.queue_free()
+	kept = n
+	kept_key = key
+	add_child(n)
 
 
 ## Kreis am Boden (Reichweite, Welle), leuchtend.
