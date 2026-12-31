@@ -2453,18 +2453,19 @@ func _boss(stage: int) -> void:
 	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	var last_at: Vector3 = lay.arenas[-1].at
-	for i in 90:   # some hide under the ground and are only up for a moment
-		# The combo may have carried the player off, and enemies far away sleep.
-		if main.player.spot().distance_to(last_at) > 900.0:
-			_put(main.player, last_at)
-			await _frames(30)
+	# Some hide under the ground and are only up for a moment; what the player
+	# has cast slows them on their way. And far from the player they sleep. So
+	# now and then he goes to whoever is left.
+	for i in 300:
+		var left: Array = director.groups._members[-1]
+		if i % 30 == 29 and not left.is_empty():
+			_put(main.player, left[0].spot())
 		_kill_all(director)
 		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 7):
 			break
 	if not map_gen.won.has(lay.waves.size() - 1):
 		for e: Node in director.groups._members[-1]:
-			print("  left: %s at %s, awake %s, dozing %s, buried %s, player at %s" % [e.type_key, e.spot(), e.awake, e.dozing, e.is_buried(), main.player.spot()])
+			print("SMOKE left: %s at %s, awake %s, dozing %s, buried %s, player at %s" % [e.type_key, e.spot(), e.awake, e.dozing, e.is_buried(), main.player.spot()])
 	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
 	_beat(main, range(lay.waves.size()))
 	# Boss.
