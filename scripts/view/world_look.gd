@@ -24,7 +24,7 @@ const LIGHT := {
 	"pines": {"sun": Color(1.0, 0.93, 0.74), "power": 2.8, "from": Vector3(-0.5, 0.62, -0.42), "air": Color(0.56, 0.66, 0.58), "fog": 0.011, "ambient": 1.15,
 		"sky": {"zenith": Color(0.30, 0.50, 0.68), "horizon": Color(0.82, 0.87, 0.80), "below": Color(0.22, 0.28, 0.18), "cloud_lit": Color(1.0, 0.97, 0.90), "cloud_dark": Color(0.55, 0.60, 0.62), "cover": 0.52, "disc": Color(1.0, 0.97, 0.86, 1.0), "disc_size": 0.024},
 		"far": [Color(0.13, 0.22, 0.11), Color(0.30, 0.32, 0.29), Color(0.66, 0.75, 0.72), 74.0]},
-	"ruins": {"sun": Color(0.76, 0.66, 1.0), "power": 2.1, "from": Vector3(-0.4, 0.6, -0.55), "air": Color(0.22, 0.12, 0.36), "fog": 0.007, "ambient": 1.7,
+	"ruins": {"sun": Color(0.94, 0.86, 1.0), "power": 2.5, "from": Vector3(-0.4, 0.6, -0.55), "air": Color(0.22, 0.14, 0.34), "fog": 0.006, "ambient": 1.35,
 		"sky": {"zenith": Color(0.10, 0.06, 0.22), "horizon": Color(0.32, 0.15, 0.48), "below": Color(0.05, 0.02, 0.11), "cloud_lit": Color(0.62, 0.36, 0.86), "cloud_dark": Color(0.13, 0.07, 0.24), "cover": 0.40, "disc": Color(0.85, 0.80, 1.0, 1.0), "disc_size": 0.055, "stars": 1.0, "rift": 1.0},
 		"far": []},
 }

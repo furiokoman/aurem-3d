@@ -240,6 +240,8 @@ func _post(root: Node3D, w: Dictionary) -> void:
 			_mast(root, w)
 		"disc":
 			_disc(root, w)
+		"tower":
+			_tower(root, w)
 		"trunk":
 			_begin()
 			s.stuff = Surfaces.BARK
@@ -273,6 +275,33 @@ func _post(root: Node3D, w: Dictionary) -> void:
 			s.loft([[Vector3(0, -0.45, 0), r * 0.92, r * 0.92], [Vector3(0, -0.25, 0), r * 1.02, r * 1.02], [Vector3(0, 0, 0), r * 1.0, r * 1.0]], 16, c.lightened(0.06))
 			s.stuff = -1
 			_end(root, Transform3D(Basis.IDENTITY, w.at), w, -h)
+
+
+## Ein Turm, um den sich ein Weg windet: Lagen aus Quadern, Fenster, Bänder.
+func _tower(root: Node3D, w: Dictionary) -> void:
+	_begin()
+	var r: float = w.r
+	var h: float = w.h
+	var c := _stone()
+	var y := -h
+	var i := 0
+	while y < -0.1:
+		var belt := i % 4 == 3
+		var d := minf(1.0 if belt else 3.0, -y)
+		s.stuff = Surfaces.CLAY if region == 2 else Surfaces.STONE
+		var q := r * (1.0 if belt else 0.965)
+		s.loft([[Vector3(0, y, 0), q, q], [Vector3(0, y + d, 0), q, q]], 32, c.lightened(0.07) if belt else c.darkened(0.05 * (i % 3)))
+		if not belt:
+			for k in 9:
+				var a := TAU * (k + 0.5 * (i % 2)) / 9.0
+				if (k + i) % 3 == 0:
+					s.box(Vector3(cos(a) * q, y + 1.6, sin(a) * q), Vector3(0.3, 1.9, 1.1), Color(1.0, 0.78, 0.44), Vector3(0, -rad_to_deg(a), 0))
+				else:
+					s.box(Vector3(cos(a) * q, y + 1.5, sin(a) * q), Vector3(0.7, 3.0, 0.9), c.darkened(0.1), Vector3(0, -rad_to_deg(a), 0))
+		y += d
+		i += 1
+	s.stuff = -1
+	_end(root, Transform3D(Basis.IDENTITY, w.at), w, -h - 1.0, 60.0)
 
 
 ## Eine runde Bühne: Platten im Kreis, Rand aus Quadern, darunter Kragsteine.
@@ -484,6 +513,16 @@ func _bridge(root: Node3D, w: Dictionary) -> void:
 	var wide: float = w.w
 	var kind := String(w.look)
 	_begin()
+	if kind == "chain":
+		var last := Vector3.ZERO
+		s.stuff = Surfaces.METAL
+		for i in 12:
+			var p := Vector3(long, d.y, 0) * ((i + 1.0) / 12.0)
+			s.bar(last, p, 0.05 if i % 2 else 0.075, Color(0.36, 0.37, 0.40))
+			last = p
+		s.stuff = -1
+		_end(root, Works.xf(w.a, atan2(d.z, d.x)), w, -90.0, 7.0)
+		return
 	for q: Array in Works.spans(w):
 		var x0: float = long * q[0]
 		var x1: float = long * q[1]

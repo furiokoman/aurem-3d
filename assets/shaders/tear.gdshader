@@ -17,7 +17,7 @@ void fragment() {
 	float haze = exp(-max(d, 0.0) * 7.0) * smoothstep(0.0, 0.12, wide);
 	vec2 deep = (SCREEN_UV - 0.5) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
 	float cloud = texture(grain, deep * 0.6 + clock * 0.003).r * texture(grain, deep * 1.3 - clock * 0.004).g * 4.0;
-	float star = smoothstep(0.70, 0.86, texture(grain, deep * 4.1).b * 0.6 + texture(grain, deep * 9.0).g * 0.5) * 1.4;
+	float star = smoothstep(0.80, 0.96, texture(grain, deep * 4.1).r * 0.6 + texture(grain, deep * 9.0).g * 0.5) * 1.4;
 	vec3 c = lin(hue.rgb);
 	vec3 inside = c * (0.10 + cloud * 0.35) + vec3(star);
 	ALBEDO = inside * in_ + (c * 1.5 + 0.25) * rim + c * haze * 0.35;

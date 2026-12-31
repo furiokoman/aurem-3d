@@ -15,8 +15,8 @@ const LOOK := [
 		"stone_tint": Color(0.78, 0.64, 0.47), "green": Color(0.52, 0.46, 0.24, 0.14), "wet": 0.0, "strata": 0.9, "snow": 0.0, "way": Surfaces.PAVING},
 	{"soil": Photos.FOREST, "cliff": Photos.MOSS, "cap": Photos.FOREST, "soil_tint": Color(0.66, 0.56, 0.42), "way_tint": Color(0.74, 0.68, 0.58), "cliff_tint": Color(0.92, 0.94, 0.88),
 		"stone_tint": Color(0.46, 0.49, 0.43), "green": Color(0.25, 0.36, 0.10, 1.0), "wet": 0.35, "strata": 0.15, "snow": 0.0, "way": Surfaces.PAVING},
-	{"soil": Photos.ROCK, "cliff": Photos.ROCK, "cap": Photos.MOSS, "soil_tint": Color(0.58, 0.52, 0.76), "way_tint": Color(0.70, 0.68, 0.74), "cliff_tint": Color(0.62, 0.54, 0.86),
-		"stone_tint": Color(0.52, 0.46, 0.68), "green": Color(0.36, 0.24, 0.56, 0.45), "wet": 0.0, "strata": 0.25, "snow": 0.0, "way": Surfaces.PAVING},
+	{"soil": Photos.ROCK, "cliff": Photos.ROCK, "cap": Photos.MOSS, "soil_tint": Color(0.60, 0.55, 0.66), "way_tint": Color(0.72, 0.70, 0.74), "cliff_tint": Color(0.66, 0.60, 0.78),
+		"stone_tint": Color(0.52, 0.49, 0.56), "green": Color(0.36, 0.24, 0.56, 0.45), "wet": 0.0, "strata": 0.25, "snow": 0.0, "way": Surfaces.PAVING},
 ]
 const KEYS := ["soil", "cliff", "cap", "soil_tint", "way_tint", "cliff_tint", "stone_tint", "green", "wet", "strata", "snow", "way"]
 
@@ -252,7 +252,7 @@ func grass(root: Node3D, cx: int, cz: int, warped: bool, mood: String) -> void:
 		if land.off_way(x, z) > 8.0:
 			continue
 		var y := land.height(x, z)
-		if y <= Land.NONE or land.flatness(x, z) < 0.7:
+		if y <= Land.NONE or land.flatness(x, z) < 0.7 or (land._at(land.paved, x, z) > 0.3 and i % 5):
 			continue
 		var s := 0.03 + 0.2 * pow(rng.randf(), 4.0)
 		stones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 0.7, s * rng.randf_range(0.7, 1.3))), Vector3(x, y, z)), Color(0, 0, 1, 1)])

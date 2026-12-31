@@ -25,6 +25,9 @@ const APART := 420.0
 const STAGES := ["village", "fleet", "ascent", "doors", "plunge", "chase", "flood", "sands", "lanterns", "hall",
 	"trials", "lift", "helix", "memories", "two_worlds", "upside_down", "voyage", "black_sun", "vanishing", "last_climb"]
 
+## Stages aus mehreren Gegenden, durch Risse verbunden.
+const PARTS := {14: ["memories", "memories2", "memories3"], 20: ["last_climb", "last_climb2", "last_climb3", "last_climb4", "last_climb5"]}
+
 static var _cache := {}
 ## Tests: jede Stage ist ein ebener Streifen (stages/plain.gd).
 static var plain := false:
@@ -53,7 +56,7 @@ static func build(stage: int) -> Dictionary:
 	if plain:
 		m = compose(stage, ["plain"], stage, wave_count(stage))
 	elif stage <= STAGES.size():
-		m = compose(stage, [STAGES[stage - 1]], stage, wave_count(stage))
+		m = compose(stage, PARTS.get(stage, [STAGES[stage - 1]]), stage, wave_count(stage))
 	else:
 		m = build_random(stage, stage * 7919 + 13, wave_count(stage))
 	_cache[stage] = m
@@ -251,7 +254,13 @@ static func fallen(at: Vector3) -> bool:
 ## So weit neben dem Weg (px), sehr viel = außerhalb der Karte.
 static func astray(at: Vector3) -> float:
 	var l := land_at(at.x, at.z)
-	return 99.0 * M if l == null else l.off_way(at.x / M, at.z / M) * M
+	var d := 99.0 * M if l == null else l.off_way(at.x / M, at.z / M) * M
+	if d > 900.0:
+		# Decks und Bühnen liegen nicht im Gelände: dort zählt der Weg.
+		for e: Array in current.links:
+			var q := Geometry3D.get_closest_point_to_segment(Vector3(at.x, 0, at.z), Vector3(current.path[e[0]].x, 0, current.path[e[0]].z), Vector3(current.path[e[1]].x, 0, current.path[e[1]].z))
+			d = minf(d, Vector2(q.x - at.x, q.z - at.z).length() - 500.0)
+	return d
 
 
 static func region_at(at: Vector3, normal: int) -> int:

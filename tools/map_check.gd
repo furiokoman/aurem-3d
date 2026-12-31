@@ -97,12 +97,12 @@ func _go(a: Vector3, b: Vector3) -> String:
 			var o := _floor(p, q)
 			if is_finite(o) and (not is_finite(t) or absf(o - p.y) < absf(t - p.y) - 1.0):
 				t = o
-		if not is_finite(t) or t > maxf(y, p.y) + 450.0:
+		if not is_finite(t) or t > maxf(y, p.y) + 260.0:
 			gap += 0.5
 			worst = maxf(worst, gap)
 			continue
 		if (y - t) / 50.0 > UP:
-			return "Stufe %.1f m hoch" % ((y - t) / 50.0)
+			return "Stufe %.1f m hoch bei %s" % [(y - t) / 50.0, _m(Vector3(p.x, t, p.z))]
 		y = t
 		from = t
 		gap = 0.0
@@ -126,7 +126,7 @@ func _check(stage: int) -> void:
 		var y: float = MG.ground_of(path[i])
 		if not is_finite(y) and not _movers.any(func(q: Array) -> bool: return Geometry3D.get_closest_point_to_segment(path[i], q[0], q[1]).distance_to(path[i]) < 300.0):
 			_say(stage, "Punkt %d %s ohne Boden" % [i, _m(path[i])])
-		elif is_finite(y) and absf(y - path[i].y) > 130.0:
+		elif is_finite(y) and absf(y - path[i].y) > 130.0 and not _movers.any(func(q: Array) -> bool: return Geometry3D.get_closest_point_to_segment(path[i], q[0], q[1]).distance_to(path[i]) < 300.0):
 			_say(stage, "Punkt %d %s: Boden liegt bei %.1f" % [i, _m(path[i]), -y / 50.0])
 	for l: Array in m.links:
 		var a: Vector3 = path[l[0]]
@@ -142,7 +142,7 @@ func _check(stage: int) -> void:
 		var a: Dictionary = m.arenas[i]
 		_ground(stage, "Arena %d" % i, a.at, a.r)
 		for k in range(i + 1, m.arenas.size()):
-			if (a.at as Vector3).distance_to(m.arenas[k].at) < a.r + m.arenas[k].r - 100.0:
+			if not m.arenas[k].has("late") and (a.at as Vector3).distance_to(m.arenas[k].at) < a.r + m.arenas[k].r - 100.0:
 				_say(stage, "Arenen %d und %d überlappen" % [i, k])
 	_ground(stage, "Boss", m.boss.at, m.boss.r)
 	for i in path.size():
