@@ -1,6 +1,9 @@
 // Haltung einer Figur (scripts/view/rig.gd): je Gelenk drei Zeilen, UV2.y sagt
 // jeder Ecke, zu welchem Gelenk sie gehört.
-uniform vec4 bones[120];
+#ifndef ROWS
+#define ROWS 120
+#endif
+uniform vec4 bones[ROWS];
 
 void pose(float joint, inout vec3 at, inout vec3 n) {
 	int i = int(joint + 0.5) * 3;

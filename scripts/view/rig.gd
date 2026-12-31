@@ -130,6 +130,7 @@ func p(joint: String, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vect
 
 ## So viele Gelenke kennt assets/shaders/bones.gdshaderinc.
 const BONES := 40
+const BONES_BIG := 96         # figure_big.gdshader
 ## Die ganze Figur ist ein Netz: ein Zeichenaufruf statt einem je Gelenk. Jede
 ## Ecke weiß ihr Gelenk (UV2.y), die Haltung bekommt der Shader als Liste.
 var body: MeshInstance3D
@@ -163,7 +164,8 @@ func wear() -> void:
 		_store[_key] = [m, names, box.grow(box.get_longest_axis_size() * 0.8)]
 		_buf = {}
 	mat = ShaderMaterial.new()
-	mat.shader = preload("res://assets/shaders/figure.gdshader")
+	var many: bool = _store[_key][1].size() > BONES
+	mat.shader = preload("res://assets/shaders/figure_big.gdshader") if many else preload("res://assets/shaders/figure.gdshader")
 	mat.set_shader_parameter("shade", View.place.figure_shade())
 	if is_instance_valid(body):
 		body.queue_free()
@@ -177,7 +179,7 @@ func wear() -> void:
 	for joint: String in _store[_key][1]:
 		_above.append(_bones.find(j[joint].get_parent()))
 		_bones.append(j[joint])
-	assert(_bones.size() <= BONES)
+	assert(_bones.size() <= BONES_BIG)
 	process_priority = 101   # nach View: Dort bekommt die Figur ihre Haltung
 	_carry()
 
@@ -205,7 +207,7 @@ func _carry() -> void:
 func bone_rows(without: Node3D = null) -> PackedVector4Array:
 	var n := _bones.size()
 	var rows := PackedVector4Array()
-	rows.resize(BONES * 3)
+	rows.resize((BONES if n <= BONES else BONES_BIG) * 3)
 	var rel: Array[Transform3D] = []
 	rel.resize(n)
 	var hidden := 0

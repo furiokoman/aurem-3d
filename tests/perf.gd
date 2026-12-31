@@ -75,7 +75,7 @@ func _run() -> void:
 	var t := Time.get_ticks_msec()
 	var drawn := 0
 	for f in frames:
-		var draw: bool = _env("DRAW", "1") != "0" and DisplayServer.get_name() != "headless" and f % (frames / 8) == frames / 8 - 1
+		var draw: bool = _env("DRAW", "1") != "0" and DisplayServer.get_name() != "headless" and f % (frames / 4) == frames / 4 - 1
 		RenderingServer.render_loop_enabled = draw
 		await process_frame
 		if not draw:
@@ -95,11 +95,48 @@ func _run() -> void:
 	for k: String in mons:
 		print("PERF %-30s Mittel %d  höchstens %d" % [k, sums.get(k, 0) / maxi(drawn, 1), tops.get(k, 0)])
 	print("PERF Texturen %d MB, Netze %d MB, Skripte %d MB" % [Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	if _env("WHAT", "") != "":
+		_what()
 	if _env("SHOT", "") != "":
 		RenderingServer.render_loop_enabled = true
 		for i in 3: await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(_env("SHOT", ""))
 	quit()
+
+
+## WHAT=1: woraus die Zeichenaufrufe bestehen, nach Shader gezählt.
+func _what() -> void:
+	var info := {}
+	for t: Array in [["Bild", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE], ["Schatten", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW], ["2D", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS]]:
+		info[t[0]] = [RenderingServer.viewport_get_render_info(root.get_viewport_rid(), t[1], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(root.get_viewport_rid(), t[1], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
+	print("PERF [Aufrufe, Dreiecke] ", info)
+	var cam: Camera3D = root.get_node("View").cam.cam
+	var eye := cam.global_position
+	var fru := cam.get_frustum()
+	var sums := {}
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree(): continue
+		var box: AABB = g.global_transform * g.get_aabb()
+		if fru.any(func(p: Plane) -> bool: return p.distance_to(box.get_support(-p.normal)) > 0.0): continue
+		var far := g.visibility_range_end
+		if far > 0.0 and box.get_center().distance_to(eye) > far: continue
+		var m: Material = g.material_override
+		var k: String = g.get_class() + " " + (m.shader.resource_path.get_file() if m is ShaderMaterial and m.shader else str(m))
+		var tris := 0
+		if g is MeshInstance3D and g.mesh:
+			for i in g.mesh.get_surface_count():
+				if g.mesh is ArrayMesh: tris += (g.mesh.surface_get_array_index_len(i) if g.mesh.surface_get_array_index_len(i) > 0 else g.mesh.surface_get_array_len(i)) / 3
+		elif g is MultiMeshInstance3D and g.multimesh and g.multimesh.mesh:
+			tris = g.multimesh.mesh.get_faces().size() / 3 * (g.multimesh.visible_instance_count if g.multimesh.visible_instance_count >= 0 else g.multimesh.instance_count)
+		if not sums.has(k): sums[k] = [0, 0, 0]
+		sums[k][0] += 1
+		sums[k][1] += tris
+		sums[k][2] += int(g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var keys := sums.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return sums[a][0] > sums[b][0])
+	for k: String in keys: print("PERF   %4d Stück %7d Dreiecke, %4d mit Schatten  %s" % [sums[k][0], sums[k][1], sums[k][2], k])
+	print("PERF Lichter ", root.find_children("*", "OmniLight3D", true, false).filter(func(l: Node3D) -> bool: return l.is_visible_in_tree()).size())
 
 
 func _say(what: String, list: Array, div: float) -> void:
