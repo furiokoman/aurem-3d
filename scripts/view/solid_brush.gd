@@ -384,7 +384,8 @@ func _flat(b: MeshBrush, base: int, n: int, kind: int, _c0: Color, h: float) -> 
 
 ## Ein freies Dreiecksnetz (Kronen, Felsen) dazu. Runde Körper: `axis` ist ihre
 ## Achse, das Bild läuft dann um sie herum.
-func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12, normals := PackedVector3Array(), round_uv := true) -> void:
+## `ring`: so viele Dreiecke hat ein Abschnitt; dünne Körper brechen darin.
+func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12, normals := PackedVector3Array(), round_uv := true, ring := 0) -> void:
 	var nx := xf.basis.inverse().transposed()
 	var i := 0
 	var k := kind if kind >= 0 else Surfaces.guess(c)
@@ -393,7 +394,10 @@ func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12, 
 	for p in mesh_v:
 		big = maxf(big, maxf(absf(p.x) * sz.x, absf(p.z) * sz.z))
 	var smooth := normals.size() == mesh_v.size()
-	var flip := xf.basis.determinant() < 0.0
+	var piece := maxi(1, ring)
+	var got := 0
+	if ring > 0 and _open < 0:
+		begin()
 	while i < mesh_v.size():
 		var a := xf * mesh_v[i]
 		var b := xf * mesh_v[i + 1]
@@ -428,9 +432,17 @@ func body(mesh_v: PackedVector3Array, c: Color, xf: Transform3D, shade := 0.12, 
 		else:
 			for p: Vector3 in [a, b, d]:
 				_uv.append(Vector2(p.x, -p.y) if absf(n.z) > absf(n.x) else Vector2(p.z, -p.y))
-		_piece((a + b + d) / 3.0, minf(0.16, big * 0.5), 3)
 		i += 3
-	flip = flip
+		if ring <= 0:
+			_piece((a + b + d) / 3.0, minf(0.16, big * 0.5), 3)
+			continue
+		got += 1
+		if got >= piece:
+			got = 0
+			end(minf(big, 0.5))
+			begin()
+	if ring > 0:
+		end(minf(big, 0.5))
 
 
 ## Quader. Große zerfallen in Platten mit Dicke, kleine sind ein Stück.
@@ -556,6 +568,10 @@ func _shell(lo: Vector3, hi: Vector3, top: Color, side: Color, low: Color, _cut:
 		for k in 3:
 			var p := plain[i + k] - lo
 			_uv[i0 + i + k] = Vector2(p[u] + shift, -p[w] + shift * 1.7)
+
+
+func empty() -> bool:
+	return _v.is_empty() and _lv.is_empty() and glows.is_empty()
 
 
 ## Alles bisher als Knoten; danach ist der Pinsel leer.

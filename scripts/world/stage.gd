@@ -123,7 +123,7 @@ func _ready() -> void:
 			cp.edge_color = edge_c.lightened(0.2)
 			add_child(cp)
 		else:
-			_add_solid(r, true)
+			_planks[i] = _add_solid(r, true)
 	for m: Dictionary in lay.get("movers", []):
 		var mp := MovingPlatform.new()
 		mp.rect = m.rect
@@ -215,7 +215,20 @@ func _ready() -> void:
 		add_child(Foreground.new())   # nur im flachen Bild der Tests
 
 
-func _add_solid(r: Rect2, one_way := false) -> void:
+## Körper der Plattformen: Nummer -> StaticBody2D.
+var _planks := {}
+
+
+## Eine Plattform ist zerstört (view/ruins.gd) oder wieder da. Online bleibt
+## sie begehbar: dort sähe jeder etwas anderes.
+func plank_down(i: int, gone: bool) -> void:
+	if Net.is_coop() or VersusData.on() or not _planks.has(i):
+		return
+	for s: CollisionShape2D in _planks[i].get_children():
+		s.set_deferred("disabled", gone)
+
+
+func _add_solid(r: Rect2, one_way := false) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1 if one_way else Deep.SOLID
 	body.collision_mask = 0
@@ -227,6 +240,7 @@ func _add_solid(r: Rect2, one_way := false) -> void:
 	shape.one_way_collision = one_way
 	body.add_child(shape)
 	add_child(body)
+	return body
 
 
 func _draw_ropes(ci, x0: float, x1: float, y: float) -> void:

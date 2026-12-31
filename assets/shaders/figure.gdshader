@@ -47,5 +47,5 @@ void fragment() {
 	}
 	ALBEDO = mix(c, vec3(1.0), flash.a);
 	float r = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
-	EMISSION = (c * shade.rgb * 0.10 + rim.rgb * r * 0.16 * (0.35 + c)) * (1.0 - night * 0.8) + c * base.a * glow * 2.4 + flash.rgb * flash.a * 1.6;
+	EMISSION = (c * shade.rgb * shade.rgb * 0.22 + rim.rgb * r * 0.16 * (0.35 + c)) * (1.0 - night * 0.8) + c * base.a * glow * 2.4 + flash.rgb * flash.a * 1.6;
 }

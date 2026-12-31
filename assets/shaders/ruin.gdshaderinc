@@ -33,6 +33,20 @@ float shatter(inout vec3 v, inout vec3 n, vec4 part, float seed) {
 		// Rückwärts, dreimal so schnell.
 		now = mend - (now - mend) * 3.0;
 	}
+	// Hohes kippt zuerst als Ganzes, dann bricht es.
+	float over = 0.0;
+	if (topple > 0.5 && now > fall.w) {
+		float t = now - fall.w;
+		over = min(0.16 * t + 0.62 * t * t, 1.48);
+		if (part.y > 0.7) {
+			vec3 w = normalize(vec3(blow.x, 0.0, blow.z) + vec3(0.001, 0.0, 0.002));
+			mat3 m = turn(normalize(vec3(w.z, 0.0, -w.x)), over);
+			vec3 foot = vec3(0.0, 0.6, 0.0);
+			v = foot + m * (v - foot);
+			part.xyz = foot + m * (part.xyz - foot);
+			n = m * n;
+		}
+	}
 	float r1 = h1(seed + 0.13), r2 = h1(seed + 5.7), r3 = h1(seed + 11.9), r4 = h1(seed + 23.1);
 	float t0 = 1e9;
 	vec3 push = vec3(0.0);
@@ -50,6 +64,9 @@ float shatter(inout vec3 v, inout vec3 n, vec4 part, float seed) {
 	}
 	float l = length(part.xyz - fall.xyz);
 	float tc = fall.w + l * 0.07 + r1 * 0.35;
+	if (topple > 0.5) {
+		tc = fall.w + 1.42 + r1 * 0.25;
+	}
 	if (tc < t0) {
 		t0 = tc;
 		push = vec3(r2 - 0.5, 0.0, r3 - 0.5) * 1.9 + blow * (0.3 + 0.6 * r4) + vec3(0.0, 0.7 * r4, 0.0);

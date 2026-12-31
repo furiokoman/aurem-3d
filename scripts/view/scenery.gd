@@ -60,6 +60,7 @@ func put(root: Node3D, make: String, n: int, at: Vector3, yaw := 0.0, k := 1.0) 
 	out.rotation.y = yaw
 	out.scale = Vector3.ONE * k
 	root.add_child(out)
+	look.ruins.add(out, make, {"ground": -9.0 / k if make in ["warehouse"] else (-70.0 if make == "island" else 0.0)})
 	for l: Array in _made[key][1]:
 		var o := OmniLight3D.new()
 		o.light_color = l[1]
@@ -115,9 +116,24 @@ func _round(rings: Array, seg: int, c: Color, xf: Transform3D, shade: float) -> 
 	b.kind = _kind(c)
 	if seg == 7 and WorldLook.fine:
 		seg = 14
-	var m := Kit.loft(rings, seg)
+	# Lange Körper in Abschnitte teilen: so brechen sie auch.
+	var parts := []
+	var wide := 0.0
+	var sy := xf.basis.y.length()
+	for i in rings.size():
+		var r: Array = rings[i]
+		wide = maxf(wide, maxf(r[1], r[2]) * xf.basis.x.length())
+		if i > 0:
+			var p: Array = rings[i - 1]
+			var n := int((r[0] as Vector3).distance_to(p[0]) * sy / 1.3)
+			for k in n:
+				var q := (k + 1.0) / (n + 1.0)
+				parts.append([(p[0] as Vector3).lerp(r[0], q), lerpf(p[1], r[1], q), lerpf(p[2], r[2], q)])
+		parts.append(r)
+	var m := Kit.loft(parts, seg)
 	var arr := m.surface_get_arrays(0)
-	b.body(m.get_faces(), c_(c), xf, shade, arr[Mesh.ARRAY_NORMAL] if seg >= 7 and arr[Mesh.ARRAY_INDEX] == null else PackedVector3Array())
+	var real := seg * 2 if seg >= 8 and seg < 20 and WorldLook.fine else seg
+	b.body(m.get_faces(), c_(c), xf, shade, arr[Mesh.ARRAY_NORMAL] if seg >= 7 and arr[Mesh.ARRAY_INDEX] == null else PackedVector3Array(), true, real * 2 if wide < 0.6 else 4)
 	b.kind = -1
 
 
@@ -198,7 +214,16 @@ func _boulder(at: Vector3, r: Vector3, c: Color, turn: float) -> void:
 				l = minf(l, q[1] / d)
 		f[i] = p * l
 	b.kind = _kind(c) if stuff >= 0 else Surfaces.ROCK
-	b.body(f, c_(c), Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(r), at), 0.0)
+	# Nach Achteln ordnen: in solchen Schalen zerspringt er.
+	var eighth: Array[PackedVector3Array] = []
+	for i in 8:
+		eighth.append(PackedVector3Array())
+	for i in range(0, f.size(), 3):
+		var m := f[i] + f[i + 1] + f[i + 2]
+		eighth[int(m.x + m.y * 0.3 > 0.0) + 2 * int(m.y - m.z * 0.2 > 0.0) + 4 * int(m.z + m.x * 0.25 > 0.0)].append_array(f.slice(i, i + 3))
+	for g in eighth:
+		if not g.is_empty():
+			b.body(g, c_(c), Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(r), at), 0.0, PackedVector3Array(), true, g.size())
 	b.kind = -1
 
 

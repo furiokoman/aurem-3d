@@ -50,6 +50,7 @@ var terrain := {}
 var water: ShaderMaterial
 
 var scenery: Scenery
+var ruins: Ruins
 
 ## Laub: Name der Karte -> Material.
 var leaf := {}
@@ -90,6 +91,8 @@ func _ready() -> void:
 		m.shader = preload("res://assets/shaders/foliage.gdshader")
 		m.set_shader_parameter("card", load("res://assets/surfaces/%s.webp" % n))
 		leaf[n] = m
+	ruins = Ruins.new(self)
+	add_child(ruins)
 	scenery = Scenery.new(self)
 	_sky_mat = ShaderMaterial.new()
 	_sky_mat.shader = preload("res://assets/shaders/sky.gdshader")
@@ -218,6 +221,7 @@ func _see_through() -> void:
 	var p := View.player
 	var at := Vector3(p.global_position.x, -p.global_position.y + 50.0, p.depth) * S
 	hero_at = at
+	ruins.see(at)
 	solid.set_shader_parameter("hero", at)
 	for m: ShaderMaterial in leaf.values():
 		m.set_shader_parameter("hero", at)
@@ -268,6 +272,7 @@ func build(stage: Node2D, art: RegionArt) -> void:
 	_layered = stage._layered
 	_scars.clear()
 	_scar_hot.clear()
+	ruins.clear()
 	clock = 0.0
 	_sky = String(_theme.get("skyline", "roofs"))
 	_todo.clear()
@@ -338,13 +343,14 @@ func _shine(l: Dictionary) -> void:
 	for k: String in SKY_KEYS:
 		_sky_mat.set_shader_parameter(k, l.sky.get(k, 0.0))
 	_sky_mat.set_shader_parameter("sun_dir", l.from)
-	_ambient = l.ambient
+	_ambient = float(l.ambient) * (1.0 if rich() else 1.9)
 	_env.ambient_light_energy = _ambient * (1.0 - maxf(_night_now, 0.0) * 0.94)
 	_env.fog_light_color = l.air
 	_env.fog_density = l.fog
 	if fine:
 		_env.volumetric_fog_density = float(l.fog) * 1.5
 		_env.volumetric_fog_albedo = (l.air as Color).lightened(0.35)
+	Blast.air(l)
 	water.set_shader_parameter("color", Color(0.10, 0.22, 0.26).lerp(l.sky.zenith, 0.3))
 	water.set_shader_parameter("crest", (l.sky.horizon as Color).lightened(0.3))
 
@@ -400,7 +406,12 @@ var mood := {}
 
 ## Schattenseite der Figuren: ein Hauch Eigenlicht, damit man sie sieht.
 func figure_shade() -> Color:
-	return Color(0.62, 0.62, 0.72)
+	return Color(0.62, 0.62, 0.72) if rich() else Color(1.0, 1.0, 1.0)
+
+
+## Läuft der große Renderer (Vulkan, Direct3D)? Sonst OpenGL.
+static func rich() -> bool:
+	return RenderingServer.get_current_rendering_method() == "forward_plus"
 
 
 func _ground_mat(theme: Dictionary, boards := false) -> ShaderMaterial:
@@ -581,7 +592,16 @@ func _chunk(idx: int, x0: float, x1: float) -> void:
 	_beside(x0, x1)
 	_sides(b, idx, x0, x1)
 	_blocks(b, x0, x1)
-	_land.add_child(b.bake(solid, light, glow))
+	stand(b, "", {"stands": true})
+
+
+## Was im Pinsel ist, in die Welt stellen: es kann zerbrechen.
+func stand(b: SolidBrush, kind := "", opts := {}, root: Node3D = null) -> Ruins.Ruin:
+	if b.empty():
+		return null
+	var n := b.bake(solid, light, glow)
+	(root if root else _land).add_child(n)
+	return ruins.add(n, kind, opts)
 
 
 ## Land zu beiden Seiten des Wegs, bis unter die tiefste Stelle der Karte: wo
@@ -684,7 +704,7 @@ func _jetty_posts(a: float, e: float, y: float, half: float) -> void:
 		x += 3.2
 	for z: float in [-half + 0.2, half - 0.2]:
 		wood.block(Vector3(a, y + 0.36, z - 0.04), Vector3(e, y + 0.44, z + 0.04), Color(0.62, 0.52, 0.36), Color(0.5, 0.42, 0.3))
-	_land.add_child(wood.bake(solid, light, null))
+	stand(wood, "fence", {"ground": y - 6.0, "tough": 5.0})
 
 
 func _pits(x0: float, x1: float) -> void:
@@ -842,6 +862,9 @@ func _planks(b: SolidBrush, x0: float, x1: float) -> void:
 		var r: Rect2 = _stage.platforms[i]
 		if r.position.x >= x0 and r.position.x < x1 and not _art._groups.has(i):
 			plank(b, i, r)
+			var foot := MapGen.floor_at(r.get_center().x, r.end.y + 4.0)
+			stand(b, "plank", {"ground": -foot * S, "tough": clampf(1.6 + r.size.x * 0.006, 1.8, 4.5), "back": true,
+				"on_down": _stage.plank_down.bind(i, true), "on_back": _stage.plank_down.bind(i, false)})
 
 
 ## Eine Plattform: die gemalte Oberkante, PLANK nach beiden Seiten, dazu
@@ -895,6 +918,7 @@ func _stand(b: SolidBrush, x: float, y: float, z: float, yaw: float, k: float, p
 	b.at = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * k), Vector3(x * S, -y * S, z * S))
 	b.origin = Vector2.ZERO
 	b.add(m)
+	stand(b, "", {"ground": -y * S})
 
 
 func _free(x: float, w: float) -> float:
@@ -965,6 +989,7 @@ func _sides(b: SolidBrush, idx: int, x0: float, x1: float) -> void:
 					b.at = Transform3D.IDENTITY
 					var h := rng.randf_range(1.2, 3.0)
 					b.block(Vector3(x * S - 0.15, -y * S - 1.0, z * S - 0.15), Vector3(x * S + 0.15, -y * S + h, z * S + 0.15), c.lightened(0.3), c)
+					stand(b, "", {"ground": -y * S - 3.0, "tough": 1.0})
 			_:
 				_edge(["crystals", "column", "crystals", "void_arch", "column"], x0, x1, side, rng, 330.0, 12.0)
 				for k in 5:
@@ -1088,6 +1113,7 @@ func ship(b: SolidBrush, x: float, y: float, z: float, rng: RandomNumberGenerato
 		var top := rng.randf_range(300.0, 420.0)
 		_art._mast(Rect2(w * mx - 60.0, -top - 120.0, 120.0, 16.0), -120.0)
 		b.add(mm)
+	stand(b, "ship", {"ground": -y * S - 5.0, "tough": 8.0})
 
 
 func _spots(b: SolidBrush, x0: float, x1: float) -> void:
@@ -1113,7 +1139,9 @@ func _spots(b: SolidBrush, x0: float, x1: float) -> void:
 func _room(r: Dictionary) -> void:
 	var m := MeshBrush.new()
 	RoomArt.wall(m, r.rect, r.style, _warped)
-	_land.add_child(walls(m))
+	var n := walls(m)
+	_land.add_child(n)
+	ruins.add(n, "room", {"ground": -r.rect.end.y * S, "tough": 16.0})
 
 
 func walls(m: MeshBrush, out := 12.0, sides := [-1.0, 1.0]) -> Node3D:
