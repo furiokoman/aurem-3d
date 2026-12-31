@@ -263,7 +263,6 @@ func _follow(owner_p) -> void:
 	var dx: float = goal - clone.global_position.x
 	if not Deep.flat and clone.state == clone.State.NORMAL:
 		var spot := Vector2(owner_p.global_position.x, owner_p.depth) + Deep.heading(owner_p).orthogonal() * side * off
-		spot.y = clampf(spot.y, -Deep.limit(clone), Deep.limit(clone))
 		_turn_at(spot)
 		dx = (spot - Vector2(clone.global_position.x, clone.depth)).dot(clone.lane)
 	_move = signf(dx) if absf(dx) > 24.0 else 0.0

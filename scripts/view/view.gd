@@ -300,9 +300,14 @@ func screen(at: Vector2, d := 0.0) -> Vector2:
 	return s
 
 
-## Ist die Stelle nah genug, um sie zu zeichnen?
+## Ist die Stelle nah genug, um sie zu zeichnen? (Tiefe: die der Kamera.)
 func sees(at: Vector2, reach: float) -> bool:
 	return cam == null or absf(at.x - cam.focus_x()) < 2600.0 + reach
+
+
+## Wie weit ein Ort (px) von dem entfernt ist, worauf die Kamera schaut.
+func away(at: Vector3) -> float:
+	return 0.0 if cam == null else cam.spot().distance_to(at)
 
 
 # ---------------------------------------------------------------------------

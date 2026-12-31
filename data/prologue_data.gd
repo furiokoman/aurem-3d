@@ -128,7 +128,7 @@ const GOALS := {
 	"cut": {"title": "Leerenschnitt", "text": "Ein Schnitt geht durch alle drei Puppen. Gehalten wird er stärker.", "actions": ["skill_1"]},
 	"push": {"title": "Mahlstrom", "text": "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker.", "actions": ["skill_3"]},
 	"bolt": {"title": "Sonnenlanze", "text": "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir.", "actions": ["skill_2"]},
-	"beam": {"title": "Sonnenlanze", "text": "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor.", "actions": ["skill_2"]},
+	"beam": {"title": "Sonnenlanze", "text": "Halten lädt auf, Loslassen feuert. Triff die Puppe drüben auf der Felsnadel.", "actions": ["skill_2"]},
 	"clones": {"title": "Schattenwacht", "text": "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist.", "actions": ["skill_4"]},
 	"students": {"title": "Rens Schüler", "text": "Besiege alle. Dein Klon hält dir den Rücken frei.", "actions": ["attack", "skill_4"]},
 	"will": {"title": "Wille der Wacht", "text": "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf.", "actions": ["skill_5"]},
@@ -151,22 +151,21 @@ const NIGHT := [
 ]
 
 ## Where the straw puppets stand: [scene, x, kind]. "roof" can only be reached
-## by the charged lance, "heavy" only be moved by the Mahlstrom.
+## by the charged lance (CLIFF: so far beside the way), "heavy" only be moved by the Mahlstrom.
 const PUPPETS := [
 	[1, 3010.0, ""], [1, 3190.0, ""],
 	[2, 3980.0, ""], [2, 4070.0, ""], [2, 4160.0, ""],
 	[3, 4960.0, "heavy"],
-	[4, 5640.0, ""], [4, 6150.0, "roof"],
+	[4, 5640.0, ""], [4, 5700.0, "roof"],
 ]
+const CLIFF := 1150.0
 ## Center and half width of the fights, by scene.
 const ARENAS := {5: Vector2(7100.0, 560.0), 6: Vector2(8420.0, 520.0), 7: Vector2(9700.0, 560.0)}
 
 ## What is learned here, so the hints of the first stages leave it out.
 const TAUGHT := ["move", "jump", "dash", "attack", "style", "skill"]
 
-## Daylight instead of the green night: PALETTES of parallax_background.gd,
-## and lighter ground.
-const PALETTE := [Color(0.36, 0.58, 0.78), Color(0.93, 0.87, 0.7), Color(0.53, 0.66, 0.63), Color(0.36, 0.52, 0.44), Color(0.2, 0.35, 0.27), Color(1.0, 0.95, 0.75)]
+## The colors of a green morning.
 const GROUND := Color(0.24, 0.3, 0.2)
 const EDGE := Color(0.5, 0.68, 0.36)
 
@@ -186,15 +185,51 @@ static func done(scenes: int) -> bool:
 	return scenes >= SCENES.size()
 
 
-## The temple ground: always the same map, in the format of MapGen.
+## The temple hill: always the same map (data/world/stages/temple.gd).
+static var _map := {}
 static func layout() -> Dictionary:
-	return {
-		"length": 10600.0, "bottom": 700.0, "start": Vector2(160.0, 0.0),
-		"ground": [
-			{"x0": 0.0, "x1": 860.0, "y": 0.0}, {"x0": 860.0, "x1": 1300.0, "y": -115.0},
-			{"x0": 1300.0, "x1": 1720.0, "y": -325.0}, {"x0": 1720.0, "x1": 2040.0, "y": -120.0},
-			{"x0": 2270.0, "x1": 10600.0, "y": 0.0},
-		],
-		"platforms": [Rect2(6050, -46, 200, 18)], "kinds": ["plat"],
-		"pieces": [], "arenas": [], "waves": [], "boss_at": INF, "shards": [], "movers": [], "zones": [], "mechanic": "",
-	}
+	if _map.is_empty():
+		var b: Level = preload("res://data/world/stages/temple.gd").new()
+		_map = MapGen.single(b, 1, 7)
+		_map["way"] = b.way.map(func(w: Array) -> Array: return [w[0], MapGen.px(w[1])])
+	return _map
+
+
+## The numbers in SCENES, PUPPETS and ARENAS count along the way up the hill.
+## Where is `s` in the world (px)? side: to the right of it.
+static func at(s: float, side := 0.0) -> Vector3:
+	var w: Array = layout().way
+	for i in w.size() - 1:
+		if s <= w[i + 1][0] or i == w.size() - 2:
+			var a: Vector3 = w[i][1]
+			var b: Vector3 = w[i + 1][1]
+			var p := a.lerp(b, clampf((s - w[i][0]) / (w[i + 1][0] - w[i][0]), 0.0, 1.0))
+			var d := Vector2(b.x - a.x, b.z - a.z).normalized()
+			return p + Vector3(-d.y, 0, d.x) * side
+	return w[0][1]
+
+
+## Which way the hill goes on at `s` (x, depth).
+static func ahead(s: float) -> Vector2:
+	var d := at(s + 8.0) - at(s - 8.0)
+	return Vector2(d.x, d.z).normalized()
+
+
+## The other way round: how far somebody has come.
+static func along(p: Vector3) -> float:
+	var w: Array = layout().way
+	var best := 0.0
+	var best_d := INF
+	for i in w.size() - 1:
+		var q := Geometry3D.get_closest_point_to_segment(p, w[i][1], w[i + 1][1])
+		var d := q.distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = lerpf(w[i][0], w[i + 1][0], q.distance_to(w[i][1]) / maxf((w[i][1] as Vector3).distance_to(w[i + 1][1]), 1.0))
+	return best
+
+
+## The court of a scene as the fighters see it: (x, depth, radius, height).
+static func court(scene: int) -> Vector4:
+	var c := at(ARENAS[scene].x)
+	return Vector4(c.x, c.z, ARENAS[scene].y, c.y)

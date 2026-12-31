@@ -11,7 +11,6 @@ signal finished
 
 const Teacher := preload("res://scripts/enemies/teacher.gd")
 const Puppet := preload("res://scripts/enemies/straw_puppet.gd")
-const Gate := preload("res://scripts/world/temple_gate.gd")
 const Night := preload("res://scripts/ui/prologue_night.gd")
 
 const MEET_DISTANCE := 340.0
@@ -51,22 +50,19 @@ func _ready() -> void:
 	_scene = GameState.prologue_from()
 	main.player.undying = true
 	var scene: Dictionary = PrologueData.SCENES[_scene]
-	main.player.global_position = Vector2(scene.from, MapGen.floor_at(scene.from) - 4.0)
-	main.camera.global_position = main.player.global_position
+	main.player.set_spot(PrologueData.at(scene.from) + Vector3(0, -4, 0))
+	View.cam.start(main.player)
 	for i in PrologueData.SCENES.size():
 		if float(PrologueData.SCENES[i].gate) <= 0.0:
 			continue
-		var g := Gate.new()
-		g.position = Vector2(PrologueData.SCENES[i].gate, 0.0)
-		add_child(g)
-		_gates[i] = g
+		_gates[i] = get_tree().get_first_node_in_group("gate_scene%d" % i)
 		if i < _scene:
-			g.open(false, true)
+			_gates[i].open(true)
 	for p: Array in PrologueData.PUPPETS:
 		_add_puppet(p[0], p[1], p[2])
 	teacher = Teacher.new()
 	teacher.setup("boss", 1.0)
-	teacher.position = Vector2(float(scene.from) + 160.0, 0.0)
+	teacher.s = float(scene.from) + 160.0
 	teacher.beaten.connect(func() -> void: _beaten = true)
 	add_child(teacher)
 	_style = GameState.style
@@ -82,13 +78,18 @@ func _ready() -> void:
 	_next_step()
 
 
-func _add_puppet(scene: int, x: float, kind: String) -> Puppet:
+func _add_puppet(scene: int, x: float, kind: String, spot := Vector3.INF) -> Puppet:
 	var p := Puppet.new()
 	p.kind = kind
-	var y := MapGen.floor_at(x)
-	if kind == "roof":
-		y = -46.0
-	p.position = Vector2(x, y - 2.0)
+	var at := PrologueData.at(x, PrologueData.CLIFF if kind == "roof" else 0.0)
+	if spot != Vector3.INF:
+		at = spot
+	at.y = MapGen.floor_of(at + Vector3(0, -80, 0))
+	p.set_spot(at + Vector3(0, -2, 0))
+	p.facing = -1.0
+	p.lane = Deep.lane_of(PrologueData.ahead(x))
+	if p.lane.dot(PrologueData.ahead(x)) < 0.0:
+		p.facing = 1.0
 	p.struck.connect(_on_struck)
 	add_child(p)
 	if scene < _scene:
@@ -146,8 +147,7 @@ func _start_step() -> void:
 		"goal":
 			_start_goal(_arg)
 		"lock":
-			var a: Vector2 = PrologueData.ARENAS[_scene]
-			main.director._lock_arena(a.x, a.y)
+			main.director._lock_arena(PrologueData.court(_scene))
 		"open":
 			main.director._unlock_arena()
 			_gates[_scene].open()
@@ -155,8 +155,7 @@ func _start_step() -> void:
 			for p: Puppet in _puppets.get(_scene, []):
 				p.topple()
 		"fight":
-			var a: Vector2 = PrologueData.ARENAS[_scene]
-			teacher.start_fight(Vector2(a.x - a.y, a.x + a.y))
+			teacher.start_fight(PrologueData.court(_scene))
 			main.hud.boss = teacher
 			Music.play_boss(GameState.stage)
 		"bow":
@@ -171,7 +170,7 @@ func _start_step() -> void:
 func _step_done() -> bool:
 	match _what:
 		"meet":
-			return absf(main.player.global_position.x - teacher.global_position.x) < MEET_DISTANCE and not teacher.walking()
+			return Deep.dist(main.player, teacher) < MEET_DISTANCE and not teacher.walking()
 		"say":
 			return _t >= _bubble_len
 		"demo":
@@ -195,29 +194,35 @@ func _step_done() -> bool:
 ## Vael does it first (drawn only, like a partner's skill in co-op).
 func _demo(id: String) -> void:
 	teacher.swing()
-	var at := teacher.global_position + Vector2(40, -52)
+	var was := Deep.enter(teacher)
+	_show_demo(id, teacher.global_position + Vector2(40 * teacher.facing, -52), teacher.facing)
+	Deep.leave(was)
+	for p: Puppet in _puppets.get(_scene, []):
+		if id != "kamehameha" and id != "sword":   # doesn't shake the puppet that waits for the player
+			p.wobble(8.0)
+
+
+func _show_demo(id: String, at: Vector2, dir: float) -> void:
+	var here := {"x": at.x, "y": at.y, "z": teacher.depth, "ux": teacher.lane.x, "uz": teacher.lane.y}
 	match id:
 		"sword":
 			Sfx.play("swing", 1.0)
-			GameFeel.hit_spark(at + Vector2(30, 0), 1.0, Color.WHITE, 1.2)
+			GameFeel.hit_spark(at + Vector2(30 * dir, 0), dir, Color.WHITE, 1.2)
 			return
 		"getsuga":
 			Sfx.play("wave", 1.0)
-			main.coop._on_fx({"k": "proj", "s": "getsuga", "x": at.x, "y": at.y, "vx": MasteryData.GETSUGA_SPEED, "l": 0.8})
+			main.coop._on_fx({"k": "proj", "s": "getsuga", "vx": MasteryData.GETSUGA_SPEED * dir, "l": 0.8}.merged(here))
 		"rasengan":
-			main.coop._on_fx({"k": "ras", "x": at.x, "y": at.y, "dx": 1.0, "rg": 300.0})
+			main.coop._on_fx({"k": "ras", "dx": dir, "rg": 300.0}.merged(here))
 		"kamehameha":
 			var cols: Array = MasteryData.kame_colors(0)
-			main.coop._on_fx({"k": "beam", "x": at.x, "y": at.y, "len": 900.0, "h": 60.0, "c": cols[0].to_html(false), "cc": cols[1].to_html(false), "l": 0.7})
-			return   # doesn't shake the puppet that waits for the player
+			main.coop._on_fx({"k": "beam", "f": dir, "len": 900.0, "h": 60.0, "c": cols[0].to_html(false), "cc": cols[1].to_html(false), "l": 0.7}.merged(here))
 		"clones":
 			teacher.show_clones()
 			Sfx.play("dash", 1.4)
 		"haoshoku":
-			main.coop._on_fx({"k": "ring", "x": teacher.global_position.x, "y": at.y, "r": 170.0, "c": "8ce6f2", "th": true})
+			main.coop._on_fx({"k": "ring", "r": 170.0, "c": "8ce6f2", "th": true}.merged(here).merged({"x": teacher.global_position.x}, true))
 			Sfx.play("aura", 0.6)
-	for p: Puppet in _puppets.get(_scene, []):
-		p.wobble(8.0)
 
 
 # ---------------------------------------------------------------------------
@@ -234,12 +239,10 @@ func _start_goal(id: String) -> void:
 			main.player.energy = minf(main.player.energy, main.player.stats.max_energy * 0.1)
 		"students":
 			for i in STUDENTS:
-				_add_student(1.0 if i % 2 == 0 else -1.0, i / 2)
+				_add_student(TAU * i / STUDENTS, i / 2)
 		"will":
-			var a: Vector2 = PrologueData.ARENAS[_scene]
 			for i in ROLLERS:
-				var side := 1.0 if i % 2 == 0 else -1.0
-				var p := _add_puppet(_scene, a.x + side * (a.y - 40.0 - 60.0 * (i / 2)), "wheels")
+				var p := _add_puppet(_scene, PrologueData.ARENAS[_scene].x, "wheels", _round(TAU * i / ROLLERS, 40.0))
 				p.rolls = true
 	main.tutorial.show_lesson(PrologueData.GOALS[id])
 
@@ -248,11 +251,11 @@ func _reached(id: String) -> bool:
 	var p: Node = main.player
 	match id:
 		"move":
-			return p.global_position.x > 540.0
+			return _come() > 540.0
 		"jump":
-			return p.is_on_floor() and p.global_position.x > 860.0
+			return p.is_on_floor() and _come() > 860.0
 		"double":
-			return p.is_on_floor() and p.global_position.x > 1300.0
+			return p.is_on_floor() and _come() > 1300.0
 		"dash":
 			return p.state == p.State.DASH
 		"combo":
@@ -266,9 +269,9 @@ func _reached(id: String) -> bool:
 			return _cut.size() >= PrologueData.CUT_PUPPETS
 		"push":
 			var gate: Node2D = _gates[_scene]
-			if _puppets[_scene][0].global_position.x + 38.0 < gate.position.x - 26.0:
+			if gate._local(_puppets[_scene][0].spot()).x < -70.0:
 				return false
-			gate.open(true)
+			gate.open()
 			_puppets[_scene][0].topple()
 			return true
 		"bolt", "beam":
@@ -285,6 +288,19 @@ func _reached(id: String) -> bool:
 		"spar":
 			return _beaten
 	return true
+
+
+## How far up the hill the player is.
+func _come() -> float:
+	return PrologueData.along(main.player.spot())
+
+
+## A place at the edge of this scene's court.
+func _round(a: float, rim: float) -> Vector3:
+	var c := PrologueData.court(_scene)
+	if Deep.flat:
+		return Vector3(c.x + signf(cos(a) + 0.01) * (c.z - rim - 40.0 * absf(sin(a))), c.w, 0)
+	return Vector3(c.x + cos(a) * (c.z - rim), c.w, c.y + sin(a) * (c.z - rim))
 
 
 func _on_struck(p: Puppet) -> void:
@@ -328,8 +344,7 @@ func _help_player(delta: float) -> void:
 
 ## One of Ren's students. They only have practice weapons, and leave in a
 ## puff of mist.
-func _add_student(side: float, row: int) -> void:
-	var a: Vector2 = PrologueData.ARENAS[_scene]
+func _add_student(a: float, row: int) -> void:
 	var e := Enemy.new()
 	e.setup("student", 1.0)
 	var d: Dictionary = e.data.duplicate()
@@ -337,10 +352,9 @@ func _add_student(side: float, row: int) -> void:
 	d.damage = 4
 	d.hp = 34
 	e.data = d
-	e.position = Vector2(a.x + side * (a.y - 60.0 - 70.0 * row), -260.0 - 120.0 * row)
-	e.facing = -side
+	e.set_spot(_round(a, 60.0) + Vector3(0, -260.0 - 120.0 * row, 0))
 	e._spawn_t = Enemy.SPAWN_TIME   # they jump down, they don't come out of a rift
-	e.arena = Vector2(a.x - a.y, a.x + a.y)
+	e.court = PrologueData.court(_scene)
 	add_child(e)
 	_students.append(e)
 

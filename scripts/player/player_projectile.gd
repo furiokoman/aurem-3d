@@ -115,7 +115,7 @@ func _steer(delta: float) -> void:
 func _breadth() -> float:
 	match style:
 		"tide_wave":
-			return Deep.HALF * 3.0
+			return Deep.SURGE * 3.0
 		"getsuga":
 			return 16.0 + 14.0 * size_scale
 		"air_ball", "bankai_wave", "sword_wave", "shadow":

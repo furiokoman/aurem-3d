@@ -224,7 +224,7 @@ func net_apply(d: Dictionary) -> void:
 func _breadth() -> float:
 	match style:
 		"tide":
-			return Deep.HALF * 3.0   # eine Wand aus Wasser, nur Springen hilft
+			return Deep.SURGE * 3.0   # eine Wand aus Wasser, nur Springen hilft
 		"pillar", "snare", "fire", "glass":
 			return _rect().size.x * 0.42
 		"cero", "fireball", "big_bang", "whirl", "shuriken", "anchor", "crescent", "rift":

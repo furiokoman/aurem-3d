@@ -47,12 +47,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y += 1400.0 * delta
 		velocity.x = move_toward(velocity.x, 0.0, 200.0 * delta)
 		_side = move_toward(_side, 0.0, 200.0 * delta)
-		var gy := MapGen.floor_at(position.x, position.y - 40.0) - 10.0
+		var gy := MapGen.floor_of(Vector3(position.x, position.y - 40.0, depth)) - 10.0
 		if position.y > gy and velocity.y > 0.0:
 			position.y = gy
 			velocity.y = -velocity.y * 0.3
 	position += velocity * delta
-	depth = clampf(depth + _side * delta, -Deep.HALF, Deep.HALF)
+	depth = 0.0 if Deep.flat else depth + _side * delta
 	redraw()
 
 

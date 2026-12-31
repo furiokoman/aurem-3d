@@ -14,7 +14,7 @@ var kind := ""
 var rolls := false
 var toppled := false
 
-var _home := 0.0
+var _home := Vector3.ZERO
 var _away_t := 0.0
 var _bump_cd := 0.0
 var _wobble := 0.0
@@ -29,7 +29,7 @@ func _ready() -> void:
 		data.size = Vector2(76, 128)
 		data.weight = 2.4
 	super._ready()
-	_home = position.x
+	_home = spot()
 
 
 func level() -> int:
@@ -67,7 +67,6 @@ func topple() -> void:
 	rolls = false
 	_wobble = 0.0
 	remove_from_group("enemies")
-	collision_layer = 0
 	velocity = Vector2.ZERO
 	Sfx.play("hit", 0.6)
 
@@ -75,7 +74,7 @@ func topple() -> void:
 func _think(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 	if rolls:
-		var dx: float = player.global_position.x - global_position.x
+		var dx: float = Deep.at(player).x - global_position.x
 		if absf(dx) > 30.0:
 			facing = signf(dx)
 			velocity.x = facing * ROLL_SPEED * (0.55 if slowed > 0.0 else 1.0)
@@ -85,9 +84,9 @@ func _think(delta: float) -> void:
 			player.take_hit(4, Vector2(facing * 180.0, -120.0))
 		return
 	# Pushed away: somebody has put it back when nobody pushes any more.
-	_away_t = _away_t + delta if absf(global_position.x - _home) > 12.0 else 0.0
+	_away_t = _away_t + delta if Vector2(global_position.x - _home.x, depth - _home.z).length() > 12.0 else 0.0
 	if _away_t > HOME_AFTER:
-		velocity.x = clampf((_home - global_position.x) * 3.0, -260.0, 260.0)
+		set_spot(spot().move_toward(Vector3(_home.x, minf(global_position.y, _home.y), _home.z), 260.0 * delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -95,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		_fall = minf(1.0, _fall + delta * 2.5)
 		if not is_on_floor():
 			velocity.y += GRAVITY * delta
-			move_and_slide()
+			Deep.slide(self)
 		redraw()
 		return
 	super._physics_process(delta)

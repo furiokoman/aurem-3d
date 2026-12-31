@@ -419,7 +419,7 @@ static func _surge() -> ArrayMesh:
 
 ## Boden unter einer Stelle (m); NAN, wenn er zu weit weg ist.
 static func floor_under(at: Vector3, most := 3.0) -> float:
-	var y := -MapGen.floor_at(at.x / Sketch.S) * Sketch.S
+	var y := -MapGen.floor_of(MapGen.px(at)) * Sketch.S
 	return y if is_finite(y) and absf(at.y - y) < most else NAN
 
 

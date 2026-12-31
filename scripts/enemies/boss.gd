@@ -110,8 +110,10 @@ func _begin_attack(dx: float) -> void:
 				if i == 0:
 					x = Deep.at(player).x
 				x = clampf(x, arena.x + 40.0, arena.y - 40.0)
-				var was := Deep.enter_at(x, clampf(Deep.z(player) + (0.0 if i == 0 else randf_range(-180.0, 180.0)), -Deep.HALF, Deep.HALF), Vector2.RIGHT)
-				_mark(x, 0.9 + i * 0.12)
+				var side := lane.orthogonal() * (0.0 if i == 0 or Deep.flat else randf_range(-180.0, 180.0))
+				var q := in_court(Deep.out(x) + side)
+				var was := Deep.enter_at(q.x, q.y, lane)
+				_mark(q.x, 0.9 + i * 0.12)
 				Deep.leave(was)
 		"summon":
 			Sfx.play("warning", 0.8)
@@ -306,8 +308,13 @@ func _begin_attack(dx: float) -> void:
 				p.damage = damage()
 				p.knockback = Vector2(signf(p.velocity.x) * 380.0, -300.0)
 				p.position = Vector2(arena.x + 30.0 if from_left else arena.y - 30.0, _gy)
+				var q := Deep.out(p.position.x)
+				if not Deep.flat:
+					q += lane.orthogonal() * (float(i) - float(n - 1) * 0.5) * 60.0
+				p.position.x = q.x
+				p.depth = q.y
+				p.lane = lane
 				var was := Deep.neutral()
-				p.depth = clampf(Deep.z(player) + (float(i) - float(n - 1) * 0.5) * 60.0, -Deep.HALF, Deep.HALF)
 				get_parent().add_child(p)
 				Deep.leave(was)
 		"drink":
@@ -348,9 +355,11 @@ func _begin_attack(dx: float) -> void:
 			Sfx.play("warning", 1.1)
 			var n: int = 3 + phase
 			for i in n:
-				var spot := randf_range(arena.x + 60.0, arena.y - 60.0)
-				var was := Deep.enter_at(spot, randf_range(-Deep.HALF, Deep.HALF) * 0.85, Vector2.RIGHT)
-				_pillar(spot, 0.85 / _speed_mult() + 0.05 * float(i))
+				var q := Vector2(randf_range(arena.x + 60.0, arena.y - 60.0), 0.0)
+				if court.z > 0.0 and not Deep.flat:
+					q = Vector2(court.x, court.y) + Vector2.from_angle(randf() * TAU) * court.z * 0.9 * sqrt(randf())
+				var was := Deep.enter_at(q.x, q.y, lane)
+				_pillar(q.x, 0.85 / _speed_mult() + 0.05 * float(i))
 				Deep.leave(was)
 			_pillar(clampf(Deep.at(player).x, arena.x + 30.0, arena.y - 30.0), 0.95 / _speed_mult())
 

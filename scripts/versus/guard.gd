@@ -345,7 +345,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# The two Wachten over the name, for everyone to see.
-	WardSign.row(self, Vector2(0, -140), wards.map(func(w: String) -> String: return V.WARDS[w].kind), 19.0, 0.0, 0.9, MapGen.text_y())
+	WardSign.row(self, Vector2(0, -140), wards.map(func(w: String) -> String: return V.WARDS[w].kind), 19.0, 0.0, 0.9)
 	if View.drawing == self:
 		return   # den Schild malt die Figur in ihrer Blickrichtung (player.gd)
 	if active:
@@ -376,7 +376,7 @@ func _draw() -> void:
 ## The sign of a Wacht: the shield enemies carry for the same ward (WardSign),
 ## so what one has learned in the story counts here.
 static func sign_of(ci, id: String, at: Vector2, size: float, alpha := 1.0) -> void:
-	WardSign.row(ci, at, [V.WARDS[id].kind], size, 0.0, alpha, MapGen.text_y())
+	WardSign.row(ci, at, [V.WARDS[id].kind], size, 0.0, alpha)
 
 
 ## In 3D: eine gewölbte Wand aus Licht vor der Figur.

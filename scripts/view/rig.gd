@@ -243,7 +243,7 @@ func stand(n: Node2D, delta: float, turn := 14.0) -> void:
 		yaw = goal
 		turned = true
 	yaw = lerp_angle(yaw, goal, 1.0 - exp(-turn * delta))
-	rotation = Vector3(0, yaw, PI if MapGen.upside != null and n == View.player and false else 0.0)
+	rotation = Vector3(0, yaw, 0.0)
 
 
 ## Tempo aus Sicht der Figur in m/s: x rechts, y hoch, z hinten.

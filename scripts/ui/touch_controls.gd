@@ -34,7 +34,7 @@ const RIGHT_BUTTONS := [
 	["clones_dismiss", "AUF", 24.0, Color(0.9, 0.9, 1.0), Vector2(-228, 36)],
 ]
 const LEFT_BUTTONS := [
-	# Shown once flying is unlocked; ↓ also on platforms (drop through).
+	# Shown once flying is unlocked.
 	["fly_up", "↑", 34.0, Color(0.6, 0.9, 1.0), Vector2(56, -226)],
 	["fly_down", "↓", 34.0, Color(0.6, 0.9, 1.0), Vector2(136, -226)],
 ]
@@ -162,8 +162,7 @@ func _process(_delta: float) -> void:
 		if b.action == "fly_up":
 			b.visible = can_fly
 		elif b.action == "fly_down":
-			# Also drops through the platform you stand on.
-			b.visible = can_fly or player.can_drop()
+			b.visible = can_fly
 	for b in _right:
 		var a: String = b.action
 		if a == "attack":

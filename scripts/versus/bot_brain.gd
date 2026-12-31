@@ -12,8 +12,7 @@ var match_node
 var _mine: Array = []        # own buttons, looked up once
 var _seen := {}              # attack -> already decided what to do about it
 var _wander := 0.0
-var _wander_x := 0.0
-var _drop_wait_t := 0.0
+var _wander_to := Vector3.ZERO
 
 
 func _refresh_level() -> void:
@@ -40,7 +39,6 @@ func _act(delta: float) -> void:
 	_turn_to(target)
 	_think -= delta
 	_wander -= delta
-	_drop_wait_t -= delta
 	_defend()
 	if _think <= 0.0:
 		_think = lerpf(0.4, 0.09, smarts) * randf_range(0.8, 1.25)
@@ -65,9 +63,8 @@ func _decide(_owner: Variant) -> void:
 	target = _pick_target(null)
 	_turn_to(target)
 	var goal := _goal()
-	var here: Vector2 = clone.global_position
 	if goal.is_finite():
-		var close: bool = is_instance_valid(target) and Deep.at(target).distance_to(here) < 260.0
+		var close: bool = is_instance_valid(target) and Deep.at(target).distance_to(clone.global_position) < 260.0
 		if not close:
 			_walk_to(goal)
 			return
@@ -77,10 +74,6 @@ func _decide(_owner: Variant) -> void:
 	if clone.overdrive < 100.0 and randf() < 0.04 and _enough("clones") and clone.skills.mode == "":
 		_tap(_button("clones"))
 	_engage(target, null)
-	# Someone deeper than us on a platform we stand on: down through it.
-	if Deep.at(target).y - here.y > 70.0 and absf(Deep.at(target).x - here.x) < 260.0 and _drop_wait_t <= 0.0 and clone.can_drop():
-		_drop_wait_t = 0.5
-		_tap("fly_down")
 
 
 func _button(skill: String) -> String:
@@ -112,24 +105,22 @@ func _pick_target(_owner: Variant) -> Node:
 
 
 ## Where the mode wants us, INF = just fight.
-func _goal() -> Vector2:
-	var here: Vector2 = clone.global_position
+func _goal() -> Vector3:
+	var here: Vector3 = clone.spot()
 	if match_node.mode() == "last":
-		var r: Vector2 = match_node.rift(match_node.clock + 7.0)
-		if here.x < r.x + 80.0 or here.x > r.y - 80.0:
-			var x := clampf(here.x, minf(r.x + 200.0, (r.x + r.y) * 0.5), maxf(r.y - 200.0, (r.x + r.y) * 0.5))
-			return Vector2(x, MapGen.floor_at(x, here.y))
+		if Vector2(here.x, here.z).length() > match_node.rift(match_node.clock + 7.0) - 80.0:
+			return MapGen.rescue(Vector3.ZERO)
 	if match_node.mode() != "fires":
-		return Vector2.INF
+		return Vector3.INF
 	var team: int = match_node.fighters[clone.fighter].team
-	var best := Vector2.INF
+	var best := Vector3.INF
 	var best_s := INF
 	for i in match_node.fires.size():
 		var f: Array = match_node.fires[i]
 		if f[0] == team and absf(f[1]) >= 1.0:
 			continue
-		var at: Vector2 = match_node.arena.fire_at(i)
-		if at.y > 100.0 and not MapGen.current.pools.is_empty():
+		var at: Vector3 = match_node.arena.fire_at(i)
+		if at.y > (MapGen.current.fires[i] as Vector3).y + 100.0:
 			continue   # its ship is under water
 		# Not everyone to the same one.
 		var s := here.distance_to(at) + float((clone.fighter * 7 + i * 3) % 5) * 260.0
@@ -141,30 +132,30 @@ func _goal() -> Vector2:
 	return best
 
 
-func _somewhere() -> Vector2:
+func _somewhere() -> Vector3:
 	if _wander <= 0.0:
 		_wander = randf_range(2.0, 4.0)
-		var s: Vector2 = MapGen.current.spawns.pick_random()
-		_wander_x = s.x
-	return Vector2(_wander_x, MapGen.floor_at(_wander_x, clone.global_position.y))
+		_wander_to = MapGen.current.spawns.pick_random()
+	return _wander_to
 
 
-func _walk_to(at: Vector2) -> void:
-	var d: Vector2 = at - clone.global_position
+func _walk_to(at: Vector3) -> void:
+	var d := at - (clone.spot() as Vector3)
+	var flat := Vector2(d.x, d.z)
 	if not Deep.flat and clone.state == clone.State.NORMAL:
-		_turn_at(Vector2(at.x, clone.depth * 0.6))
-		d.x = Vector2(d.x, -clone.depth * 0.4).dot(clone.lane)
-	_move = signf(d.x) if absf(d.x) > 34.0 else 0.0
-	_vertical(d.y, absf(d.x), false)
+		_turn_at(Vector2(at.x, at.z))
+	var along := flat.dot(clone.lane)
+	_move = signf(along) if flat.length() > 34.0 else 0.0
+	_vertical(d.y, flat.length(), false)
 	if not clone.flying and clone.is_on_floor() and _pit_ahead():
 		_hold("jump", 0.32)
-	if absf(d.x) > 700.0 and _move != 0.0 and randf() < 0.12:
+	if flat.length() > 700.0 and _move != 0.0 and randf() < 0.12:
 		_tap("dash")
 
 
 func _pit_ahead() -> bool:
-	var x: float = clone.global_position.x + _move * 90.0 * clone.lane.x
-	return _move != 0.0 and not is_finite(MapGen.ground_at(x, clone.global_position.y - 40.0))
+	var way: Vector2 = clone.lane * _move * 90.0
+	return _move != 0.0 and not is_finite(MapGen.ground_of(clone.spot() + Vector3(way.x, -40, way.y)))
 
 
 func _engage(e: Node, _owner: Variant) -> void:

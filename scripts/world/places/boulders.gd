@@ -1,63 +1,77 @@
 extends "res://scripts/world/places/place.gd"
-## Rocks the defenders let roll down a terrace, from `from` in direction
-## `dir`, until the group that waits there (number `until`) is beaten. They
-## pause while one fights. Jump over them, or stand on
-## something. They sweep enemies along as well.
+## Felsen, die die Verteidiger den Weg hinunterrollen lassen: `way` [Vector3],
+## von oben nach unten, bis die Gruppe `until` besiegt ist. Ausweichen,
+## springen, oder in eine Nische treten. Sie reißen auch Gegner mit.
 
-const EVERY := 3.4
-const SPEED := 330.0
-const R := 34.0
-const DAMAGE := 0.05
+const EVERY := 3.6
+const SPEED := 460.0
+const R := 62.0
+const DAMAGE := 0.06
 
-var _rocks: Array = []       # {x, a, hit}
+var _rocks: Array = []       # {k, off, hit, node}
 var _next := 1.0
-var _art: Node2D
+var _long := 0.0
+var _way: Array = []
 
 
 func _build() -> void:
-	_art = _layer(2, _paint)
+	_way = place.way
+	for i in _way.size() - 1:
+		_long += _way[i].distance_to(_way[i + 1])
+
+
+func _spot(k: float) -> Vector3:
+	for i in _way.size() - 1:
+		var d: float = _way[i].distance_to(_way[i + 1])
+		if k <= d or i == _way.size() - 2:
+			return (_way[i] as Vector3).lerp(_way[i + 1], k / maxf(d, 1.0))
+		k -= d
+	return _way[-1]
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0 or not _awake():
+	if delta <= 0.0:
 		return
-	var dir := float(place.dir)
-	var on: bool = not MapGen.won.has(int(place.until) - 1) and not _fight()
-	var p := _me(100.0)
-	if on and p and absf(p.global_position.y - y) < 260.0:
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	var on: bool = p != null and p.is_alive() and not MapGen.won.has(int(place.until) - 1) and not _fight() \
+		and _way.any(func(q: Vector3) -> bool: return q.distance_to(p.spot()) < 900.0)
+	if on:
 		_next -= delta
 		if _next <= 0.0:
 			_next = EVERY
-			_rocks.append({"x": (place.from as Vector2).x, "a": 0.0, "z": clampf(p.depth, -Deep.HALF + 60.0, Deep.HALF - 60.0), "hit": {}})
+			var n: Node3D
+			if View.on:
+				n = Node3D.new()
+				base.add_child(n)
+				n.top_level = true
+				var m := mason()
+				m.rock(n, Mason.stone(Vector3.ONE * R * 0.021, 9 + _rocks.size(), false, 0.7), Transform3D(Basis.IDENTITY, Vector3(0, -R * 0.0105, 0)))
+				m.rock(n, Mason.stone(Vector3.ONE * R * 0.021, 5, false, 0.7), Transform3D(Basis(Vector3.RIGHT, PI), Vector3(0, R * 0.0105, 0)))
+			_rocks.append({"k": 0.0, "off": randf_range(-70.0, 70.0), "hit": {}, "node": n, "y": NAN, "turn": 0.0})
 			Sfx.play("hit", 0.4)
-	if _rocks.is_empty():
-		return
 	for r: Dictionary in _rocks:
-		r.x += dir * SPEED * delta
-		r.a += dir * SPEED * delta / R
-		var at := Vector2(r.x, y - R)
-		if p and not r.hit.has(p) and Vector2((p.global_position + Vector2(0, -36)).distance_to(at), _off(p, r.z)).length() < R + 24.0:
+		r.k += SPEED * delta
+		var q := _spot(r.k)
+		var ahead := _spot(r.k + 40.0) - _spot(r.k - 40.0)
+		var way := Vector2(ahead.x, ahead.z).normalized()
+		q += Vector3(-way.y, 0, way.x) * float(r.off)
+		var y := MapGen.ground_of(q + Vector3(0, -60, 0))
+		q.y = y if is_finite(y) else q.y
+		r.y = q.y if is_nan(r.y) else maxf(lerpf(r.y, q.y, 0.3), q.y - 90.0)
+		var mid := Vector3(q.x, float(r.y) - R, q.z)
+		r.turn += SPEED * delta / R
+		if r.node:
+			var t := Basis(Vector3(way.y, 0, -way.x), -float(r.turn))
+			r.node.global_transform = Transform3D(t, MapGen.to_m(mid))
+		if p and p.is_alive() and not r.hit.has(p) and (p.spot() + Vector3(0, -40, 0)).distance_to(mid) < R + 26.0:
 			r.hit[p] = true
-			if not p.invulnerable:
-				_sting(p, DAMAGE)
-				p.throw_way(Vector2(dir * 360.0, -380.0))
-				GameFeel.shake(4.0)
-				Sfx.play("hurt")
-		for e in get_tree().get_nodes_in_group("enemies"):
-			if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD and not r.hit.has(e) and e.hurtbox_rect().grow(R * 0.7).has_point(at) and _off(e, r.z) < R + 24.0:
+			_bite(p, DAMAGE, way * 420.0, 380.0)
+		for e in _foes():
+			if not r.hit.has(e) and (e.spot() + Vector3(0, -40, 0)).distance_to(mid) < R + 40.0:
 				r.hit[e] = true
-				MapObject.hurt(e, 0.2, Vector2(dir * 420.0, -260.0))
-	_rocks = _rocks.filter(func(r: Dictionary) -> bool: return is_finite(MapGen.ground_at(r.x, y - 40.0)) and absf(r.x - (place.from as Vector2).x) < 1500.0)
-	_art.redraw()
-
-
-func _paint(b: MeshBrush) -> void:
-	for r: Dictionary in _rocks:
-		var at := Vector3(r.x, y - R, r.z)
-		var c := ground.lightened(0.3)
-		b.ball(at, Vector3.ONE * R, c)
-		for i in 9:
-			var a: float = r.a + i * 2.1
-			var z := (_dice(i * 1.9) - 0.5) * 1.5
-			var k := sqrt(maxf(0.1, 1.0 - z * z))
-			b.ball(at + Vector3(cos(a) * k, sin(a) * k, z) * R * 0.62, Vector3.ONE * R * 0.5, c.darkened(0.05 * (i % 4)))
+				_hit_foe(e, 0.25, way * 460.0, 260.0)
+	for r: Dictionary in _rocks.filter(func(o: Dictionary) -> bool: return o.k >= _long):
+		if r.node:
+			r.node.queue_free()
+			Sfx.play("explosion", 1.2)
+		_rocks.erase(r)

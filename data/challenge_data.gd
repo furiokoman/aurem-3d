@@ -68,11 +68,11 @@ static func par_time(stage: int) -> float:
 		enemies += (w.enemies as Array).size()
 	var way := 0.0
 	for i in range(1, lay.path.size()):
-		way += minf((lay.path[i] as Vector2).distance_to(lay.path[i - 1]), 900.0)   # a door is no way at all
+		way += minf((lay.path[i] as Vector3).distance_to(lay.path[i - 1]), 900.0)   # a rift is no way at all
 	var t := way / PAR_RUN_SPEED + enemies * PAR_PER_ENEMY \
 		+ PAR_BOSS + PAR_PER_BAR * (BossData.for_stage(stage).bars as Array).size()
 	for p: Dictionary in lay.get("places", []):
-		t += float(p.extra)   # a climb or a long fall takes longer than its width says
+		t += float(p.get("extra", 0.0))   # waiting for a lift or the tide
 	return roundf(t / 10.0) * 10.0
 
 
@@ -135,7 +135,7 @@ static func daily_layout(d: Dictionary) -> Dictionary:
 	var waves: Array = EnemyData.waves(int(d.look), m.arenas.size(), rng, int(d.power), float(d.mods.get("wave_size", 1.0)))
 	_mix_guests(waves, int(d.power), int(d.look), rng)
 	for i in waves.size():
-		waves[i].at = float(m.arenas[i].x)
+		waves[i].at = m.arenas[i].at
 	m.waves = waves
 	return m
 

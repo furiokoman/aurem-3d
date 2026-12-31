@@ -1,7 +1,7 @@
 class_name FollowCamera
 extends Node3D
 ## Verfolgerkamera. Maus oder rechter Stick dreht, eine Taste hält einen Gegner
-## im Blick. Sie bleibt im Gang der Karte und über dem Boden.
+## im Blick. Was ihr im Weg steht, holt sie näher heran (deep/solid.gd WALL).
 
 const S := Sketch.S
 const SENS := 0.0026
@@ -9,7 +9,7 @@ const STICK := 3.0
 const DISTANCE := 5.6
 const HEIGHT := 1.5
 ## Näher kommt sie nie: was dann im Weg ist, wird durchsichtig.
-const NEAREST := 2.7
+const NEAREST := 1.6
 const REST := -0.24
 const LOCK_REACH := 1300.0
 
@@ -23,14 +23,13 @@ var _look := Vector2.ZERO
 var _t := 0.0
 var _far := DISTANCE
 var _idle := 0.0
-var _roll := 0.0
 
 
 func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 64.0
 	cam.near = 0.08
-	cam.far = 260.0
+	cam.far = 900.0
 	add_child(cam)
 	for a: Array in [["look_left", JOY_AXIS_RIGHT_X, -1.0], ["look_right", JOY_AXIS_RIGHT_X, 1.0], ["look_up", JOY_AXIS_RIGHT_Y, -1.0], ["look_down", JOY_AXIS_RIGHT_Y, 1.0]]:
 		if not InputMap.has_action(a[0]):
@@ -45,10 +44,22 @@ func start(who: Node2D) -> void:
 	target = who
 	locked = null
 	yaw = -PI * 0.5
+	var start_yaw: Variant = _start_yaw()
+	if start_yaw != null:
+		yaw = start_yaw
 	pitch = REST
 	if View.on:
 		cam.make_current()
 	snap()
+
+
+## Am Anfang schaut sie den Weg entlang.
+func _start_yaw() -> Variant:
+	var way: Array = MapGen.current.get("path", [])
+	if way.size() < 2:
+		return null
+	var d: Vector3 = way[1] - way[0]
+	return atan2(-d.x, -d.z)
 
 
 func snap() -> void:
@@ -58,6 +69,11 @@ func snap() -> void:
 
 func _goal() -> Vector3:
 	return Vector3(target.global_position.x * S, -target.global_position.y * S + HEIGHT, target.depth * S)
+
+
+## Worauf sie schaut (px).
+func spot() -> Vector3:
+	return Vector3(_focus.x, HEIGHT - _focus.y, _focus.z) / S
 
 
 func focus_x() -> float:
@@ -83,8 +99,6 @@ func walk_dir() -> Vector2:
 		return v
 	var f := forward()
 	var side := Vector2(-f.y, f.x)
-	if absf(_roll) > 1.5:
-		side = -side   # kopfüber
 	return (side * v.x - f * v.y).limit_length(1.0)
 
 
@@ -178,40 +192,28 @@ func follow(delta: float) -> void:
 	_focus.x = lerpf(_focus.x, goal.x, flat)
 	_focus.z = lerpf(_focus.z, goal.z, flat)
 	_focus.y = lerpf(_focus.y, goal.y, 1.0 - exp(-9.0 * delta))
-	_roll = lerpf(_roll, PI if MapGen.upside != null else 0.0, 1.0 - exp(-3.0 * delta))
 	var b := Basis.from_euler(Vector3(pitch, yaw, 0))
 	var dist := DISTANCE + (1.6 if foe and foe.type_key == "boss" else 0.0)
 	var free := _room(b.z, dist)
 	_far = minf(free, lerpf(_far, dist, 1.0 - exp(-5.0 * delta)))
-	cam.global_transform = Transform3D(b * Basis(Vector3.BACK, _roll), _focus + b.z * _far)
+	cam.global_transform = Transform3D(b, _focus + b.z * _far)
 	var sh: float = GameFeel.camera._shake if is_instance_valid(GameFeel.camera) and "_shake" in GameFeel.camera else 0.0
 	cam.h_offset = sin(_t * 71.0) * sh * 0.011
 	cam.v_offset = cos(_t * 83.0) * sh * 0.011
 
 
-## Wie weit die Kamera zurück kann, ohne in Boden, Stufen oder Hauswänden zu
-## stecken.
+## Wie weit die Kamera zurück kann, ohne in Fels oder Mauern zu stecken.
 func _room(back: Vector3, most: float) -> float:
-	var out := most
-	var side := (Deep.HALF + 50.0) * S
-	if back.z != 0.0:
-		var z_end := _focus.z + back.z * most
-		if absf(z_end) > side:
-			out = minf(out, maxf((side * signf(z_end) - _focus.z) / back.z, NEAREST))
-	var a := Vector2(_focus.x, -_focus.y) / S
-	var reach := Vector2(back.x, -back.y) * out / S
-	if reach.length() > 1.0 and is_instance_valid(target) and target.is_inside_tree():
-		var q := PhysicsRayQueryParameters2D.create(a, a + reach * 1.04, 1)
-		var skip: Array[RID] = []
-		for i in 4:
-			q.exclude = skip
-			var hit := target.get_world_2d().direct_space_state.intersect_ray(q)
-			if hit.is_empty():
-				break
-			var body: CollisionObject2D = hit.collider
-			if body is PhysicsBody2D and body.shape_owner_get_owner(body.shape_find_owner(hit.shape)) is CollisionShape2D and not body.is_shape_owner_one_way_collision_enabled(body.shape_find_owner(hit.shape)):
-				var k: float = a.distance_to(hit.position) / reach.length()
-				out = maxf(out * (k - 0.03), minf(out, NEAREST))
-				break
-			skip.append(hit.rid)
-	return out
+	if _ball == null:
+		_ball = SphereShape3D.new()
+		_ball.radius = 0.22
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _ball
+	q.transform.origin = _focus
+	q.motion = back * most
+	q.collision_mask = Solid.WALL
+	var k: PackedFloat32Array = Solid.space().cast_motion(q)
+	return clampf(k[0] * most, minf(NEAREST, most), most)
+
+
+var _ball: SphereShape3D

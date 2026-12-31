@@ -17,7 +17,7 @@ const BINDINGS := {
 	"jump":       [KEY_SPACE],
 	# Up / down: flying (once unlocked; holding jump also rises).
 	"fly_up":     [KEY_C],
-	"fly_down":   [KEY_CTRL],   # on a platform: drop through it
+	"fly_down":   [KEY_CTRL],
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
 	"guard":      [KEY_E],         # block and parry

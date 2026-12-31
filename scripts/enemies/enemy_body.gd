@@ -42,6 +42,10 @@ var stunned := 0.0:        # extra stun from skills (Wille etc.)
 ## Arena bounds (x = left, y = right). Once inside, the enemy can't leave,
 ## so knockback never pushes it off-screen.
 var arena := Vector2(-INF, INF)
+## Der Kampfplatz, den er nicht verlässt: Mitte (x, Tiefe), Halbmesser, Höhe
+## (px). Halbmesser 0: keiner. Daraus wird in jedem Schritt `arena`, von wo bis
+## wo er in seiner Bahn laufen kann.
+var court := Vector4.ZERO
 ## Shown name (the boss name changes per stage).
 var display_name := ""
 ## Slowed by Wurzelwacht mode (seconds left): moves and attacks at ~55 % speed.
@@ -193,22 +197,14 @@ func _ready() -> void:
 	if data.is_empty():
 		setup(type_key, level_mult)
 	add_to_group("enemies")
-	collision_layer = 1 << 2
-	collision_mask = 1
+	girth = Vector2(minf(data.size.x, 90.0), data.size.y)
 	max_hp = data.hp * level_mult * EnemyData.hp_surge(GameState.stage) * DifficultyData.val("hp")
 	if not type_key in ["boss", "decoy"]:
 		max_hp *= StageData.mod("enemy_hp")
 	hp = max_hp
 	_poise_left = data.poise
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = data.size
-	shape.shape = rect
-	shape.position = Vector2(0, -data.size.y * 0.5)
-	add_child(shape)
 	player = get_tree().get_first_node_in_group("player")
 	if net_puppet:
-		collision_mask = 0
 		_net_target = position
 	elif net_id == 0:
 		net_id = Net.new_id()
@@ -652,7 +648,6 @@ func _die(knockback: Vector2) -> void:
 	if not net_puppet:
 		_death_special()
 	velocity = knockback * 1.3 / data.weight + Vector2(0, -200)
-	collision_layer = 0
 	GameFeel.shake(3.0)
 	died.emit(self)
 
@@ -730,6 +725,7 @@ func _live(delta: float) -> void:
 		_retarget = 0.3
 		player = nearest_target(global_position)
 	_look_at_target(delta)
+	_chord()
 	var x_was := global_position.x
 	# A stunned enemy's attack timers stand still, so it can't strike the
 	# moment the stun ends (it used to finish its windup during the stun).
@@ -753,7 +749,6 @@ func _live(delta: float) -> void:
 	_tick_burn(delta)
 
 	if grp >= 0 and ai != AI.DEAD and _roam(delta):
-		_come_along(delta)
 		return
 
 	var flies: bool = (_is_flyer() or hovering) and ai != AI.DEAD and stunned <= 0.0
@@ -803,12 +798,13 @@ func _live(delta: float) -> void:
 	_mind_lane(x_was)
 	_separate_from_others(delta)
 	var walk := velocity.x
+	_mind_edge()
 	Deep.slide(self)
 	_step_up(walk)
 	_keep_in_arena()
 	_check_fall()
 	# Nothing may fly above the highest sky towers.
-	var sky := SKY_LIMIT + (MapGen.floor_at(global_position.x) if MapGen.current.has("layered") else 0.0)
+	var sky := SKY_LIMIT + (MapGen.floor_at(global_position.x) if court.z <= 0.0 else court.w)
 	if global_position.y < sky:
 		global_position.y = sky
 		velocity.y = maxf(velocity.y, 0.0)
@@ -853,17 +849,8 @@ func _mind_lane(x_was: float) -> void:
 	if Deep.flat or absf(gone) < 0.01 or lane.y == 0.0:
 		return
 	global_position.x = x_was + gone * lane.x
-	depth = clampf(depth + gone * lane.y, -Deep.HALF, Deep.HALF)
+	depth += gone * lane.y
 	Deep.refresh(self)
-
-
-## Unterwegs auf dem Weg der Karte: allmählich auf die Höhe des Spielers.
-func _come_along(delta: float) -> void:
-	if Deep.flat:
-		return
-	Deep.turn(self, Vector2.RIGHT)
-	if is_instance_valid(player) and absf(player.global_position.x - global_position.x) < 700.0:
-		depth = move_toward(depth, clampf(Deep.z(player), -Deep.limit(self), Deep.limit(self)), 60.0 * delta)
 
 
 ## Hält Abstand zu den anderen, in alle Richtungen.
@@ -876,46 +863,78 @@ func _spread(delta: float, me: int) -> void:
 			var far := d.length()
 			if far < gap:
 				away += (d / far if far > 0.5 else Vector2.from_angle(float(me % 628) * 0.01)) * (gap - far) * 7.0
-	global_position.x += away.x * delta
-	depth = clampf(depth + away.y * delta, -Deep.limit(self), Deep.limit(self))
+	if away == Vector2.ZERO:
+		return
+	away *= delta
+	if not _is_flyer() and is_on_floor() and not is_finite(MapGen.ground_of(Vector3(global_position.x + away.x * 8.0, global_position.y - 20.0, depth + away.y * 8.0))):
+		return   # niemand schubst einen anderen in den Abgrund
+	Solid.nudge(self, away.x, away.y)
 
 
-## Enemies can never leave the arena: hard clamp after every move
-## (walking, knockback, separation, death flight).
+## Von wo bis wo der Kampfplatz in der laufenden Bahn reicht.
+func _chord() -> void:
+	if court.z <= 0.0:
+		return
+	var dx := court.x - global_position.x
+	var dz := court.y - depth
+	var mid := dx * lane.x + dz * lane.y
+	var side := dz * lane.x - dx * lane.y
+	var half := sqrt(maxf(court.z * court.z - side * side, 900.0))
+	arena = Vector2(global_position.x + mid - half, global_position.x + mid + half)
+
+
+## Niemand verlässt seinen Kampfplatz: hart nach jedem Schritt (Laufen, Stoß,
+## Gedränge, Todesflug).
 func _keep_in_arena() -> void:
-	var margin: float = data.size.x * 0.5
-	var x := global_position.x
-	if x < arena.x + margin or x > arena.y - margin:
-		global_position.x = clampf(x, arena.x + margin, arena.y - margin)
+	if court.z <= 0.0:
+		return
+	var most: float = court.z - data.size.x * 0.5
+	var d := Vector2(global_position.x - court.x, depth - court.y)
+	if d.length() > most:
+		d = d.normalized() * most
+		global_position.x = court.x + d.x
+		depth = 0.0 if Deep.flat else court.y + d.y
+		velocity.x = 0.0
+
+
+## Ein Ort (x, Tiefe) in der Welt, in den Kampfplatz geholt.
+func in_court(at: Vector2, rim := 40.0) -> Vector2:
+	if court.z <= 0.0:
+		return at
+	var mid := Vector2(court.x, court.y)
+	return mid + (at - mid).limit_length(maxf(court.z - rim, 20.0))
+
+
+## Läuft niemals von selbst über eine Kante; im Sprung schon.
+var _leaping := false
+
+func _mind_edge() -> void:
+	if is_on_floor() and velocity.y >= 0.0:
+		_leaping = false
+	if _leaping or not is_on_floor() or absf(velocity.x) < 8.0 or _is_flyer() or hovering:
+		return
+	var way := lane * signf(velocity.x) * (float(data.size.x) * 0.4 + 22.0)
+	if not is_finite(MapGen.ground_of(Vector3(global_position.x + way.x, global_position.y - 30.0, depth + way.y))):
 		velocity.x = 0.0
 
 
 ## Fell into a pit: back on the last solid ground, for a bit of HP. Without
 ## this it would fall forever, and nobody could beat it.
 const FALL_DAMAGE := 0.1
-var _solid := Vector2.INF
+var _solid := Vector3.INF
 
 
 func _check_fall() -> void:
 	if net_puppet or ai == AI.DEAD or grp >= 0:   # (groups: enemy_roaming.gd)
 		return
-	if is_on_floor() and absf(MapGen.ground_at(global_position.x, global_position.y - 40.0) - global_position.y) < 6.0:
-		_solid = global_position
-	if not MapGen.fallen(global_position):
+	if is_on_floor():
+		_solid = spot()
+	if not MapGen.fallen(spot()) and (court.z <= 0.0 or global_position.y < court.w + 700.0):
 		return
 	var back := _solid
-	if not back.is_finite() or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0:
-		# Dropped in right over a pit, or that ground is gone by now.
-		back = global_position
-		for i in 40:
-			var x := clampf(global_position.x + (i / 2 + 1) * 40.0 * (1.0 if i % 2 == 0 else -1.0), arena.x + 40.0, arena.y - 40.0)
-			var y := MapGen.ground_at(x, Deep.at(player).y - 40.0 if is_instance_valid(player) else NAN)
-			if is_finite(y):
-				back = Vector2(x, y)
-				break
-	if back == global_position:   # no ground at all: next to the player
-		back = Deep.at(player) if is_instance_valid(player) else Vector2(global_position.x, 0.0)
-	global_position = back + Vector2(0, -4)
+	if not back.is_finite() or absf(MapGen.ground_of(back) - back.y) > 6.0:
+		back = Vector3(court.x, court.w, court.y) if court.z > 0.0 else MapGen.rescue(spot())
+	set_spot(back + Vector3(0, -4, 0))
 	Deep.refresh(self)
 	velocity = Vector2.ZERO
 	hp = maxf(1.0, hp - max_hp * FALL_DAMAGE)
@@ -983,6 +1002,7 @@ func _jump(height: float, vx: float) -> void:
 		return
 	velocity.y = -minf(sqrt(2.0 * GRAVITY * maxf(height, 60.0)), MAX_JUMP_V)
 	velocity.x = vx
+	_leaping = true
 	_jump_cd = 1.1
 
 
@@ -1002,18 +1022,25 @@ func _follow_vertically(dx: float) -> void:
 	_above_t = _above_t + get_physics_process_delta_time() if py < my - 70.0 else 0.0
 	if _above_t > 0.35 and absf(dx) < 340.0:
 		_jump(my - py + 50.0, clampf(dx * 1.6, -spd() * 1.4, spd() * 1.4))
-	elif py > my + 80.0 and is_on_floor() and my < MapGen.floor_at(global_position.x) - 10.0 and absf(dx) < 260.0:
-		global_position.y += 6.0   # drop through the platform
+	elif py > my + 80.0 and is_on_floor() and absf(dx) < 420.0:
+		_hop_down(dx)
+
+
+## Von einem Dach oder Absatz hinunter zum Ziel, wenn darunter Boden ist.
+func _hop_down(dx: float) -> void:
+	var dir := signf(dx) if absf(dx) > 20.0 else facing
+	var way := lane * dir * (float(data.size.x) * 0.5 + 40.0)
+	var y := MapGen.ground_of(Vector3(global_position.x + way.x, global_position.y - 20.0, depth + way.y))
+	if y > global_position.y + 60.0 and is_finite(y):
+		_leaping = true
+		velocity.x = dir * maxf(spd(), 160.0)
 
 
 ## Heavy and rooted types don't jump after anyone, but they don't stay
-## stuck on a platform above the target either. `always`: down to the real
-## ground no matter where the target is (diggers).
-func _drop_down(always := false) -> void:
-	if not is_on_floor() or global_position.y > MapGen.floor_at(global_position.x) - 10.0:
-		return
-	if always or Deep.at(player).y > global_position.y + 80.0:
-		global_position.y += 6.0
+## stuck above the target either.
+func _drop_down(_always := false) -> void:
+	if is_on_floor() and Deep.at(player).y > global_position.y + 80.0:
+		_hop_down(Deep.at(player).x - global_position.x)
 
 
 ## Which side of the target this enemy holds. Spreads the group out:
@@ -1219,8 +1246,7 @@ func _repaint() -> void:
 
 
 func _in_picture() -> bool:
-	var cam := get_viewport().get_camera_2d()
-	return cam == null or absf(cam.get_screen_center_position().x - global_position.x) < 950.0
+	return View.away(spot()) < 1100.0
 
 
 func _floor() -> bool:

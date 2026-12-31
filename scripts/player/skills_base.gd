@@ -193,7 +193,7 @@ func _set_cooldown(skill: String, base: float) -> void:
 func read_aim() -> float:
 	if player.steers_free():
 		return View.aim_height(player)
-	var v := signf(player.inp.get_axis(MapGen.down_key(player.inp), MapGen.up_key(player.inp)))
+	var v := signf(player.inp.get_axis("fly_down", "fly_up"))
 	if v == 0.0:
 		return 0.0
 	if player.inp.is_action_pressed("move_left") or player.inp.is_action_pressed("move_right"):

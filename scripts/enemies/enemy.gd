@@ -234,4 +234,4 @@ func _draw_lunge() -> void:
 
 ## Writing at a place over the head, readable in a world on its head too.
 func _upright(at: Vector2) -> void:
-	pen_set_transform(at, 0.0, Vector2(1.0, MapGen.text_y()))
+	pen_set_transform(at, 0.0, Vector2(1.0, 1.0))

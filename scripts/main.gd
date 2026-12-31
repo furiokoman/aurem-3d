@@ -4,7 +4,7 @@ extends Node2D
 
 enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 
-@onready var player: CharacterBody2D = $Player
+@onready var player: Node2D = $Player
 @onready var camera: Camera2D = $Camera
 @onready var fx: Node2D = $FX
 @onready var hud: CanvasLayer = $HUD
@@ -47,7 +47,7 @@ var _wiping := false
 
 
 func _enter_tree() -> void:
-	View.open(self, [$Stage, $Director, $FX, $BackgroundLayer/Background, $Player, self], $Player)
+	View.open(self, [$Stage, $Director, $FX, $Player, self], $Player)
 
 
 ## Wird gerade gespielt? Dann gehört die Maus der Kamera.
@@ -62,12 +62,10 @@ func _ready() -> void:
 	hud.player = player
 	hud.director = director
 	director.player = player
-	director.camera = camera
 	var lay: Dictionary = StageData.layout(GameState.stage)
-	camera.limit_right = int(lay.length) + 40
-	# Players start on the map's first piece of ground, at its height.
-	player.global_position = Vector2(lay.start)
-	camera.global_position = player.global_position
+	# Players start at the first point of the way.
+	player.set_spot(lay.start)
+	View.cam.start(player)
 
 	if not VersusData.on():
 		Challenges.begin_stage(player, director)
