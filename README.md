@@ -79,3 +79,9 @@ BOT_DEEP=1 tests/run_playtest.sh <godot>    Bots spielen die Stages, für die Ba
 
 `tests/run_update.sh` lässt einen älteren Build sich selbst aktualisieren. Jeder Push auf `main` testet
 alles, auch unter Windows, und veröffentlicht den neuen Build (`.github/workflows/windows.yml`).
+
+Die App für Android baut derselbe Ablauf mit `tools/apk.sh` und veröffentlicht sie als `apk-latest`
+(`tools/apk_release.sh`). Das Spiel lädt sie von dort selbst (im WLAN ohne Nachfrage) und übergibt sie dem
+Installer von Android, siehe `scripts/core/apk_update.gd`. Dafür braucht das Repo die Secrets
+`ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`. Die Nummer muss jedes Mal steigen, der Schlüssel
+bleibt immer derselbe.

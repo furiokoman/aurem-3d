@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Schreibt die version.json, die das Spiel für Updates liest
-(scripts/core/self_update.gd).
+(scripts/core/self_update.gd, scripts/core/apk_update.gd).
 
-  tools/version.py <Ordner mit den Zips> <Basis-URL> <Commit> <Build-Nummer>
+  tools/version.py <Ordner mit den Zips oder der APK> <Basis-URL> <Commit> <Build-Nummer>
 """
 import hashlib
 import json
@@ -30,5 +30,13 @@ for name, (zip_name, file) in BUILDS.items():
         "sha256": hashlib.sha256(data).hexdigest(),
         "file": file,
         "file_sha256": hashlib.sha256(inner).hexdigest(),
+    }
+apk = folder / "Aurem3D.apk"
+if apk.exists():   # scripts/core/apk_update.gd
+    data = apk.read_bytes()
+    info["android"] = {
+        "url": f"{url}/{apk.name}",
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
     }
 (folder / "version.json").write_text(json.dumps(info, indent=1) + "\n")

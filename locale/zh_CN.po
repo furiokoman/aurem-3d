@@ -6374,6 +6374,14 @@ msgid "Neue Version: jetzt neu starten"
 msgstr "新版本：立即重启"
 
 #: scripts/core/updater.gd
+msgid "Neue Version: jetzt installieren"
+msgstr "新版本：立即安装"
+
+#: scripts/core/updater.gd
+msgid "Neue Version laden (%d MB, mobile Daten)"
+msgstr "下载新版本（%d MB，移动数据）"
+
+#: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "正在下载更新：%d%%"
 
