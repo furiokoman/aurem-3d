@@ -147,6 +147,11 @@ func start() -> void:
 
 
 func stamp(a: Vector3, b: Vector3, w: float, r := "", l := "", pave := -1.0) -> void:
+	if a.is_equal_approx(b):
+		# Auch ein Platz hat eine Richtung: links und rechts.
+		a -= ahead() * 0.4
+		b += ahead() * 0.4
+		w -= 0.3
 	stamps.append([a, b, w, EDGES[r if r else right], EDGES[l if l else left], paved if pave < 0.0 else pave])
 
 
@@ -220,7 +225,7 @@ func step(c: Vector3, size: float, look := "rock", deep := 20.0, i := 0, how := 
 		if how.has(k):
 			item[k] = how[k]
 	match look:
-		"rock", "pillar", "column", "stump", "island":
+		"rock", "pillar", "column", "stump", "island", "disc":
 			item.merge({"k": "post", "at": c, "r": size * 0.5, "h": deep + 3.0 if look != "island" else size * 1.2})
 		_:
 			item.merge({"k": "slab", "at": c, "size": Vector3(size, how.get("thick", 0.5), size)})
@@ -269,7 +274,9 @@ func bridge(d: float, how := {}) -> void:
 	works.append({"k": "bridge", "a": a, "b": b, "w": how.get("wide", 2.6), "look": how.get("look", "rope"), "holes": how.get("holes", [])})
 	var n := maxi(1, int(d / 9.0))
 	for i in n:
-		mark(a.lerp(b, (i + 1.0) / (n + 1.0)))
+		var q := (i + 1.0) / (n + 1.0)
+		if not (how.get("holes", []) as Array).any(func(h: Array) -> bool: return q > h[0] - 0.03 and q < h[1] + 0.03):
+			mark(a.lerp(b, q))
 	at = b
 	stamp(at + ahead() * 0.8, at + ahead() * 2.0, wide)
 	at += ahead() * 1.4
@@ -306,6 +313,42 @@ func arena(r: float, opts := {}) -> Vector3:
 	at = c + ahead() * (r * 0.9)
 	mark()
 	return c
+
+
+## Eine Arena, deren Boden schon da ist: ein Deck, eine Scheibe, ein Dach.
+func court(c: Vector3, r: float, opts := {}) -> void:
+	var a := {"at": c, "r": r, "node": mark(c), "yaw": yaw}
+	for k in ["late", "bare", "tight"]:
+		if opts.has(k):
+			a[k] = opts[k]
+	arenas.append(a)
+
+
+## Eine runde Scheibe als Boden, `c` Mitte der Oberseite.
+func disc(c: Vector3, r: float, h := 1.6, look := "disc", how := {}) -> void:
+	post(c, r, h, look, how)
+
+
+## Meeresgrund unter einer Strecke: hier trägt nichts.
+func seabed(a: Vector3, b: Vector3, w := 14.0, deep := 9.0) -> void:
+	stamps.append([Vector3(a.x, sea - deep, a.z), Vector3(b.x, sea - deep, b.z), w, EDGES.sea, EDGES.sea, 0.0])
+
+
+## Eine Stelle auf dem Kreis um c.
+static func polar(c: Vector3, r: float, angle: float, up := 0.0) -> Vector3:
+	return c + Vector3(cos(deg_to_rad(angle)) * r, up, sin(deg_to_rad(angle)) * r)
+
+
+## Den Stift umsetzen, ohne etwas zu bauen; `mark` verbindet mit dem Punkt davor.
+func jump_to(p: Vector3, angle := NAN) -> void:
+	at = p
+	if not is_nan(angle):
+		yaw = angle
+
+
+## Eine Bohle von a nach b (Oberseiten), auch schräg.
+func plank(a: Vector3, b: Vector3, w := 1.7, look := "wood") -> void:
+	works.append({"k": "bridge", "a": a, "b": b, "w": w, "look": look, "holes": []})
 
 
 ## Ein Platz ohne Kampf.
@@ -368,6 +411,13 @@ func prop(kind: String, c: Vector3, angle := 0.0, n := -1, k := 1.0) -> void:
 	works.append({"k": "prop", "at": c, "make": kind, "n": n if n >= 0 else rng.randi() % 9, "yaw": rad(angle), "scale": k})
 
 
+## Ein Wahrzeichen (view/giants.gd): groß, von weitem zu sehen, ohne Körper.
+func giant(kind: String, c: Vector3, angle := 0.0, k := 1.0, how := {}) -> void:
+	var item := {"k": "giant", "at": c, "make": kind, "n": works.size(), "yaw": rad(angle), "scale": k}
+	item.merge(how)
+	works.append(item)
+
+
 ## Ein Haus, die Tür zu `look_at`.
 func house(c: Vector3, look_at: Vector3, n := -1, kind := "house", k := 1.0) -> void:
 	works.append({"k": "prop", "at": c, "make": kind, "n": n if n >= 0 else rng.randi() % 9, "yaw": atan2(look_at.z - c.z, look_at.x - c.x) - PI * 0.5, "scale": k})
@@ -387,7 +437,7 @@ func litter(c: Vector3, kinds: Array, n: int, r0: float, r1: float, k := 1.0) ->
 ## Ist um p Platz: kein Bau, kein Stück des Wegs?
 func _clear(p: Vector3, r: float) -> bool:
 	for w: Dictionary in works:
-		if w.has("at"):
+		if w.has("at") and w.k != "giant":
 			var big := r + (float(w.r) if w.has("r") else (Vector2(w.size.x, w.size.z).length() * 0.5 if w.has("size") else 1.6))
 			if Vector2(p.x - w.at.x, p.z - w.at.z).length() < big:
 				return false

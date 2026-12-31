@@ -150,10 +150,13 @@ void fragment() {
 			s = blend(s, m, lush);
 		}
 		if (COLOR.r > 0.02) {
-			vec4 p = texture(surf, vec3(wp.xz * PER_M[way], float(way)));
-			float on = smoothstep(0.30, 0.62, COLOR.r * 0.9 + (p.b - 0.5) * 0.7 - lush * 0.35 + (h.g - 0.5) * 0.35);
+			// Steine verschiedener Größe, ausgetreten; in den Fugen liegt Erde.
+			vec2 at = wp.xz + (g.rb - 0.5) * 1.6;
+			vec4 p = texture(surf, vec3(at * 0.40, float(way)));
+			float joint = smoothstep(0.24, 0.44, p.b);
+			float on = smoothstep(0.38, 0.58, COLOR.r * 0.95 + (h.g - 0.5) * 0.75 + (g.g - 0.5) * 0.5) * mix(0.25, 1.0, joint);
 			Layer q;
-			q.c = lin(stone_tint) * p.b * p.b * 4.0 * (0.6 + 0.8 * h.r * g.g * 2.0);
+			q.c = lin(stone_tint) * (0.35 + p.b * p.b * 2.4) * (0.55 + 0.9 * g.g) * mix(vec3(1.08, 0.98, 0.88), vec3(0.90, 1.0, 1.10), h.r);
 			q.rough = p.a;
 			q.tilt = p.rg * 2.0 - 1.0;
 			q.ao = clamp(p.b * 1.6, 0.4, 1.0);

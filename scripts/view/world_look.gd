@@ -12,8 +12,8 @@ const SKIES := ["roofs", "masts", "towers", "pines", "ruins"]
 ##   sun: Farbe, power: Stärke, from: woher, sky: Himmel (siehe sky.gdshader),
 ##   air: Farbe der Luft, fog: Dichte, far: Berge [unten, oben, Dunst, Höhe in m]
 const LIGHT := {
-	"roofs": {"sun": Color(1.0, 0.74, 0.52), "power": 2.9, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.50, 0.34, 0.30), "fog": 0.0075, "ambient": 1.7,
-		"sky": {"zenith": Color(0.24, 0.27, 0.44), "horizon": Color(0.90, 0.54, 0.36), "below": Color(0.20, 0.11, 0.10), "cloud_lit": Color(1.0, 0.62, 0.42), "cloud_dark": Color(0.30, 0.24, 0.28), "cover": 0.62, "disc": Color(1.0, 0.70, 0.42, 1.0), "disc_size": 0.028, "stars": 0.25},
+	"roofs": {"sun": Color(1.0, 0.78, 0.58), "power": 3.4, "from": Vector3(-0.62, 0.36, -0.55), "air": Color(0.34, 0.33, 0.40), "fog": 0.0048, "ambient": 1.5,
+		"sky": {"zenith": Color(0.20, 0.28, 0.44), "horizon": Color(0.82, 0.58, 0.44), "below": Color(0.14, 0.13, 0.16), "cloud_lit": Color(1.0, 0.70, 0.50), "cloud_dark": Color(0.24, 0.25, 0.33), "cover": 0.60, "disc": Color(1.0, 0.70, 0.42, 1.0), "disc_size": 0.028, "stars": 0.25},
 		"far": [Color(0.20, 0.16, 0.13), Color(0.32, 0.24, 0.22), Color(0.60, 0.32, 0.25), 58.0], "lamps": Color(1.0, 0.45, 0.15, 1.0)},
 	"masts": {"sun": Color(0.92, 0.93, 0.92), "power": 2.2, "from": Vector3(-0.35, 0.55, -0.62), "air": Color(0.50, 0.60, 0.66), "fog": 0.0085, "ambient": 1.1,
 		"sky": {"zenith": Color(0.28, 0.42, 0.56), "horizon": Color(0.76, 0.80, 0.80), "below": Color(0.22, 0.32, 0.36), "cloud_lit": Color(0.96, 0.93, 0.88), "cloud_dark": Color(0.40, 0.46, 0.52), "cover": 0.66, "disc": Color(1.0, 0.95, 0.85, 0.6), "disc_size": 0.022},
@@ -99,7 +99,7 @@ func _ready() -> void:
 	_env.tonemap_white = 6.0
 	_env.fog_enabled = true
 	_env.fog_sky_affect = 0.0
-	_env.fog_aerial_perspective = 0.35
+	_env.fog_aerial_perspective = 0.55
 	_env.fog_sun_scatter = 0.25
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.7
@@ -109,7 +109,7 @@ func _ready() -> void:
 	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN if not fine else Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	_env.adjustment_enabled = true
 	_env.adjustment_contrast = 1.10
-	_env.adjustment_saturation = 1.18
+	_env.adjustment_saturation = 1.06
 	if fine:
 		_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 		_env.glow_intensity = 0.45
@@ -287,6 +287,9 @@ func _section(i: int, sec: Dictionary, land: Land) -> void:
 	for w: Dictionary in sec.works + land.wild(sec.works):
 		if w.has("group") or w.has("crumble"):
 			continue   # stage.gd baut sie als eigene Knoten
+		if w.k == "giant":
+			Giants.new(self, mat, land.region).put(_land, w)
+			continue
 		_todo.append([w.at if w.has("at") else (w.a + w.b) * 0.5, mason.put.bind(_land, w)])
 
 
@@ -346,7 +349,7 @@ func _shine(l: Dictionary) -> void:
 	_env.fog_light_color = l.air
 	_env.fog_density = l.fog
 	if fine:
-		_env.volumetric_fog_density = float(l.fog) * 1.5
+		_env.volumetric_fog_density = float(l.fog) * 0.9
 		_env.volumetric_fog_albedo = (l.air as Color).lightened(0.35)
 	Blast.air(l)
 	water.set_shader_parameter("color", Color(0.10, 0.22, 0.26).lerp(l.sky.zenith, 0.3))

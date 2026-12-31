@@ -15,7 +15,7 @@ func pin(s: float) -> void:
 
 ## Ein Stück, auf dem die Wegmarken in echten Pixeln zählen, mit runden Höfen
 ## [Mitte, Halbmesser m].
-func court(s0: float, s1: float, yards: Array, w := 5.0) -> void:
+func yard(s0: float, s1: float, yards: Array, w := 5.0) -> void:
 	for y: Array in yards:
 		var c := off((y[0] - s0) * 0.02)
 		stamp(c, c, y[1])
@@ -80,28 +80,28 @@ func lay() -> void:
 	pin(2660.0)
 
 	# Klinge und Faust: der Hof der Klingen
-	court(2660.0, 3400.0, [[3040.0, 10.0]])
+	yard(2660.0, 3400.0, [[3040.0, 10.0]])
 	door(1, 3400.0)
 	walk(16.0, 30.0, 1.4)
 	pin(3460.0)
 
 	# Der Schnitt
 	edges("fall", "cliff")
-	court(3460.0, 4350.0, [[3900.0, 10.5]])
+	yard(3460.0, 4350.0, [[3900.0, 10.5]])
 	door(2, 4350.0)
 	walk(3.0)
 	stair(4.0)
 	pin(4410.0)
 
 	# Der Strom: eine lange Galerie am Hang
-	court(4410.0, 5150.0, [[4700.0, 8.0]], 4.6)
+	yard(4410.0, 5150.0, [[4700.0, 8.0]], 4.6)
 	door(3, 5150.0)
 	walk(18.0, 36.0, 1.2)
 	pin(5210.0)
 
 	# Das Licht: ein Balkon über dem Tal, gegenüber die Felsnadel
 	edges("fall", "cliff")
-	court(5210.0, 5950.0, [[5560.0, 11.0]])
+	yard(5210.0, 5950.0, [[5560.0, 11.0]])
 	door(4, 5950.0)
 	walk(8.0, -20.0)
 	tunnel(20.0, -40.0, 1.6)
@@ -110,7 +110,7 @@ func lay() -> void:
 
 	# Der Schatten: der große Hof
 	edges("bank", "bank")
-	court(6010.0, 7750.0, [[7100.0, 15.0]])
+	yard(6010.0, 7750.0, [[7100.0, 15.0]])
 	door(5, 7750.0)
 	walk(4.0)
 	stair(3.6)
@@ -119,7 +119,7 @@ func lay() -> void:
 
 	# Der Wille
 	edges("cliff", "fall")
-	court(7810.0, 9050.0, [[8420.0, 14.0]])
+	yard(7810.0, 9050.0, [[8420.0, 14.0]])
 	door(6, 9050.0)
 	walk(3.0)
 	stair(5.0)
@@ -128,7 +128,7 @@ func lay() -> void:
 
 	# Oben: der Übungskampf
 	edges("fall", "fall")
-	court(9110.0, 10330.0, [[9700.0, 15.5]], 4.0)
+	yard(9110.0, 10330.0, [[9700.0, 15.5]], 4.0)
 	prop("temple", off(2.0), 90.0, 3, 1.7)
 
 

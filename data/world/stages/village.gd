@@ -137,4 +137,8 @@ func lay() -> void:
 	for i in 7:
 		var a := rad(40.0 + i * 46.0)
 		post(boss.at + Vector3(cos(a), 0, sin(a)) * 18.4 + Vector3(0, 1.4 + (i * 7 % 4) * 1.1, 0), 0.6, 6.0, "column")
+	# Über dem Platz steht der Riss, davor wacht einer, der nie half.
+	giant("tear", boss.at + ahead() * 78.0 + Vector3(0, 34, 0), 180.0, 1.0, {"tall": 86.0, "hue": Color(0.85, 0.30, 0.42)})
+	giant("statue", boss.at + ahead(-24.0) * 36.0 + Vector3(0, -7, 0), 160.0, 1.15)
+	giant("tower", boss.at + ahead(38.0) * 44.0 + Vector3(0, -14, 0), 0.0, 1.0, {"tall": 40.0})
 	top = top

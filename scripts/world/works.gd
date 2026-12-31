@@ -15,6 +15,8 @@ class_name Works
 
 
 static func build(root: Node3D, w: Dictionary) -> StaticBody3D:
+	if w.k == "giant":
+		return null
 	var body := Solid.body()
 	root.add_child(body)
 	match String(w.k):

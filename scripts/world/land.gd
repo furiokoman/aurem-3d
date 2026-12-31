@@ -100,8 +100,8 @@ func _far_away() -> void:
 				var t := clampf(ap.dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 				var off := maxf((ap - ab * t).length() - float(s[2]), 0.0)
 				var q := 1.0 / pow(off + 2.0, 3.0)
-				var e: Array = s[3] if ab.cross(ap) >= 0.0 else s[4]
-				sum += q * (lerpf(a.y, b.y, t) + _slope(e, off))
+				var side := clampf(0.5 + 1.6 * ab.cross(ap) / maxf(ab.length() * ap.length(), 0.0001), 0.0, 1.0)
+				sum += q * (lerpf(a.y, b.y, t) + lerpf(_slope(s[4], off), _slope(s[3], off), side))
 				n += q
 			_rough[iz * _rnx + ix] = sum / maxf(n, 1e-9)
 
@@ -123,8 +123,10 @@ func _row(iz: int) -> void:
 	var base := PackedFloat32Array()
 	var dist := PackedFloat32Array()
 	var pave := PackedFloat32Array()
-	for a: PackedFloat32Array in [inn, inn_w, out, out_w, base, dist, pave]:
+	var low := PackedFloat32Array()
+	for a: PackedFloat32Array in [inn, inn_w, out, out_w, base, dist, pave, low]:
 		a.resize(nx)
+	low.fill(INF)
 	dist.fill(99.0)
 	for s: Array in _stamps:
 		var a: Vector3 = s[0]
@@ -156,9 +158,11 @@ func _row(iz: int) -> void:
 				inn[i] += k * y
 				inn_w[i] += k
 				pave[i] += k * pv
+			low[i] = minf(low[i], y)
 			var q := maxf(off, 0.0) + 0.35
 			q = 1.0 / (q * q * q * q)
-			out[i] += q * (y + _slope(er if ex * qz - ez * qx >= 0.0 else el, maxf(off, 0.0)))
+			var side := clampf(0.5 + 1.6 * (ex * qz - ez * qx) / maxf(sqrt(ll * (qx * qx + qz * qz)), 0.0001), 0.0, 1.0)
+			out[i] += q * (y + lerpf(_slope(el, maxf(off, 0.0)), _slope(er, maxf(off, 0.0)), side))
 			base[i] += q * y
 			out_w[i] += q
 			dist[i] = minf(dist[i], off)
@@ -182,6 +186,8 @@ func _row(iz: int) -> void:
 			pave[i] /= inn_w[i]
 			if floating:
 				rr[i] = 1.0 - off
+			elif not is_nan(sea) and y < sea - 1.3:
+				kk[i] = sea - 1.0
 			continue
 		pave[i] = 0.0
 		if floating:
@@ -223,7 +229,7 @@ func _row(iz: int) -> void:
 				var floor_y: float = g[3] + _bumps.get_noise_2d(x * 1.4, z * 1.4) * 1.6
 				y = lerpf(y, minf(floor_y, y), smoothstep(0.0, 1.5, off) * smoothstep(0.0, 2.6, into))
 		hh[i] = y
-		if y < walk - 4.5:
+		if y < (low[i] if is_finite(low[i]) else walk) - 4.5:
 			kk[i] = y + 2.2
 		if not is_nan(sea) and y < sea - 1.3:
 			kk[i] = maxf(kk[i], sea - 1.0)
@@ -345,7 +351,9 @@ func wild(works: Array) -> Array:
 	rng.seed = _bumps.seed * 31 + 7
 	var taken := []
 	for w: Dictionary in works:
-		if w.has("at"):
+		if w.k == "giant":
+			taken.append([Vector2(w.at.x, w.at.z), 9.0 * float(w.scale)])
+		elif w.has("at"):
 			taken.append([Vector2(w.at.x, w.at.z), 1.4 + (float(w.r) if w.has("r") else (Vector2(w.size.x, w.size.z).length() * 0.5 if w.has("size") else 3.4 if w.make in ["house", "house_far", "clay_house", "fort", "temple", "warehouse"] else 1.2))])
 		elif w.has("a"):
 			for i in 5:

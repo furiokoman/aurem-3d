@@ -238,6 +238,17 @@ func _post(root: Node3D, w: Dictionary) -> void:
 				_end(root, Transform3D(Basis.IDENTITY, w.at), w, -90.0)
 		"mast":
 			_mast(root, w)
+		"disc":
+			_disc(root, w)
+		"trunk":
+			_begin()
+			s.stuff = Surfaces.BARK
+			s.loft([[Vector3(0, -h, 0), r * 1.7, r * 1.7], [Vector3(0, -h + r * 1.5, 0), r * 1.12, r * 1.12], [Vector3(0, 0, 0), r * 0.9, r * 0.9]], 16, Color(0.40, 0.33, 0.26))
+			for k in 7:
+				var a := TAU * k / 7.0 + seed_
+				s.bar(Vector3(cos(a) * r * 0.8, -h + r * 1.6, sin(a) * r * 0.8), Vector3(cos(a) * r * 2.6, -h - 0.1, sin(a) * r * 2.6), r * 0.3, Color(0.38, 0.31, 0.24))
+			s.stuff = -1
+			_end(root, Transform3D(Basis.IDENTITY, w.at), w, -h)
 		"stump":
 			_begin()
 			s.stuff = Surfaces.BARK
@@ -262,6 +273,29 @@ func _post(root: Node3D, w: Dictionary) -> void:
 			s.loft([[Vector3(0, -0.45, 0), r * 0.92, r * 0.92], [Vector3(0, -0.25, 0), r * 1.02, r * 1.02], [Vector3(0, 0, 0), r * 1.0, r * 1.0]], 16, c.lightened(0.06))
 			s.stuff = -1
 			_end(root, Transform3D(Basis.IDENTITY, w.at), w, -h)
+
+
+## Eine runde Bühne: Platten im Kreis, Rand aus Quadern, darunter Kragsteine.
+func _disc(root: Node3D, w: Dictionary) -> void:
+	_begin()
+	var r: float = w.r
+	var h: float = w.h
+	var c := _stone()
+	s.stuff = Surfaces.CLAY if region == 2 else Surfaces.STONE
+	s.loft([[Vector3(0, -h, 0), r * 0.80, r * 0.80], [Vector3(0, -h * 0.45, 0), r * 0.95, r * 0.95], [Vector3(0, -0.32, 0), r * 0.97, r * 0.97]], 36, c.darkened(0.15))
+	s.stuff = Surfaces.PAVING
+	s.loft([[Vector3(0, -0.3, 0), r * 0.96, r * 0.96], [Vector3(0, -0.02, 0), r * 0.96, r * 0.96]], 36, c.lightened(0.02))
+	s.stuff = Surfaces.CLAY if region == 2 else Surfaces.STONE
+	var n := int(TAU * r / 1.5)
+	for i in n:
+		var a := TAU * i / n
+		var q := fposmod(sin(i * 12.9 + r) * 43758.5, 1.0)
+		s.box(Vector3(cos(a) * (r - 0.45), -0.17 + q * 0.03, sin(a) * (r - 0.45)), Vector3(0.95, 0.42, TAU * r / n - 0.05), c.lightened(0.04 + 0.08 * q), Vector3(0, -rad_to_deg(a), 0))
+	for i in 12:
+		var a := TAU * i / 12.0
+		s.box(Vector3(cos(a) * r * 0.86, -h * 0.75, sin(a) * r * 0.86), Vector3(r * 0.2, h * 0.7, 0.7), c.darkened(0.08), Vector3(0, -rad_to_deg(a), 0))
+	s.stuff = -1
+	_end(root, Transform3D(Basis.IDENTITY, w.at), w, -h - 0.2, 12.0)
 
 
 func _slab(root: Node3D, w: Dictionary) -> void:
@@ -472,7 +506,7 @@ func _bridge(root: Node3D, w: Dictionary) -> void:
 				s.box(Vector3(x, d.y * x / long - 0.06, (r - 0.5) * 0.12), Vector3((x1 - x0) / n - 0.05, 0.1, wide + r * 0.2), _wood().darkened(0.2 * r))
 			for e: float in [-0.38, 0.38]:
 				s.box(Vector3((x0 + x1) * 0.5, d.y * (x0 + x1) * 0.5 / long - 0.2, e * wide), Vector3(x1 - x0, 0.2, 0.16), _wood().darkened(0.35), Vector3(0, 0, rad_to_deg(atan2(d.y, long))))
-	if kind != "stone":
+	if kind == "rope":
 		var rope := Color(0.62, 0.50, 0.32)
 		s.stuff = Surfaces.CLOTH
 		for e: float in [-1.0, 1.0]:

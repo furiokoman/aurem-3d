@@ -154,6 +154,8 @@ static func _join(m: Dictionary, b: Level, done: int, last: Level) -> void:
 		for key in ["after", "until"]:
 			if p.has(key):
 				p[key] = int(p[key]) + done
+		if p.has("all"):
+			p.all = [int(p.all[0]) + done, int(p.all[1]) + done]
 		p["base"] = done
 		p = _to_px(p)
 		m.places.append(p)

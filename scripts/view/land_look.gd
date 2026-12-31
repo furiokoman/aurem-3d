@@ -7,7 +7,7 @@ const C := Land.CHUNK
 ## Je Gebiet: Grund, Fels, Bewuchs (Photos), Farben, wie viel Bewuchs, Pfützen,
 ## Schichten, Asche, Pflaster.
 const LOOK := [
-	{"soil": Photos.FOREST, "cliff": Photos.ROCK, "cap": Photos.FOREST, "soil_tint": Color(0.62, 0.55, 0.50), "way_tint": Color(0.70, 0.66, 0.62), "cliff_tint": Color(0.86, 0.80, 0.78),
+	{"soil": Photos.FOREST, "cliff": Photos.ROCK, "cap": Photos.FOREST, "soil_tint": Color(0.60, 0.56, 0.52), "way_tint": Color(0.70, 0.67, 0.64), "cliff_tint": Color(0.66, 0.68, 0.72),
 		"stone_tint": Color(0.50, 0.46, 0.45), "green": Color(0.36, 0.35, 0.17, 0.42), "wet": 0.55, "strata": 0.35, "snow": 0.75, "way": Surfaces.PAVING},
 	{"soil": Photos.MOSS, "cliff": Photos.MOSS, "cap": Photos.FOREST, "soil_tint": Color(0.80, 0.80, 0.80), "way_tint": Color(0.72, 0.70, 0.66), "cliff_tint": Color(0.80, 0.86, 0.92),
 		"stone_tint": Color(0.52, 0.54, 0.55), "green": Color(0.30, 0.38, 0.19, 0.6), "wet": 0.8, "strata": 0.3, "snow": 0.0, "way": Surfaces.PAVING},
