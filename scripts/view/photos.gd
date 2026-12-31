@@ -12,7 +12,7 @@ static var _task := -1
 
 
 ## Lädt im Hintergrund, damit der Titel nicht warten muss.
-static func start(size := 1024) -> void:
+static func start(size := 512 if OS.has_feature("web") else 1024) -> void:
 	if colour or _task >= 0:
 		return
 	_raw.resize(NAMES.size() * 2)

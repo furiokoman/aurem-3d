@@ -13,7 +13,8 @@ extends Node
 ## Darf das Spiel nicht in seinen Ordner schreiben, wird `state` MANUAL, und
 ## der Knopf öffnet stattdessen den Download im Browser.
 
-enum State { IDLE, LOADING, READY, MANUAL }
+## ASK: erst laden, wenn der Spieler es will (nur ApkUpdate, bei mobilen Daten).
+enum State { IDLE, LOADING, READY, MANUAL, ASK }
 
 var state := State.IDLE
 ## Neue Version nach dem Beenden gleich starten (Knopf gedrückt).

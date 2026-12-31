@@ -24,12 +24,14 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ## Whole lines that never hold a text for the player.
-SKIP_LINE = re.compile(r"push_warning|push_error|_steam\.|print\(|preload\(|get_environment|has_feature|get_node|\.name = |eval\(|^\s*(const \w+ := )?\"(res|user|https?|wss?)://")
+SKIP_LINE = re.compile(r"push_warning|push_error|_steam\.|print\(|preload\(|get_environment|has_feature|get_singleton|get_node|\.name = |eval\(|^\s*(const \w+ := )?\"(res|user|https?|wss?)://")
 ## Placeholders with nothing around them, ids, symbols, single letters.
 NO_WORDS = re.compile(r"%[-+.\d]*[a-z%]|\\.|[^A-Za-zÄÖÜäöüß]")
 NOT_TEXT = set("""
 MeshInstance3D
 GeometryInstance3D
+android.content.Intent
+AndroidRuntime
 %s: %d Arenen statt %d
 ABCDEFGHIJ
 KLMNOPQRST

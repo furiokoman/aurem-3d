@@ -6374,6 +6374,14 @@ msgid "Neue Version: jetzt neu starten"
 msgstr "Nueva versión: reiniciar ahora"
 
 #: scripts/core/updater.gd
+msgid "Neue Version: jetzt installieren"
+msgstr "Nueva versión: instalar ahora"
+
+#: scripts/core/updater.gd
+msgid "Neue Version laden (%d MB, mobile Daten)"
+msgstr "Descargar nueva versión (%d MB, datos móviles)"
+
+#: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Descargando actualización: %d %%"
 
@@ -7437,8 +7445,8 @@ msgid "Beitreten"
 msgstr "Entrar en la sala"
 
 #: scripts/ui/menu_layer.gd
-msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
-msgstr "Tus amigos escriben este número en «Unirse» (jugador %d de máx. %d):"
+msgid "Freunde öffnen den Link im Browser oder geben bei „Join“ diese Nummer ein (Spieler %d von max. %d):"
+msgstr "Tus amigos abren el enlace en el navegador o escriben este número en «Unirse» (jugador %d de máx. %d):"
 
 #: scripts/ui/versus_screen.gd
 msgid "Raum %s"
@@ -7449,8 +7457,8 @@ msgid "Raum öffnen"
 msgstr "Abrir sala"
 
 #: scripts/ui/versus_screen.gd
-msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
-msgstr "Tus amigos entran con el número en «Unirse», los bots llenan los huecos."
+msgid "Freunde kommen über den Link oder mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "Tus amigos entran con el enlace o el número de sala, los bots llenan los huecos."
 
 #: scripts/ui/versus_screen.gd
 msgid "Mit Bots geht es trotzdem"
@@ -7745,8 +7753,8 @@ msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
 msgstr "Esa es una sala del juego 2D, aquí solo funciona el 3D"
 
 #: 3D
-msgid "Nummer kopieren"
-msgstr "Copiar número"
+msgid "Link kopieren"
+msgstr "Copiar enlace"
 
 #: 3D
 msgid "Nummer einfügen"
@@ -7799,3 +7807,9 @@ msgstr "La escena actual empieza después desde el principio."
 #: scripts/ui/menu_layer.gd
 msgid "Die Tagesstage beginnt danach wieder von vorne."
 msgstr "La etapa diaria empieza después desde el principio."
+
+msgid "Link kopiert ✓"
+msgstr "Enlace copiado ✓"
+
+msgid "Spiel mit mir Aurem!"
+msgstr "¡Juega a Aurem conmigo!"

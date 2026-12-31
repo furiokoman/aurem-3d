@@ -6374,6 +6374,14 @@ msgid "Neue Version: jetzt neu starten"
 msgstr "Nova versão: reiniciar agora"
 
 #: scripts/core/updater.gd
+msgid "Neue Version: jetzt installieren"
+msgstr "Nova versão: instalar agora"
+
+#: scripts/core/updater.gd
+msgid "Neue Version laden (%d MB, mobile Daten)"
+msgstr "Baixar nova versão (%d MB, dados móveis)"
+
+#: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Baixando atualização: %d%%"
 
@@ -7437,8 +7445,8 @@ msgid "Beitreten"
 msgstr "Entrar na sala"
 
 #: scripts/ui/menu_layer.gd
-msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
-msgstr "Seus amigos digitam este número em “Entrar” (jogador %d de no máx. %d):"
+msgid "Freunde öffnen den Link im Browser oder geben bei „Join“ diese Nummer ein (Spieler %d von max. %d):"
+msgstr "Seus amigos abrem o link no navegador ou digitam este número em “Entrar” (jogador %d de no máx. %d):"
 
 #: scripts/ui/versus_screen.gd
 msgid "Raum %s"
@@ -7449,8 +7457,8 @@ msgid "Raum öffnen"
 msgstr "Abrir sala"
 
 #: scripts/ui/versus_screen.gd
-msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
-msgstr "Seus amigos entram com o número em “Entrar”, os bots ocupam as vagas."
+msgid "Freunde kommen über den Link oder mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "Seus amigos entram com o link ou o número da sala, os bots ocupam as vagas."
 
 #: scripts/ui/versus_screen.gd
 msgid "Mit Bots geht es trotzdem"
@@ -7745,8 +7753,8 @@ msgid "Das ist ein Raum des 2D-Spiels, hier geht nur 3D"
 msgstr "Essa é uma sala do jogo 2D, aqui só funciona o 3D"
 
 #: 3D
-msgid "Nummer kopieren"
-msgstr "Copiar número"
+msgid "Link kopieren"
+msgstr "Copiar link"
 
 #: 3D
 msgid "Nummer einfügen"
@@ -7799,3 +7807,9 @@ msgstr "A cena atual recomeça do início depois."
 #: scripts/ui/menu_layer.gd
 msgid "Die Tagesstage beginnt danach wieder von vorne."
 msgstr "A fase diária recomeça do início depois."
+
+msgid "Link kopiert ✓"
+msgstr "Link copiado ✓"
+
+msgid "Spiel mit mir Aurem!"
+msgstr "Jogue Aurem comigo!"

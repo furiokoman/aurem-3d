@@ -104,9 +104,10 @@ func _detail(k: float) -> void:
 	get_viewport().scaling_3d_scale = k
 
 
-## Sparsames Bild. AUREM_LITE=1 zeigt es zum Prüfen auch am Rechner.
+## Sparsames Bild, auch im Browser: Dort rechnet alles in einem einzigen Strang.
+## AUREM_LITE=1 zeigt es zum Prüfen auch am Rechner.
 static func phone() -> bool:
-	return OS.has_feature("mobile") or OS.get_environment("AUREM_LITE") != ""
+	return OS.has_feature("mobile") or OS.has_feature("web") or OS.get_environment("AUREM_LITE") != ""
 
 
 ## Kommt das Gerät nicht mit: weniger Bildpunkte, weniger Licht.
