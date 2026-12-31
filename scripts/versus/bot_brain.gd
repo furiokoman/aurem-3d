@@ -13,6 +13,7 @@ var _mine: Array = []        # own buttons, looked up once
 var _seen := {}              # attack -> already decided what to do about it
 var _wander := 0.0
 var _wander_to := Vector3.ZERO
+var _way := Vector3.INF     # the spot it walks to, INF = it is after its target
 
 
 func _refresh_level() -> void:
@@ -36,7 +37,12 @@ func _act(delta: float) -> void:
 		_charge_left = -1.0
 		vin.set_held({})
 		return
-	_turn_to(target)
+	# On the way somewhere it looks there and not at its target: with the lane
+	# turning away under its feet it would walk back and forth on the spot.
+	if _way.is_finite():
+		_turn_at(Vector2(_way.x, _way.z))
+	else:
+		_turn_to(target)
 	_think -= delta
 	_wander -= delta
 	_defend()
@@ -48,6 +54,7 @@ func _act(delta: float) -> void:
 
 
 func _decide(_owner: Variant) -> void:
+	_way = Vector3.INF
 	if _charge_left < 0.0:
 		_aim_v = 0.0
 	if _charge_left >= 0.0:
@@ -65,7 +72,9 @@ func _decide(_owner: Variant) -> void:
 	var goal := _goal()
 	if goal.is_finite():
 		var close: bool = is_instance_valid(target) and Deep.at(target).distance_to(clone.global_position) < 260.0
-		if not close:
+		# Whoever stands at a fire that isn't theirs yet lets nobody lure them away.
+		var hold: bool = match_node.mode() == "fires" and goal.distance_to(clone.spot()) < 1.0
+		if not close or (hold and Deep.at(target).distance_to(clone.global_position) > _melee_reach()):
 			_walk_to(goal)
 			return
 	if target == null:
@@ -143,6 +152,7 @@ func _walk_to(at: Vector3) -> void:
 	var d := at - (clone.spot() as Vector3)
 	var flat := Vector2(d.x, d.z)
 	if not Deep.flat and clone.state == clone.State.NORMAL:
+		_way = at
 		_turn_at(Vector2(at.x, at.z))
 	var along := flat.dot(clone.lane)
 	_move = signf(along) if flat.length() > 34.0 else 0.0

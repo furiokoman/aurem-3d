@@ -427,7 +427,7 @@ func _w_spiral() -> void:
 		mark(p)
 	giant("ring", m + Vector3(0, 9.0, 0), 0.0, 0.5)
 	var last := polar(m, 5.6, yaw, 1.4 * n)
-	at = last + ahead() * 5.6 + Vector3(0, 0.6, 0)
+	at = last + ahead() * 7.8 + Vector3(0, 0.6, 0)      # weit genug, dass der Rand nicht über dem Anfang hängt
 	stamp(at + ahead() * 0.4, at + ahead() * 3.0, wide)
 	at += ahead() * 2.2
 	mark()

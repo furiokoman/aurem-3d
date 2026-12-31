@@ -52,6 +52,62 @@ static func furnish(m: Dictionary, stage: int, seed_value: int) -> void:
 		var dir := deg_to_rad(float(m.boss.yaw) + side)
 		var c: Vector3 = m.boss.at + Vector3(cos(dir), 0, sin(dir)) * m.boss.r * 0.68
 		_put(m, String(kit.main), "", c, 0.0, 130.0, rng)
+	_crystals(m, rng)
+
+
+## Leerenkristalle: they float over high places beside the fights, three of
+## them spread over the whole map. Where nothing stands, over the way itself.
+const CRYSTALS := 3
+
+
+static func _crystals(m: Dictionary, rng: RandomNumberGenerator) -> void:
+	if not m.shards.is_empty() or m.arenas.is_empty():
+		return
+	var n: int = m.arenas.size()
+	var used := {}
+	for k in CRYSTALS:
+		var best := []
+		var first := roundi((k + 0.5) * n / CRYSTALS - 0.5)
+		for step in n:
+			var i := (first + step) % n
+			if used.has(i):
+				continue
+			var a: Dictionary = m.arenas[i]
+			best = _high(m, MapGen.to_m(a.at), float(a.r) / MapGen.M)
+			if not best.is_empty():
+				used[i] = true
+				break
+		if not best.is_empty():
+			m.shards.append(MapGen.px(best[rng.randi() % best.size()] + Vector3(0, 1.1, 0)))
+			continue
+		# Over the way, as high as a jump carries.
+		var l: Array = m.links[clampi(int((k + 0.5) * m.links.size() / CRYSTALS), 0, m.links.size() - 1)]
+		m.shards.append((m.path[l[0]] as Vector3).lerp(m.path[l[1]], 0.5) + Vector3(0, -130, 0))
+
+
+## Tops of what stands in or around an arena, 1.2 to 5.2 m high (m).
+static func _high(m: Dictionary, c: Vector3, r: float) -> Array:
+	var out := []
+	for s: Dictionary in m.sections:
+		for w: Dictionary in s.works:
+			if not w.k in ["post", "slab"] or w.has("group") or w.has("crumble"):
+				continue
+			var up: float = w.at.y - c.y
+			if up < 1.2 or up > 5.2 or Vector2(w.at.x - c.x, w.at.z - c.z).length() > r + 6.0:
+				continue
+			if (float(w.r) if w.has("r") else minf(w.size.x, w.size.z) * 0.5) < 0.65:
+				continue
+			# Nothing right above it.
+			var free := true
+			for o: Dictionary in s.works:
+				if o != w and o.has("at") and o.k in ["post", "slab"] and o.at.y > w.at.y + 0.3 and o.at.y < w.at.y + 9.0:
+					var big: float = float(o.r) if o.has("r") else maxf(o.size.x, o.size.z) * 0.5
+					if Vector2(o.at.x - w.at.x, o.at.z - w.at.z).length() < big + 0.5:
+						free = false
+						break
+			if free:
+				out.append(w.at)
+	return out
 
 
 ## Ids of the objects that hide a treasure. Their order is what the save

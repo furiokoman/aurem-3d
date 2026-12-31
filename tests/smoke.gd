@@ -2125,6 +2125,8 @@ func _sealed_stage(stage: int) -> void:
 	var p: Node = main.player
 	await _to_wave(main, 0)
 	_alone(main)   # nobody else comes
+	for o in get_nodes_in_group("map_objects"):
+		o.queue_free()   # a blast fruit in reach hurts too, sealed or not
 	await _frames(60)
 	var e: Node = main.director.spawn_minion("brute", p.global_position.x + 60.0, 0.0)
 	await _frames(50)
@@ -2452,7 +2454,7 @@ func _free_movement() -> void:
 	check(side > 80.0 and absf(p.global_position.x - from.x) < 20.0, "right leads across it (%.0f)" % side)
 	await _frames(200)
 	Input.action_release("move_right")
-	check(p.depth <= deep.HALF + 1.0, "and ends at the edge of the way (%.0f)" % p.depth)
+	check(p.depth - from.y > 150.0 and load("res://data/map_gen.gd").astray(p.spot()) < 1500.0, "and on, as far as the land goes (%.0f)" % p.depth)
 	view.cam.yaw += PI * 0.5
 	from = Vector2(p.global_position.x, p.depth)
 	Input.action_press("move_right")
@@ -2600,12 +2602,16 @@ func _try_object(main: Node, o: Node, kind: String) -> void:
 	e.position = o.global_position + Vector2(5.0 if kind == "crane" else 60.0, -4.0)
 	e.arena = Vector2(o.global_position.x - 500.0, o.global_position.x + 500.0)
 	main.director.add_child(e)
+	e.depth = o.depth
 	e.rooted = 9.0
 	main.player.global_position = o.global_position + Vector2(-700.0, -300.0)
+	main.player.depth = o.depth
 	await _frames(3)
 	var hp: float = e.hp
 	var hit: Rect2 = o.hit_rect()
 	main.player.global_position = Vector2(hit.position.x - 20.0, o.global_position.y - 4.0)
+	main.player.depth = o.depth
+	main.player.lane = Vector2.RIGHT
 	main.player.velocity = Vector2.ZERO
 	main.player.facing = 1.0
 	await _frames(2)
@@ -2923,6 +2929,11 @@ func _check_map(m: Dictionary, waves: int, what: String) -> void:
 	var last := net.get_closest_point(m.boss.at)
 	if net.get_id_path(0, last).is_empty() or (m.path[last] as Vector3).distance_to(m.boss.at) > 60.0:
 		bad.append("no way to the boss")
+	if m.shards.size() < 3:
+		bad.append("%d crystals" % m.shards.size())
+	for v: Vector3 in m.shards:   # near the way, not lost somewhere
+		if (m.path[net.get_closest_point(v)] as Vector3).distance_to(v) > 1500.0:
+			bad.append("a crystal far from the way")
 	check(bad.is_empty(), "%s: %s" % [what, bad.slice(0, 4)])
 
 
