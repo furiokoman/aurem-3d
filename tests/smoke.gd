@@ -2455,7 +2455,10 @@ func _free_movement() -> void:
 	await _frames(200)
 	Input.action_release("move_right")
 	check(p.depth - from.y > 150.0 and load("res://data/map_gen.gd").astray(p.spot()) < 1500.0, "and on, as far as the land goes (%.0f)" % p.depth)
+	p.set_spot(Vector3(900, load("res://data/map_gen.gd").floor_at(900.0) - 2.0, 0))
+	p.velocity = Vector2.ZERO
 	view.cam.yaw += PI * 0.5
+	await _frames(20)
 	from = Vector2(p.global_position.x, p.depth)
 	Input.action_press("move_right")
 	await _frames(40)
