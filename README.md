@@ -79,3 +79,7 @@ BOT_DEEP=1 tests/run_playtest.sh <godot>    Bots spielen die Stages, für die Ba
 
 `tests/run_update.sh` lässt einen älteren Build sich selbst aktualisieren. Jeder Push auf `main` testet
 alles, auch unter Windows, und veröffentlicht den neuen Build (`.github/workflows/windows.yml`).
+
+Die App für Android baut `tools/apk.sh`, und `tools/apk_release.sh` veröffentlicht sie als `apk-latest`.
+Das Spiel lädt sie von dort selbst (im WLAN ohne Nachfrage) und übergibt sie dem Installer von Android,
+siehe `scripts/core/apk_update.gd`. Die Nummer muss jedes Mal steigen, der Schlüssel bleibt immer derselbe.

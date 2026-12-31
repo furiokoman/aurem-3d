@@ -7,14 +7,14 @@ extends CanvasLayer
 ##   Android: <release apk-latest>/version.json   (GitHub release asset)
 ##   PC:      <release pc-latest>/version.json        (GitHub release asset)
 ## When the published commit differs from ours, a button shows while the game
-## is paused (title, pause menu). The app opens the APK download (it installs
-## over the old version); the browser re-fetches the game files and reloads.
+## is paused (title, pause menu). The browser re-fetches the game files and
+## reloads. The app loads the new APK by itself and hands it to Android's
+## installer when the button is pressed (core/apk_update.gd).
 ## The PC version loads the update by itself and installs it when the game
 ## closes; the button only restarts it right away (core/self_update.gd).
 ## Local runs have no build_info.gd and never check.
 
 const BUILD_INFO := "res://build_info.gd"
-const APK_URL := "https://github.com/furiokoman/aurem-3d/releases"
 const APK_VERSION_URL := "https://github.com/furiokoman/aurem-3d/releases/download/apk-latest/version.json"
 const PC_VERSION_URL := "https://github.com/furiokoman/aurem-3d/releases/download/pc-latest/version.json"
 const CHECK_EVERY := 600.0   # seconds between checks
@@ -38,6 +38,7 @@ var _busy := false
 var _rect := Rect2()
 var _canvas: Control
 var _pc: SelfUpdate   # only in the PC version
+var _app: ApkUpdate   # only in the Android app
 
 
 func _ready() -> void:
@@ -57,6 +58,9 @@ func _ready() -> void:
 	if pc:
 		_pc = SelfUpdate.new()
 		add_child(_pc)
+	elif OS.has_feature("android"):
+		_app = ApkUpdate.new()
+		add_child(_app)
 	_http = HTTPRequest.new()
 	_http.timeout = 15.0
 	add_child(_http)
@@ -77,6 +81,8 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _pc and available and _pc.state == SelfUpdate.State.IDLE:
 		available = false   # the download failed: check again later
+	if _app and available and _app.state == SelfUpdate.State.IDLE:
+		available = false
 	if _wait <= 0.0 and not _busy and not available:
 		_wait = CHECK_EVERY
 		if _pc:
@@ -103,7 +109,7 @@ func version_text() -> String:
 
 
 func _check() -> void:
-	var url := APK_VERSION_URL
+	var url := String(ProjectSettings.get_setting("aurem/apk_version_url", APK_VERSION_URL))   # set only by tests
 	if OS.has_feature("web"):
 		var base = JavaScriptBridge.eval("window.location.origin + window.location.pathname.replace(/[^\\/]*$/, '')", true)
 		if base == null:
@@ -130,16 +136,29 @@ func _on_checked(result: int, code: int, _headers: PackedStringArray, body: Pack
 			available = available and int(data.get("build", 0)) > build and entry is Dictionary
 			if available:
 				_pc.download(entry)
+		elif _app:
+			var entry = data.get("android")
+			available = available and int(data.get("build", 0)) > build and entry is Dictionary
+			if available:
+				_app.download(entry)
+			else:
+				_app.clean()
 
 
 func _label() -> String:
 	if _pc and _pc.state == SelfUpdate.State.LOADING:
 		return Lang.t("Update wird geladen: %d %%") % _pc.percent()
+	if _app and _app.state == SelfUpdate.State.LOADING:
+		return Lang.t("Update wird geladen: %d %%") % _app.percent()
 	var text := Lang.t("Update verfügbar: herunterladen")
 	if OS.has_feature("web"):
 		text = Lang.t("Neue Version: neu laden")
 	elif _pc and _pc.state == SelfUpdate.State.READY:
 		text = Lang.t("Neue Version: jetzt neu starten")
+	elif _app and _app.state == SelfUpdate.State.READY:
+		text = Lang.t("Neue Version: jetzt installieren")
+	elif _app and _app.state == SelfUpdate.State.ASK:
+		text = Lang.t("Neue Version laden (%d MB, mobile Daten)") % _app.megabytes()
 	return text + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
 
 
@@ -182,5 +201,11 @@ func start_update() -> void:
 			Desktop.quit()
 		elif _pc.state == SelfUpdate.State.MANUAL:
 			_pc.open_download_page()
-	else:
-		OS.shell_open(APK_URL)
+	elif _app:
+		match _app.state:
+			SelfUpdate.State.READY:
+				_app.install()
+			SelfUpdate.State.ASK:
+				_app.download_now()
+			SelfUpdate.State.MANUAL:
+				_app.open_download_page()

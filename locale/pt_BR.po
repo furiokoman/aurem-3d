@@ -6374,6 +6374,14 @@ msgid "Neue Version: jetzt neu starten"
 msgstr "Nova versão: reiniciar agora"
 
 #: scripts/core/updater.gd
+msgid "Neue Version: jetzt installieren"
+msgstr "Nova versão: instalar agora"
+
+#: scripts/core/updater.gd
+msgid "Neue Version laden (%d MB, mobile Daten)"
+msgstr "Baixar nova versão (%d MB, dados móveis)"
+
+#: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Baixando atualização: %d%%"
 
