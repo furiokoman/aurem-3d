@@ -1,7 +1,7 @@
 # Foto-Oberflächen
 
 Farbe, Neigung, Rauheit und Verschattung echter Oberflächen, für das Gelände
-und die Felsen umgerechnet von `tools/photos.py`.
+und die Felsen umgerechnet von `tools/photos.py` und `tools/photo_surfaces.py`.
 
 Quellen, alle CC0 (gemeinfrei): Poly Haven (früher Texture Haven) mit
 `forrest_ground_03`, `mossy_rock`, `rock_05`, `sandstone_cracks`,

@@ -44,6 +44,8 @@ var _pace := randf_range(0.88, 1.12)
 var _stuck_t := 0.0
 var _stuck_at := Vector2.ZERO
 var _force := 0.0
+var _seat := Vector3.INF      # where it waits, and from where it chose that
+var _seat_at := Vector3.ZERO
 var _gap := randf_range(560.0, 860.0)
 
 
@@ -173,6 +175,8 @@ func _roam(delta: float) -> bool:
 				velocity.x = 240.0 * signf(to.dot(lane))
 				_mind_edge()
 				Deep.slide(self)
+		else:
+			_scatter(delta)
 		facing = signf(Deep.at(player).x - global_position.x) if Deep.at(player).x != global_position.x else facing
 		_repaint()
 		return true
@@ -182,6 +186,33 @@ func _roam(delta: float) -> bool:
 	if rooted_type() or rooted > 0.0 or _rest > 0.0 or (_leg < 0 and _route.is_empty() and not is_on_floor() and not _is_flyer()):
 		return false
 	return _travel(delta)
+
+
+## Those who hold back arrive at the same point of the way: each looks for a
+## place of its own around it, not all on one spot.
+func _scatter(delta: float) -> void:
+	var here := spot()
+	if not _seat.is_finite() or Vector2(here.x - _seat_at.x, here.z - _seat_at.z).length() > 420.0:
+		_seat_at = here
+		_seat = here
+		for i in 10:
+			var a := randf() * TAU
+			var q := here + Vector3(cos(a), 0, sin(a)) * lerpf(380.0, 60.0, i / 9.0) * randf_range(0.6, 1.0)
+			q.y = MapGen.ground_of(q + Vector3(0, -30, 0))
+			if is_finite(q.y) and MapGen.runs(here + (Vector3(0, 90, 0) if _is_flyer() else Vector3.ZERO), q):
+				_seat = q + (Vector3(0, randf_range(-170.0, -80.0), 0) if _is_flyer() else Vector3.ZERO)
+				break
+	var to := Vector2(_seat.x - here.x, _seat.z - here.z)
+	if to.length() < 6.0:
+		return
+	var on := Vector2(here.x, here.z).move_toward(Vector2(_seat.x, _seat.z), 150.0 * _pace * delta)
+	var y := move_toward(here.y, _seat.y, 150.0 * delta)
+	if not _is_flyer():
+		y = MapGen.ground_of(Vector3(on.x, here.y - 10.0, on.y))
+		if absf(y - here.y) > 60.0:
+			_seat = here
+			return
+	set_spot(Vector3(on.x, y, on.y))
 
 
 func _holds() -> bool:

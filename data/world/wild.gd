@@ -733,7 +733,7 @@ func _tower() -> void:
 	boss = {"at": b, "r": 18.5, "yaw": yaw}
 	for i in 6:
 		post(polar(b, 19.4, yaw + 30.0 + i * 50.0, 4.6), 0.7, 5.4, String(kit.post))
-	giant("ring", b + Vector3(0, 24.0, 0), 0.0, 1.0, {"wide": 26.0})
+	giant("ring", b + ahead() * 52.0 + Vector3(0, 20.0, 0), 180.0, 1.0, {"wide": 26.0})
 
 
 func _round(mid: Vector3, r: float, turn_: float, i: int, spot_: Callable) -> void:

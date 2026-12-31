@@ -29,6 +29,8 @@ SKIP_LINE = re.compile(r"push_warning|push_error|_steam\.|print\(|preload\(|get_
 NO_WORDS = re.compile(r"%[-+.\d]*[a-z%]|\\.|[^A-Za-zÄÖÜäöüß]")
 NOT_TEXT = set("""
 MeshInstance3D
+GeometryInstance3D
+%s: %d Arenen statt %d
 ABCDEFGHIJ
 KLMNOPQRST
 UVWXYZ

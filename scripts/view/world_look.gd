@@ -311,8 +311,14 @@ func _mood_of(sky: String) -> Dictionary:
 		l.power = 3.0
 		l.fog = 0.004
 	if _warped:
-		l = LIGHT["ruins"].duplicate(true)
-		l.air = Color(0.26, 0.09, 0.36)
+		# Die Leere färbt die Gegend ein, aber man erkennt sie noch.
+		var void_: Dictionary = LIGHT["ruins"].duplicate(true)
+		void_.air = Color(0.26, 0.09, 0.36)
+		var far: Array = l.far
+		l = _between(l, void_, warp())
+		l.far = far
+		if warp() > 0.5:
+			l.ambient = maxf(l.ambient, 1.7)
 	elif not StageData.prologue:
 		match StoryData.act(GameState.stage):
 			2:
@@ -433,7 +439,17 @@ static func section_at(at: Vector3) -> int:
 
 ## Die Farben der verdrehten Welt (Akt IV).
 static func voided(c: Color) -> Color:
-	return Color(c.darkened(0.35).lerp(Color(0.2, 0.06, 0.3), 0.45), c.a)
+	var k := warp()
+	return Color(c.darkened(0.35 * k).lerp(Color(0.2, 0.06, 0.3), 0.5 * k), c.a)
+
+
+## Wie sehr die Leere eine Stage des vierten Akts verfärbt (0 bis 1). Beim
+## letzten Aufstieg am wenigsten: er führt noch einmal durch alle Länder.
+const WARP := {16: 0.72, 17: 0.9, 18: 0.45, 19: 0.6, 20: 0.28}
+
+
+static func warp() -> float:
+	return WARP.get(GameState.stage, 0.6)
 
 
 # ---------------------------------------------------------------------------

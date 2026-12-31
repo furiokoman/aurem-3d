@@ -103,8 +103,8 @@ func lay() -> void:
 	throne(20.0, {"pave": 1.0})
 	for i in 6:
 		prop("torii", polar(boss.at, 17.6, yaw + 30.0 + i * 60.0), 120.0 + i * 60.0, i, 1.4)
-	hang(boss.at + Vector3(0, 70.0, 0), "pagoda", 0.0, 1.5, {"tiers": 7})
-	giant("tear", boss.at + ahead() * 70.0 + Vector3(0, 10.0, 0), 180.0, 1.0, {"tall": 90.0, "hue": Color(0.85, 0.30, 0.42)})
+	hang(boss.at + ahead(-14.0) * 62.0 + Vector3(0, 74.0, 0), "pagoda", 0.0, 1.5, {"tiers": 7})
+	giant("tear", boss.at + ahead(24.0) * 70.0 + Vector3(0, 10.0, 0), 180.0, 1.0, {"tall": 90.0, "hue": Color(0.85, 0.30, 0.42)})
 
 
 func _chain(p: Vector3, h: float) -> void:

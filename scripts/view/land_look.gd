@@ -50,11 +50,11 @@ static func material(region: int, warped: bool, mood := "") -> ShaderMaterial:
 	if warped:
 		for k in ["soil_tint", "cliff_tint", "stone_tint", "green"]:
 			var c: Color = how[k]
-			how[k] = Color(c.lerp(Color(0.42, 0.26, 0.62), 0.45).darkened(0.18), c.a)
+			how[k] = Color(c.lerp(Color(0.42, 0.26, 0.62), 0.55 * WorldLook.warp()).darkened(0.16 * WorldLook.warp()), c.a)
 	for k: String in KEYS:
 		m.set_shader_parameter(k, how[k])
 	if region == 4 or warped:
-		m.set_shader_parameter("spark", Color(0.55, 0.22, 0.9))
+		m.set_shader_parameter("spark", Color(0.55, 0.22, 0.9) * (1.0 if region == 4 else 0.35 + 0.65 * WorldLook.warp()))
 	return m
 
 

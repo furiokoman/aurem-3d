@@ -2828,9 +2828,16 @@ func _groups_follow() -> void:
 	main.hud.boss.set_physics_process(false)
 	var here := func() -> int:
 		return get_nodes_in_group("enemies").filter(func(e: Node) -> bool:
-			return e.grp >= 0 and e.awake and e.spot().distance_to(to) < 1500.0).size()
+			return e.grp >= 0 and e.awake and e.spot().distance_to(to) < 2000.0).size()   # the outermost wait 34 m away
 	check(await _until(func() -> bool: return here.call() >= all * 0.8, 4800), "those left behind come after the player (%d of %d)" % [here.call(), all])
 	check(get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.grp >= 0 and not e.waiting).size() <= 16, "but not all at once")
+	await _frames(240)
+	var spots := {}
+	for e: Node in get_nodes_in_group("enemies"):
+		if e.grp >= 0 and e.waiting:
+			spots[(e.spot() / 30.0).round()] = true
+	var waits: int = get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.grp >= 0 and e.waiting).size()
+	check(spots.size() >= waits * 0.7, "and those who wait don't stand on one spot (%d places for %d)" % [spots.size(), waits])
 	kills = _gs.kills
 	main.hud.boss.net_kill(Vector2.ZERO)
 	await _frames(5)

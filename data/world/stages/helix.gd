@@ -71,7 +71,7 @@ func lay() -> void:
 	boss = {"at": b, "r": 18.5, "yaw": yaw}
 	for i in 6:
 		post(polar(b, 19.4, yaw + 30.0 + i * 50.0, 4.6), 0.7, 5.4, "column")
-	giant("ring", b + Vector3(0, 24.0, 0), 0.0, 1.0, {"wide": 26.0, "tint": Color(1.0, 0.84, 0.62)})
+	giant("ring", b + ahead() * 52.0 + Vector3(0, 20.0, 0), 180.0, 1.0, {"wide": 26.0, "tint": Color(1.0, 0.84, 0.62)})
 	for z: float in [-64.0, 64.0]:
 		stamp(Vector3(178, 1, z), Vector3(178, 1, z), 6.0)
 	stash(p_(4.5, R + 17.5, 2.0))

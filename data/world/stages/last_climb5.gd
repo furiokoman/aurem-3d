@@ -39,4 +39,4 @@ func lay() -> void:
 	for i in 10:
 		post(polar(boss.at, 19.6, yaw + 18.0 + i * 36.0, 7.0), 0.8, 8.0, "column")
 	goal(boss.at + ahead() * 90.0 + Vector3(0, 40.0, 0))
-	giant("ring", boss.at + Vector3(0, 44.0, 0), 0.0, 1.4, {"wide": 30.0})
+	giant("ring", boss.at + Vector3(0, 60.0, 0), 0.0, 1.4, {"wide": 30.0})

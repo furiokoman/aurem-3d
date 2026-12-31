@@ -6805,8 +6805,8 @@ msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
 msgstr "Toque breve: una flecha de luz da al muñeco que tienes delante."
 
 #: data/prologue_data.gd
-msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
-msgstr "Mantén para cargar, suelta para disparar. Dale al muñeco tras la puerta."
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe drüben auf der Felsnadel."
+msgstr "Mantén para cargar, suelta para disparar. Dale al muñeco de allá, en la aguja de roca."
 
 #: data/prologue_data.gd
 msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
@@ -6992,14 +6992,6 @@ msgstr "Prólogo"
 msgid "Geheimer Fund"
 msgstr "Hallazgo secreto"
 
-#: scripts/world/places/rift_fall.gd
-msgid "Perfekter Fall!"
-msgstr "¡Caída perfecta!"
-
-#: scripts/world/places/fork.gd
-msgid "Perfekter Lauf!"
-msgstr "¡Carrera perfecta!"
-
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "La maestría crece"
@@ -7033,8 +7025,8 @@ msgid "Gleich geht es weiter"
 msgstr "Enseguida continúa"
 
 #: scripts/world/stage_director.gd
-msgid "Weiter durch das Tor"
-msgstr "Sigue por la puerta"
+msgid "Weiter durch den Riss"
+msgstr "Sigue por la grieta"
 
 #: scripts/world/stage_director.gd
 msgid "Weiter nach oben ↑"
@@ -7705,16 +7697,8 @@ msgid "Weiter den Weg entlang"
 msgstr "Sigue el camino"
 
 #: 3D
-msgid "Weiter den Weg zurück"
-msgstr "Vuelve por el camino"
-
-#: 3D
 msgid "Lauf den Weg entlang"
 msgstr "Corre por el camino"
-
-#: 3D
-msgid "Lauf den Weg zurück"
-msgstr "Corre de vuelta por el camino"
 
 #: 3D
 msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker. Fliegt dorthin, wohin du schaust."

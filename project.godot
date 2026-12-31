@@ -47,6 +47,9 @@ window/handheld/orientation=4
 2d_physics/layer_2="player"
 2d_physics/layer_3="enemies"
 2d_physics/layer_4="arena_walls"
+3d_physics/layer_1="ground"
+3d_physics/layer_2="fence"
+3d_physics/layer_3="wall"
 
 
 [internationalization]
