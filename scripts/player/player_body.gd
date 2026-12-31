@@ -832,9 +832,13 @@ func _handle_jump() -> void:
 ## input you hover until you land.
 const FLIGHT_CEILING := -1150.0
 
-## Counted from the floor below, maps have several.
+## Counted from the floor below, maps have several. Over an abyss (the floor
+## there may lie far down) it counts from where one last stood.
 func _ceiling() -> float:
-	return MapGen.floor_of(spot() - Vector3(0, 40, 0)) + float(MapGen.current.get("ceiling", FLIGHT_CEILING))
+	var ground := MapGen.floor_of(spot() - Vector3(0, 40, 0))
+	if _safe.is_finite() and not Deep.flat:
+		ground = minf(ground, _safe.y)
+	return ground + float(MapGen.current.get("ceiling", FLIGHT_CEILING))
 
 
 var flying := false

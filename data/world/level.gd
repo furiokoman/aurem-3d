@@ -244,6 +244,8 @@ func climb(h: float, how := {}) -> void:
 		var c := from + ahead() * ((i + 0.6) * run) + ahead(90.0) * (side * float(how.get("side", 1.7)) * (1.0 if i % 2 == 0 else -1.0)) + Vector3(0, h * (i + 1.0) / (n + 1.0), 0)
 		works.append({"k": "slab", "at": c, "size": Vector3(run + 0.7, h * (i + 1.0) / (n + 1.0) + 2.0, float(how.get("size", 3.4))), "yaw": rad(rng.randf_range(-7.0, 7.0)), "look": look, "n": i})
 		mark(c)
+	# Die Stufen stehen auf dem Boden davor, nicht im Hang des nächsten Stücks.
+	stamp(from, from + ahead() * maxf(0.5, (n - 0.6) * run), wide)
 	at = from + ahead() * ((n + 0.35) * run) + Vector3(0, h, 0)
 	stamp(at + ahead() * 1.0, at + ahead() * 2.6, wide)
 	at += ahead() * 1.8

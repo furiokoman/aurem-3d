@@ -31,6 +31,7 @@ func lay() -> void:
 		face(p)
 		_way(i, p)
 		face(p)
+		_rest(p)
 		var turn_ := STEP * 0.5
 		var r := 11.6 + 0.4 * (i % 3)
 		stamp(p, p, r, "bank", "wall", 0.55)
@@ -68,6 +69,18 @@ func lay() -> void:
 	for i in 5:
 		disc(polar(Vector3.ZERO, 11.5, 40.0 + i * 50.0, 2.0 + 2.8 * i), 1.8, 1.0, "pillar")
 	disc(polar(Vector3.ZERO, 7.0, 40.0, 14.0), 2.4, 1.0, "pillar")
+
+
+## Was bis zum nächsten Platz noch fehlt: ein Pfad an der Wand entlang.
+func _rest(p: Vector3) -> void:
+	var d := Vector2(p.x - at.x, p.z - at.z).length() - 11.0
+	if d < 1.0:
+		return
+	if d > 14.0:
+		for i in int(d / 9.0):
+			prop("harbor_lamp" if i % 2 else "nets", off(4.0 + i * 9.0, -2.9), 0.0, i)
+			post(off(8.0 + i * 9.0, 2.7, 1.2 + 0.7 * (i % 2)), 0.9, 4.0, "rock")
+	walk(d, 0.0, p.y - at.y)
 
 
 func _levels() -> Array:

@@ -113,6 +113,18 @@ func _go(a: Vector3, b: Vector3) -> String:
 	return ""
 
 
+## Steht ein Hang mitten im Weg? Die Landschaft darf nicht hoch über der
+## Linie von Punkt zu Punkt liegen.
+func _hill(a: Vector3, b: Vector3) -> String:
+	for i in 13:
+		var p := a.lerp(b, i / 12.0)
+		var l: Object = MG.land_at(p.x, p.z)
+		var y: float = l.height(p.x / 50.0, p.z / 50.0) if l else -9999.0
+		if y > maxf(-a.y, -b.y) / 50.0 + 2.6:
+			return "Hang im Weg, %.1f m hoch bei %s" % [y + p.y / 50.0, _m(p)]
+	return ""
+
+
 func _floor(p: Vector3, y: float) -> float:
 	var t: float = SO.top(p.x, y, p.z)
 	var l: Object = MG.land_at(p.x, p.z)
@@ -135,6 +147,9 @@ func _check(stage: int) -> void:
 				return (q[0].distance_to(a) < 560.0 and q[1].distance_to(b) < 560.0) or (q[1].distance_to(a) < 560.0 and q[0].distance_to(b) < 560.0) \
 					or minf(Geometry3D.get_closest_point_to_segment(a, q[0], q[1]).distance_to(a), Geometry3D.get_closest_point_to_segment(b, q[0], q[1]).distance_to(b)) < 160.0):
 			continue
+		var hill := _hill(a, b)
+		if hill:
+			_say(stage, "%d nach %d, %s nach %s: %s" % [l[0], l[1], _m(a), _m(b), hill])
 		var what := _go(a, b)
 		if what:
 			_say(stage, "%d nach %d, %s nach %s: %s" % [l[0], l[1], _m(a), _m(b), what])

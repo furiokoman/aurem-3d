@@ -27,6 +27,7 @@ func _process(_d: float) -> bool:
 
 func _run() -> void:
 	_map = load("res://data/map_gen.gd")
+	_clock_now = load("res://scripts/world/map_clock.gd").now
 	_solid = load("res://scripts/deep/solid.gd")
 	root.get_node("View").side_on = true      # links ist x, vorn ist z: keine Kamera
 	root.get_node("Sfx").muted = true
@@ -46,7 +47,11 @@ var _hold := 0.0
 var _seen := Vector3.ZERO
 var _waits := 0.0
 var _ages := {}           # point that comes and goes -> seconds it has been there, -1 = not seen
+var _been := {}
+var _left := Vector3.ZERO  # where it last had ground under its feet
+var _clock_now: Callable
 var _lost := 0.0
+var _drop := 0.0          # so long it has been far below the point it wants to reach
 var _side := 1.0          # on which side it walks round things
 var _side_t := 0.0
 var _side_n := 0
@@ -71,6 +76,7 @@ func _walk(stage: int) -> bool:
 	var d: Node = main.director
 	_ids = []
 	_ages = {}
+	_been = {}
 	var skip := int(OS.get_environment("FROM"))
 	if skip > 0:
 		for i in skip:
@@ -112,18 +118,44 @@ func _walk(stage: int) -> bool:
 		if left < best - 30.0:
 			best = left
 			since = 0.0
+		if not _ids.is_empty() and not _been.has(_ids[0]):
+			_been[_ids[0]] = true      # ein neuer Punkt ist auch ein Fortschritt
+			since = 0.0
 		if since > 14.0 and fmod(since, 10.0) < 1.0 / 60.0:
 			_ids = []      # von hier aus neu suchen
 		if since > LIMIT or t > 900.0:
 			var next: Vector3 = _map.current.path[_ids[0]] if not _ids.is_empty() else goal
 			print("WALK %d STUCK after %d groups at %s, next %s (point %d), goal %s, state %d v %s floor %s falls %d" % [stage, beaten, here.round(), next.round(), _ids[0] if not _ids.is_empty() else -1, goal.round(), p.state, p.velocity, p.is_on_floor(), falls])
 			_press(Vector2.ZERO, false)
+			_around(here)
 			return false
 		if OS.get_environment("TRACE") != "" and fmod(t, 0.25) < 1.0 / 60.0:
 			print("  t %.1f " % t, here.round(), " to ", (_map.current.path[_ids[0]] as Vector3).round() if not _ids.is_empty() else goal, " #", _ids[0] if not _ids.is_empty() else -1, " v ", p.velocity.round(), " floor ", p.is_on_floor(), " wait ", _waits > 0.0, " wall ", p.is_on_wall(), " ground there ", _map.ground_of(_map.current.path[_ids[0]] + Vector3(0, -20, 0)) if not _ids.is_empty() else 0.0)
 		_steer(p, goal)
 		waited += 1.0 / 60.0 if _waits > 0.0 else 0.0
 	return false
+
+
+## Was um die Stelle herum steht, an der es nicht weiterging (in Metern).
+func _around(here: Vector3) -> void:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.4
+	ask.shape = ball
+	for h: float in [0.5, 1.3]:
+		ask.transform.origin = _solid.m(here.x, here.y - h * 50.0, here.z)
+		for hit: Dictionary in root.world_3d.direct_space_state.intersect_shape(ask):
+			print("   steckt in %s at %s, Teil von %s" % [hit.collider.name, hit.collider.global_position.snapped(Vector3.ONE * 0.1), hit.collider.get_parent().get_path()])
+	for q: Dictionary in _map.current.places:
+		if q.kind in ["gate", "portal"] and _map.px(q.at).distance_to(here) < 1200.0 or q.kind == "wind" and _flat(q.at, here) < 1200.0:
+			print("   in der Nähe: ", q)
+	print("   noch nötig: ", current_scene.director.must_left(), " besiegt: ", _map.won)
+	for h: float in [15.0, 80.0]:
+		for i in 8:
+			var a: Vector3 = _solid.m(here.x, here.y - h, here.z)
+			var hit: Dictionary = _solid.ray(a, a + Vector3(cos(i * PI / 4), 0, sin(i * PI / 4)) * 5.0)
+			if not hit.is_empty():
+				print("   %3d° %.1f m high: %.1f m to %s at %s" % [i * 45, h / 50.0, a.distance_to(hit.position), hit.collider.name, hit.collider.global_position.snapped(Vector3.ONE * 0.1)])
 
 
 ## What a player would hit on the way: enemies of a group that is needed, and
@@ -143,9 +175,9 @@ func _strike(p: Node, d: Node, since: float) -> void:
 			ring = o
 	for o in get_nodes_in_group("map_objects"):
 		var far := Vector3(o.global_position.x, o.global_position.y, o.depth).distance_to(here)
-		if o.is_in_group("lamps") and not o.lit and since > 2.0 and far < 2600.0:
+		if o.is_in_group("lamps") and not o.lit and far < (1600.0 if since < 2.0 else 4500.0):
 			o.struck(1.0, false)
-		elif o == ring and since > 5.0 and absf(since - _ring_at) > 7.0:
+		elif o == ring and since > 3.0 and absf(since - _ring_at) > 4.0:
 			o.struck(1.0, false)
 			_ring_at = since
 			if OS.get_environment("TRACE") != "":
@@ -216,6 +248,17 @@ func _lasts(i: int, here: Vector3) -> bool:
 	return age < float(q.period) * float(q.share) - 1.5
 
 
+## Fährt hier eine Platte quer über den Weg, dann ihr Ort in `t` Sekunden.
+func _carried(to: Vector3, t: float) -> Vector3:
+	for q: Dictionary in _map.current.places:
+		if q.kind != "mover" or minf(to.distance_to(q.at), to.distance_to(q.to)) < 60.0:
+			continue
+		if Geometry3D.get_closest_point_to_segment(to, q.at, q.to).distance_to(to) < 60.0:
+			var k := fposmod((_clock_now.call() + t) / float(q.get("period", 7.0)) + float(q.get("phase", 0.0)), 1.0)
+			return (q.at as Vector3).lerp(q.to, smoothstep(0.08, 0.46, k) if k < 0.5 else 1.0 - smoothstep(0.58, 0.96, k))
+	return Vector3.INF
+
+
 func _spot(o: Node) -> Vector3:
 	return Vector3(o.global_position.x, o.global_position.y, o.depth)
 
@@ -256,6 +299,8 @@ func _steer(p: Node, goal: Vector3) -> void:
 		return
 	var to: Vector3 = path[_ids[0]]
 	var rides := false
+	if _carried(to, 0.0).is_finite():
+		to = _carried(to, 0.0)
 	var way_on := _flat(here, to) > 70.0
 	# Etwas steht im Weg: ein Stück zur Seite.
 	_side_t -= 1.0 / 60.0
@@ -275,7 +320,7 @@ func _steer(p: Node, goal: Vector3) -> void:
 			rides = true
 	_over = _over + 1.0 / 60.0 if p.is_on_floor() and _flat(here, to) < 80.0 and to.y > here.y + 80.0 else 0.0
 	if p.is_on_floor() and _flat(here, to) < (150.0 if rides else 62.0) and here.y - to.y < 80.0 and here.y - to.y > -260.0 \
-			or _over > 1.0 or here.y < to.y + 60.0 and _flat(here, to) < 110.0 and not _place(["wind"], to, 100.0).is_empty():
+			or _over > 1.0 or here.y < minf(to.y + 60.0, (path[_ids[1]].y if _ids.size() > 1 else INF) - 20.0) and _flat(here, to) < 110.0 and not _place(["wind"], to, 100.0).is_empty():
 		if _ids.size() > 1:
 			var q: Dictionary = _map.portal_between(to, path[_ids[1]])
 			if q.is_empty():
@@ -296,6 +341,16 @@ func _steer(p: Node, goal: Vector3) -> void:
 		if back != _ids[0]:
 			_ids.push_front(back)
 			to = path[back]
+	# Weit hinuntergefallen: von dort aus neu suchen.
+	_drop = _drop + 1.0 / 60.0 if here.y - to.y > 700.0 and _waits <= 0.0 else 0.0
+	if _drop > 1.5 and p.is_on_floor():
+		_drop = 0.0
+		_ids = []
+		_press(Vector2.ZERO, false)
+		return
+	var plate := _carried(path[_ids[0]], 0.0)
+	if plate.is_finite():
+		to = _carried(path[_ids[0]], 0.8 if p.is_on_floor() else 0.15)
 	var d := Vector2(to.x - here.x, to.z - here.z)
 	var far := d.length()
 	var up := here.y - to.y
@@ -310,6 +365,7 @@ func _steer(p: Node, goal: Vector3) -> void:
 		_press(Vector2.ZERO, false)
 		return
 	if p.is_on_floor():
+		_left = here
 		var ahead := here + Vector3(way.x, 0, way.y) * 48.0
 		var under: float = _map.ground_of(ahead)
 		var drop := not is_finite(under) or under - here.y > 75.0
@@ -324,6 +380,8 @@ func _steer(p: Node, goal: Vector3) -> void:
 			direct = true
 		elif is_finite(under) and here.y - under > 24.0:
 			direct = true
+		if plate.is_finite() and far > 60.0:
+			there = far < 400.0
 		if direct:
 			if not there or not _lasts(_ids[0], here):       # noch nicht da: warten
 				_waits = 0.1
@@ -333,7 +391,12 @@ func _steer(p: Node, goal: Vector3) -> void:
 			_hold = 0.34 if not Input.is_action_pressed("jump") else (0.0 if _hold < 0.28 else _hold)
 	elif p.velocity.y > 40.0 and _hold < -0.05 and p._air_jumps_left > 0 and wind.is_empty():
 		var below: float = _map.ground_of(here + Vector3(way.x, 0, way.y) * 20.0)
-		if up > 0.0 or (far > 60.0 and (not is_finite(below) or below - to.y > 90.0) and up > -60.0 - far * 0.4):
+		# Trägt der erste Sprung schon bis zu festem Boden?
+		var t: float = (sqrt(maxf(0.0, p.velocity.y * p.velocity.y + 4000.0 * maxf(0.0, _left.y - here.y))) - p.velocity.y) / 2000.0
+		var lands: float = _map.ground_of(here + Vector3(way.x, 0, way.y) * 340.0 * t)
+		if is_finite(lands) and absf(lands - _left.y) < 60.0 and up < 20.0 and far > 340.0 * t:
+			pass
+		elif up > 0.0 or (far > 60.0 and (not is_finite(below) or below - to.y > 90.0) and up > -60.0 - far * 0.4):
 			_hold = 0.34
 	# In der Luft über dem Ziel nicht darüber hinaus.
 	if not p.is_on_floor() and far < 40.0:
