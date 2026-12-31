@@ -1,7 +1,8 @@
 # Baut bei jeder Änderung auf main die Windows-Version, testet sie auch auf
 # einem echten Windows und veröffentlicht sie als Release "pc-latest".
 # Installierte Spiele laden sie von dort selbst (scripts/core/updater.gd).
-# Pull Requests bauen und testen nur.
+# Die App für Android kommt danach als Release "apk-latest" dazu, mit derselben
+# Nummer. Pull Requests bauen und testen nur.
 name: Windows-Build
 
 on:
@@ -143,3 +144,82 @@ jobs:
           # merkt das Spiel es an der Prüfsumme und versucht es später wieder.
           gh release upload pc-latest build/Aurem3D-Windows.zip --clobber
           gh release upload pc-latest build/version.json --clobber
+
+  # Pull Requests bauen die APK mit einem Wegwerf-Schlüssel, zur Probe. Auf main
+  # kommt der echte aus den Secrets ANDROID_KEYSTORE_BASE64 und
+  # ANDROID_KEYSTORE_PASSWORD: Nur damit passt die APK über die installierte.
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Schlüssel
+        id: key
+        env:
+          KEYSTORE: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+        run: |
+          KEY="$RUNNER_TEMP/key.jks"
+          if [ "$ON_MAIN" = true ]; then
+            if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+              echo "::warning::Keine APK: Die Secrets ANDROID_KEYSTORE_BASE64 und ANDROID_KEYSTORE_PASSWORD fehlen."
+              exit 0
+            fi
+            printf %s "$KEYSTORE" | base64 -di > "$KEY"
+          else
+            PASSWORD=nur-zur-probe
+            keytool -genkeypair -keystore "$KEY" -storepass "$PASSWORD" -keypass "$PASSWORD" -alias probe -keyalg RSA -validity 30 -dname CN=Probe
+          fi
+          export PASSWORD="$(printf %s "$PASSWORD" | tr -d '\r\n')"
+          echo "::add-mask::$PASSWORD"
+          ALIAS="$(keytool -list -v -keystore "$KEY" -storepass:env PASSWORD | sed -n 's/^Alias name: //p' | head -1)"
+          test -n "$ALIAS"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KEY"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ALIAS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Godot und Export-Vorlagen aus dem Cache
+        if: steps.key.outputs.ok
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-android
+
+      - name: Godot und Export-Vorlagen laden
+        if: steps.key.outputs.ok && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT}"
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "${BASE}/Godot_v${GODOT}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT}_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "${BASE}/Godot_v${GODOT}_export_templates.tpz"
+          T=~/.local/share/godot/export_templates/${TEMPLATES}
+          mkdir -p "$T"
+          unzip -q -j /tmp/templates.tpz templates/version.txt templates/android_release.apk templates/android_debug.apk -d "$T"
+          rm /tmp/godot.zip /tmp/templates.tpz
+
+      - name: APK bauen
+        if: steps.key.outputs.ok
+        run: |
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
+          tools/apk.sh ~/godot/godot build/Aurem3D.apk "$GITHUB_RUN_NUMBER"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify build/Aurem3D.apk
+
+      - name: Veröffentlichen
+        if: steps.key.outputs.ok && github.ref == 'refs/heads/main'
+        run: tools/apk_release.sh build/Aurem3D.apk "$GITHUB_RUN_NUMBER"
