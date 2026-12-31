@@ -254,9 +254,13 @@ func _carried(to: Vector3, t: float) -> Vector3:
 		if q.kind != "mover" or minf(to.distance_to(q.at), to.distance_to(q.to)) < 60.0:
 			continue
 		if Geometry3D.get_closest_point_to_segment(to, q.at, q.to).distance_to(to) < 60.0:
-			var k := fposmod((_clock_now.call() + t) / float(q.get("period", 7.0)) + float(q.get("phase", 0.0)), 1.0)
-			return (q.at as Vector3).lerp(q.to, smoothstep(0.08, 0.46, k) if k < 0.5 else 1.0 - smoothstep(0.58, 0.96, k))
+			return _plate(q, t)
 	return Vector3.INF
+
+
+func _plate(q: Dictionary, t: float) -> Vector3:
+	var k := fposmod((_clock_now.call() + t) / float(q.get("period", 7.0)) + float(q.get("phase", 0.0)), 1.0)
+	return (q.at as Vector3).lerp(q.to, smoothstep(0.08, 0.46, k) if k < 0.5 else 1.0 - smoothstep(0.58, 0.96, k))
 
 
 func _spot(o: Node) -> Vector3:
@@ -299,6 +303,7 @@ func _steer(p: Node, goal: Vector3) -> void:
 		return
 	var to: Vector3 = path[_ids[0]]
 	var rides := false
+	var board := Vector3.INF     # hier steht die Platte, auf die er noch muss
 	if _carried(to, 0.0).is_finite():
 		to = _carried(to, 0.0)
 	var way_on := _flat(here, to) > 70.0
@@ -316,6 +321,9 @@ func _steer(p: Node, goal: Vector3) -> void:
 	for q: Dictionary in _map.current.places:
 		if q.kind == "mover" and (_from.distance_to(q.at) < 60.0 and to.distance_to(q.to) < 60.0 or _from.distance_to(q.to) < 60.0 and to.distance_to(q.at) < 60.0):
 			rides = true
+			var plate_at := _plate(q, 0.0)
+			if _flat(here, plate_at) > float(q.size.x) * 25.0 and plate_at.distance_to(_from) < 40.0:
+				board = plate_at
 		elif q.kind == "lift" and _flat(_from, q.at) < 160.0 and _flat(to, q.at) < 160.0:
 			rides = true
 	_over = _over + 1.0 / 60.0 if p.is_on_floor() and _flat(here, to) < 80.0 and to.y > here.y + 80.0 else 0.0
@@ -360,6 +368,9 @@ func _steer(p: Node, goal: Vector3) -> void:
 		wind = {}
 	if _side_t > 0.0:
 		way = way.rotated(_side * 1.45)
+	if rides and p.is_on_floor() and board.is_finite():
+		_press(Vector2(board.x - here.x, board.z - here.z).normalized(), false)
+		return
 	if rides and p.is_on_floor():
 		_waits = 0.1
 		_press(Vector2.ZERO, false)
@@ -394,7 +405,7 @@ func _steer(p: Node, goal: Vector3) -> void:
 		# Trägt der erste Sprung schon bis zu festem Boden?
 		var t: float = (sqrt(maxf(0.0, p.velocity.y * p.velocity.y + 4000.0 * maxf(0.0, _left.y - here.y))) - p.velocity.y) / 2000.0
 		var lands: float = _map.ground_of(here + Vector3(way.x, 0, way.y) * 340.0 * t)
-		if is_finite(lands) and absf(lands - _left.y) < 60.0 and up < 20.0 and far > 340.0 * t:
+		if is_finite(lands) and absf(lands - _left.y) < 60.0 and (up < 20.0 or far > 340.0 * t + 250.0) and far > 340.0 * t:
 			pass
 		elif up > 0.0 or (far > 60.0 and (not is_finite(below) or below - to.y > 90.0) and up > -60.0 - far * 0.4):
 			_hold = 0.34

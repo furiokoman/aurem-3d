@@ -153,6 +153,12 @@ func _check(stage: int) -> void:
 		var what := _go(a, b)
 		if what:
 			_say(stage, "%d nach %d, %s nach %s: %s" % [l[0], l[1], _m(a), _m(b), what])
+	# Worauf ein Tor oder Riss wartet, muss auch als nötig angezeigt werden.
+	for p: Dictionary in m.places:
+		if p.kind in ["gate", "portal"] and p.get("all", []).size() == 2 and not p.get("side", false):
+			for i in range(p.all[0], p.all[1]):
+				if not m.arenas[i].get("must", false):
+					_say(stage, "%s wartet auf Gruppe %d, die man auslassen darf" % [p.kind, i])
 	for i in m.arenas.size():
 		var a: Dictionary = m.arenas[i]
 		_ground(stage, "Arena %d" % i, a.at, a.r)

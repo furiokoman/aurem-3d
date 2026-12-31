@@ -26,7 +26,7 @@ func lay() -> void:
 	var c := arena(14.5, {"exit": 40.0, "r": "cliff", "l": "fall"})
 	for i in 4:
 		post(polar(c, 9.0, yaw + 45.0 + i * 90.0, 4.0), 0.7, 5.0, "column")
-	bridge(22.0, {"look": "stone", "wide": 3.6, "up": 2.0, "deep": 34.0, "holes": [[0.26, 0.42], [0.64, 0.80]]})
+	bridge(22.0, {"look": "stone", "wide": 3.6, "up": 2.0, "deep": 34.0, "holes": [[0.24, 0.36], [0.66, 0.78]]})
 	stair(7.0, {"w": 6.0})
 	c = arena(14.5, {"exit": -30.0, "r": "cliff", "l": "fall"})
 	perches(c, 14.5, 3, "clay")

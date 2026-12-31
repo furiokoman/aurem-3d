@@ -135,7 +135,7 @@ static func _join(m: Dictionary, b: Level, done: int, last: Level) -> void:
 	var base: int = m.path.size()
 	if last:
 		# Vom Ende des einen Abschnitts durch den Riss zum Anfang des nächsten.
-		m.places.append({"kind": "portal", "at": px(last.at), "yaw": last.rad(), "to": px(b.nodes[0]), "all": [0, done] if last.must else []})
+		m.places.append({"kind": "portal", "at": px(last.at), "yaw": last.rad(), "to": px(b.nodes[0]), "all": [done - last.arenas.size(), done] if last.must else []})
 		m.links.append([base - 1 if last.tip < 0 else int(last.get_meta("base")) + last.tip, base])
 	b.set_meta("base", base)
 	for p in b.nodes:

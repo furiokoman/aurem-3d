@@ -55,8 +55,9 @@ scripts/deep/deep.gd    Die dritte Richtung. Jede Figur und jedes Geschoss hat e
 scripts/view/           Alles Sichtbare: view.gd (Welt, Zielen), follow_camera.gd, Himmel und Boden,
                         Figuren, sketch.gd (macht aus Zeichenbefehlen Körper), shots.gd (Skills),
                         ruins.gd (Schäden und Einsturz), vfx/ (Explosionen, Strahlen, Wirbel)
-data/                   Werte, Karten, Dialoge
-scripts/player, enemies, world, versus, net, ui, core    wie im 2D-Spiel
+data/                   Werte, Dialoge und in world/ die Entwürfe der Karten samt Generator (docs/MAPS.md)
+scripts/world/          Gelände, Bauten und alles mit eigener Regel in places/
+scripts/player, enemies, versus, net, ui, core    wie im 2D-Spiel
 locale/                 Übersetzungen (Deutsch ist die Quelle)
 docs/                   Geschichte, Karten, Dorf, Versus
 tests/                  siehe unten
@@ -69,6 +70,8 @@ Mit `Deep.flat = true` läuft alles auf einer Linie, genau wie in 2D. So prüfen
 ```
 tests/run_smoke.sh <godot>                  alle Regeln auf einer Linie
 SMOKE_DEEP=1 tests/run_smoke.sh <godot>     dieselben Regeln mit freier Bewegung
+STAGES=1,2 godot --headless --script res://tools/map_check.gd    ist jede Karte zu schaffen?
+WALK=1,2 godot --headless --fixed-fps 60 --script res://tests/walker.gd    läuft Karten wirklich durch
 python3 tests/check_translations.py         fehlende oder tote Übersetzungen
 python3 tests/relay.py                      lokaler Server für Koop und Versus
 BOT_DEEP=1 tests/run_playtest.sh <godot>    Bots spielen die Stages, für die Balance
